@@ -1,1 +1,1341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TontiPay — Espace Membre</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #fdf2f8;
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --border: #f3d5e6;
+      --rose: #ec4899;
+      --rose-dark: #db2777;
+      --rose-light: #fce7f3;
+      --black: #111827;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 92px; }
 
+    .topbar {
+      background: var(--black); color: #ffffff;
+      padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      position: sticky; top: 0; z-index: 30; border-bottom: 2px solid var(--rose);
+    }
+    .brand { font-weight: 900; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .brand span.dot { color: var(--rose); }
+    .topbar-user { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .user-chip {
+      background: #1f2937; color: #ffffff; border: 1px solid #374151;
+      border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700;
+      max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .badge {
+      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      display: inline-block;
+    }
+    .badge-rose { background: var(--rose-light); color: var(--rose-dark); border: 1px solid #f9a8d4; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-ink); }
+
+    .tabs-bar {
+      background: var(--surface-soft); border-bottom: 1px solid var(--border);
+      display: flex; overflow-x: auto; gap: 6px; padding: 8px 12px;
+      position: sticky; top: 58px; z-index: 25; scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: #ffffff; color: var(--ink); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 0.83rem; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--black); color: #ffffff; border-color: var(--rose);
+    }
+
+    .auth-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--surface-soft); padding: 6px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .auth-switch-btn {
+      border: none; border-radius: 10px; padding: 10px; font-weight: 800;
+      font-size: 0.88rem; cursor: pointer; background: transparent; color: var(--ink-soft);
+    }
+    .auth-switch-btn.active {
+      background: var(--black); color: #ffffff;
+    }
+
+    .wrap { max-width: 660px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .card-dark {
+      background: var(--black); color: #ffffff; border: 1px solid #27272a;
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    }
+    .section-title { font-size: 1.22rem; font-weight: 900; color: var(--black); margin-bottom: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .stat-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; }
+    .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--black); margin-top: 4px; }
+
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--black); margin-top: 10px; margin-bottom: 4px; }
+    input, select {
+      width: 100%; background: #ffffff; color: var(--ink); border: 1.5px solid #e2e8f0;
+      border-radius: 11px; padding: 10px 12px; font-size: 0.92rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--rose); }
+    input[readonly] { background: #f1f5f9; color: var(--ink-soft); cursor: not-allowed; }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800;
+      cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn-rose { background: var(--rose); color: #ffffff; width: 100%; }
+    .btn-rose:hover { background: var(--rose-dark); }
+    .btn-black { background: var(--black); color: #ffffff; }
+    .btn-disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 9px; width: auto; }
+    .btn-logout {
+      background: #27272a; color: #ffffff; border: 1px solid #52525b;
+      padding: 5px 10px; font-size: 0.74rem; border-radius: 999px; cursor: pointer; font-weight: 700;
+    }
+    .btn-soft { background: var(--rose-light); color: var(--rose-dark); border: 1px solid #f9a8d4; }
+
+    .activated-banner {
+      background: var(--ok-bg); color: var(--ok-ink); border: 1px solid #86efac;
+      border-radius: 12px; padding: 10px 12px; font-size: 0.83rem; font-weight: 800; margin-top: 10px;
+    }
+    .auto-credit-banner {
+      background: #ffffff; border: 1.5px solid var(--rose); color: var(--black);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; font-weight: 700; margin-bottom: 10px;
+    }
+
+    .kyc-box {
+      background: var(--surface-soft); border: 2px solid var(--rose);
+      border-radius: 16px; padding: 16px; margin-top: 12px;
+    }
+    .id-slot {
+      background: #ffffff; border: 1.5px dashed var(--rose); border-radius: 12px;
+      padding: 12px; text-align: center;
+    }
+    .id-preview {
+      width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px;
+      margin-top: 8px; border: 1px solid var(--border);
+    }
+
+    .cycle-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    }
+    .call-box {
+      background: var(--surface-soft); border: 1.5px solid var(--rose);
+      border-radius: 14px; padding: 12px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; margin: 10px 0;
+    }
+    .withdraw-box {
+      background: #fdf2f8; border: 2px solid var(--black);
+      border-radius: 14px; padding: 14px; margin-top: 10px;
+    }
+    .summary-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin: 12px 0;
+    }
+    .row-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem;
+    }
+    .row-line:last-child { border-bottom: none; }
+
+    .ref-box {
+      display: flex; gap: 8px; align-items: center; background: var(--surface-soft);
+      border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin: 10px 0;
+    }
+    .ref-box span { flex: 1; font-size: 0.82rem; font-weight: 700; color: var(--rose-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .chat-box {
+      height: 230px; overflow-y: auto; background: var(--surface-soft);
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+    }
+    .bubble { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 0.86rem; line-height: 1.35; }
+    .bubble-in { background: #ffffff; border: 1px solid var(--border); color: var(--ink); align-self: flex-start; }
+    .bubble-out { background: var(--black); color: #ffffff; align-self: flex-end; }
+    .bubble-srv { background: var(--rose-light); border: 1px solid #f472b6; color: var(--black); align-self: flex-start; }
+    .bubble-meta { font-size: 0.7rem; opacity: 0.75; margin-bottom: 3px; font-weight: 700; }
+
+    .whatchat-fab {
+      position: fixed; right: 16px; bottom: 18px; z-index: 40;
+      background: var(--black); color: #ffffff; border: 2px solid var(--rose);
+      border-radius: 999px; padding: 10px 14px; font-weight: 800; font-size: 0.85rem;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .whatchat-badge {
+      background: var(--rose); color: #ffffff; font-size: 0.7rem; padding: 2px 6px; border-radius: 999px;
+    }
+
+    .toast {
+      position: fixed; top: 112px; left: 50%; transform: translateX(-50%);
+      background: var(--black); color: #ffffff; border-left: 4px solid var(--rose);
+      font-weight: 800; font-size: 0.85rem; padding: 10px 16px; border-radius: 12px;
+      z-index: 60; box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<div id="toast" class="toast hidden"></div>
+
+<header class="topbar">
+  <div class="brand">Tonti<span class="dot">Pay</span></div>
+  <div class="topbar-user hidden" id="loggedHeaderUser">
+    <span id="headerUserName" class="user-chip">—</span>
+    <span id="topStatusBadge" class="badge badge-warn">0 F • Non activé</span>
+    <button class="btn-logout" onclick="logoutUser()">Déconnexion</button>
+  </div>
+</header>
+
+<div id="authScreen" class="wrap">
+  <div class="card-dark" style="margin-top:8px;">
+    <span class="badge badge-rose">Espace Membre</span>
+    <h1 id="authCardTitle" style="font-size:1.35rem;margin-top:8px;">Connecte-toi à ton compte</h1>
+    <p id="authCardSub" style="font-size:0.86rem;color:#cbd5e1;margin-top:6px;">
+      Entre ton numéro ou ton e-mail et ton mot de passe, ou crée un nouveau compte à <strong>0 F</strong>.
+    </p>
+  </div>
+
+  <div class="auth-switch">
+    <button id="switchLoginBtn" class="auth-switch-btn active" onclick="setAuthMode('login')">Se connecter</button>
+    <button id="switchRegisterBtn" class="auth-switch-btn" onclick="setAuthMode('register')">S'inscrire</button>
+  </div>
+
+  <div id="loginFormBox" class="card">
+    <label>Numéro de téléphone ou adresse e-mail</label>
+    <input id="loginIdentifier" type="text" placeholder="Ex: +225 07 00 00 00 00 ou votre nom@exemple.com" />
+
+    <label>Mot de passe</label>
+    <input id="loginPassword" type="password" placeholder="Ton mot de passe" onkeydown="if(event.key==='Enter') loginUser()" />
+
+    <button class="btn btn-rose" style="margin-top:16px;" onclick="loginUser()">
+      Se connecter
+    </button>
+  </div>
+
+  <div id="registerFormBox" class="card hidden">
+    <label>Nom complet (fixé définitivement à la création)</label>
+    <input id="regName" type="text" placeholder="votre nom" />
+
+    <label>Adresse e-mail</label>
+    <input id="regEmail" type="email" placeholder="votre nom@exemple.com" />
+
+    <label>Numéro de téléphone</label>
+    <input id="regPhone" type="tel" placeholder="Ex: +225 07 00 00 00 00" />
+
+    <label>Pays</label>
+    <select id="regCountry">
+      <option value="Côte d’Ivoire">Côte d’Ivoire</option>
+      <option value="Sénégal">Sénégal</option>
+      <option value="Mali">Mali</option>
+      <option value="Burkina Faso">Burkina Faso</option>
+      <option value="Bénin">Bénin</option>
+      <option value="Togo">Togo</option>
+      <option value="Niger">Niger</option>
+      <option value="Cameroun">Cameroun</option>
+      <option value="Guinée">Guinée</option>
+      <option value="France">France</option>
+    </select>
+
+    <label>Mot de passe</label>
+    <input id="regPassword" type="password" placeholder="Choisis un mot de passe" onkeydown="if(event.key==='Enter') createAccount()" />
+
+    <button class="btn btn-rose" style="margin-top:16px;" onclick="createAccount()">
+      Créer mon compte
+    </button>
+  </div>
+</div>
+
+<div id="appScreen" class="hidden">
+  <nav class="tabs-bar">
+    <button class="tab-btn active" id="tab-dashboard" onclick="openTab('dashboard')">📊 Compte</button>
+    <button class="tab-btn" id="tab-link" onclick="openTab('link')">🔗 Lier Compte</button>
+    <button class="tab-btn" id="tab-contribute" onclick="openTab('contribute')">💰 Cotiser</button>
+    <button class="tab-btn" id="tab-referral" onclick="openTab('referral')">🤝 Parrainage</button>
+    <button class="tab-btn" id="tab-history" onclick="openTab('history')">🕒 Historique</button>
+    <button class="tab-btn" id="tab-profile" onclick="openTab('profile')">👤 Profil</button>
+    <button class="tab-btn" id="tab-support" onclick="openTab('support')">🎧 Service</button>
+    <button class="tab-btn" id="tab-whatchat" onclick="openTab('whatchat')">💬 WhatChat</button>
+  </nav>
+
+  <main class="wrap">
+    <section id="sec-dashboard">
+      <div class="card-dark">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <div style="font-size:0.75rem;color:#f472b6;font-weight:700;">TITULAIRE DU COMPTE</div>
+            <h1 id="dashUserName" style="font-size:1.3rem;margin-top:2px;">—</h1>
+            <div id="dashUserMeta" style="font-size:0.82rem;color:#cbd5e1;margin-top:2px;">—</div>
+          </div>
+          <span id="dashActivationPill" class="badge badge-warn">Non activé</span>
+        </div>
+
+        <div id="activatedNotice" class="activated-banner hidden">
+          Compte activé avec succès — Tes gains se créditent automatiquement chaque 24 heures sur ton cycle de 6 mois. Retrait dès 10 jours.
+        </div>
+
+        <div id="linkAlert" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(236,72,153,0.16);border:1px solid #ec4899;font-size:0.82rem;">
+          Étape 1 : Lie d'abord ton numéro Mobile Money.
+          <button class="btn btn-rose btn-sm" style="margin-left:8px;" onclick="openTab('link')">Lier mon compte</button>
+        </div>
+
+        <div id="activateAlert" class="hidden" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid #475569;font-size:0.82rem;">
+          Étape 2 : Compte à <strong>0 F</strong>. Saisis ton montant dans <strong>Cotiser</strong> ou envoie tes coordonnées au <strong>Service</strong>.
+          <button class="btn btn-soft btn-sm" style="margin-left:8px;" onclick="openTab('support')">Aller au Service</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="stat-box">
+          <div class="stat-label">Solde disponible du compte</div>
+          <div id="statBalance" class="stat-val">0 F</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Bénéfices cumulés (Auto / 24h)</div>
+          <div id="statBenefits" class="stat-val" style="color:var(--rose-dark);">0 F</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Capital activé (Cycle 6 mois)</div>
+          <div id="statActiveCapital" class="stat-val">0 F</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Cotisé</div>
+          <div id="statContributed" class="stat-val">0 F</div>
+        </div>
+      </div>
+
+      <div id="cycleBox" class="cycle-box hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div>
+            <strong style="font-size:1rem;">Cycle 6 Mois (180 jours) • Crédit Automatique / 24h</strong>
+            <div style="font-size:0.8rem;color:var(--ink-soft);">
+              Une fois activé, le crédit s'effectue automatiquement toutes les 24 heures sans bouton manuel.
+            </div>
+          </div>
+          <span id="cycleDayBadge" class="badge badge-rose">En attente</span>
+        </div>
+
+        <div id="autoCreditStatusBanner" class="auto-credit-banner hidden"></div>
+
+        <div class="summary-box" style="background:#ffffff;">
+          <div class="row-line"><span>Avancement du cycle (6 mois)</span><strong id="cycleProgressText">0 / 180 jours</strong></div>
+          <div class="row-line"><span>Gain automatique (20 % / 24h)</span><strong id="cycleDailyBenefit" style="color:var(--rose-dark);">0 F / 24h</strong></div>
+          <div class="row-line"><span>Prochain crédit automatique</span><strong id="next24hCountdown">—</strong></div>
+          <div class="row-line"><span>Condition de retrait (10 jours min.)</span><strong id="tenDaysCondition">En attente</strong></div>
+        </div>
+
+        <div id="cycleActionArea"></div>
+      </div>
+
+      <div class="card" id="turnBox"></div>
+    </section>
+
+    <section id="sec-link" class="hidden">
+      <h1 class="section-title">Lier mon compte de paiement</h1>
+      <div class="card">
+        <label>Opérateur Mobile Money</label>
+        <select id="linkProvider">
+          <option value="Wave">Wave</option>
+          <option value="Orange Money">Orange Money</option>
+          <option value="MTN MoMo">MTN MoMo</option>
+          <option value="Moov Money">Moov Money</option>
+        </select>
+
+        <label>Numéro lié</label>
+        <input id="linkNumber" type="tel" placeholder="Ex: +225 07 00 00 00 00" />
+
+        <button class="btn btn-rose" style="margin-top:14px;" onclick="saveLinkedAccount()">
+          Enregistrer la liaison
+        </button>
+      </div>
+    </section>
+
+    <section id="sec-contribute" class="hidden">
+      <h1 class="section-title">Cotiser & Envoyer au Service</h1>
+      <div class="card">
+        <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:8px;">
+          Saisis le montant à activer : calcul à <strong>20 %</strong> sur un cycle de <strong>6 mois (180 jours)</strong>, crédité automatiquement toutes les 24 heures après activation.
+        </p>
+
+        <label>Montant saisi pour activation (FCFA)</label>
+        <input id="desiredAmountInput" type="number" min="100" step="100" oninput="refreshTwentyPercentPreview()" placeholder="Ex: 50000" />
+
+        <div class="summary-box">
+          <div class="row-line"><span>Montant 20 %</span><strong id="twentyPctPreview" style="color:var(--rose-dark);">0 F</strong></div>
+          <div class="row-line"><span>Durée du cycle</span><strong>6 mois (180 jours)</strong></div>
+          <div class="row-line"><span>Solde disponible actuel</span><strong id="contribBalanceVal">0 F</strong></div>
+        </div>
+
+        <button class="btn btn-rose" onclick="openKycVerificationPage()">
+          Envoyer ce montant et mes coordonnées au service
+        </button>
+      </div>
+
+      <div id="kycVerificationBox" class="kyc-box hidden">
+        <span class="badge badge-rose">Vérification d'identité professionnelle</span>
+        <h2 style="font-size:1.1rem;margin-top:8px;">Photo de la pièce d'identité (Devant & Derrière)</h2>
+        <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:4px;">
+          Pour confirmer ton paiement de <strong id="kycAmountLabel">0 F</strong> (20 % : <strong id="kycGainLabel">0 F</strong>), ajoute les photos du <strong>recto (devant)</strong> et du <strong>verso (derrière)</strong>.
+        </p>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="id-slot">
+            <div style="font-weight:800;font-size:0.84rem;">1. Devant de la pièce (Recto)</div>
+            <input id="idFrontInput" type="file" accept="image/*" capture="environment" onchange="handleIdPhoto(event, 'front')" style="margin-top:8px;font-size:0.78rem;" />
+            <img id="idFrontPreview" class="id-preview hidden" alt="Recto pièce d'identité" />
+          </div>
+
+          <div class="id-slot">
+            <div style="font-weight:800;font-size:0.84rem;">2. Derrière de la pièce (Verso)</div>
+            <input id="idBackInput" type="file" accept="image/*" capture="environment" onchange="handleIdPhoto(event, 'back')" style="margin-top:8px;font-size:0.78rem;" />
+            <img id="idBackPreview" class="id-preview hidden" alt="Verso pièce d'identité" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <button class="btn btn-rose" onclick="finalizeKycAndSendToService()">
+            Confirmer & Envoyer au service
+          </button>
+          <button class="btn btn-black" onclick="closeKycVerificationPage()">
+            Annuler
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-referral" class="hidden">
+      <h1 class="section-title">Parrainage</h1>
+      <div class="card">
+        <label>Votre lien de parrainage</label>
+        <div class="ref-box">
+          <span id="myRefLink">https://tontipay.app/?ref=user</span>
+          <button class="btn btn-black btn-sm" onclick="copyRef()">Copier</button>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">Filleuls Actifs</div>
+            <div id="refCount" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Gains Parrainage</div>
+            <div id="refEarned" class="stat-val">0 F</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-history" class="hidden">
+      <h1 class="section-title">Historique</h1>
+      <div class="card" id="historyList"></div>
+    </section>
+
+    <section id="sec-profile" class="hidden">
+      <h1 class="section-title">Mon Profil</h1>
+      <div class="card">
+        <label>Nom du compte (défini à l'inscription — non modifiable)</label>
+        <input id="profLockedName" type="text" readonly />
+
+        <label>Pays</label>
+        <input id="profCountry" type="text" readonly />
+
+        <label>Adresse e-mail</label>
+        <input id="profEmail" type="email" />
+
+        <label>Numéro de téléphone</label>
+        <input id="profPhone" type="tel" />
+
+        <button class="btn btn-black" style="margin-top:14px;" onclick="updateContactProfile()">
+          Enregistrer mes coordonnées
+        </button>
+      </div>
+    </section>
+
+    <section id="sec-support" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h1 class="section-title" style="margin:0;">Service & Activation</h1>
+        <button class="btn btn-soft btn-sm" onclick="openRegistration()">+ Nouveau compte</button>
+      </div>
+      <div class="card">
+        <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
+          Envoie tes coordonnées et ton montant au service (avec photo pièce d'identité devant/derrière) pour activation.
+        </p>
+        <button class="btn btn-rose btn-sm" style="margin-bottom:10px;" onclick="openKycFromService()">
+          📷 Photo pièce d'identité & Envoyer au service
+        </button>
+        <div id="supportMessages" class="chat-box"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="supportInput" type="text" placeholder="Écrire au service..." onkeydown="if(event.key==='Enter') sendSupportMsg()" />
+          <button class="btn btn-black btn-sm" onclick="sendSupportMsg()">Envoyer</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-whatchat" class="hidden">
+      <h1 class="section-title">WhatChat • TontiPay</h1>
+      <div class="card">
+        <div id="groupMessages" class="chat-box"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="groupInput" type="text" placeholder="Écrire dans le groupe..." onkeydown="if(event.key==='Enter') sendGroupMsg()" />
+          <button class="btn btn-rose btn-sm" onclick="sendGroupMsg()">Envoyer</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button id="fabChat" class="whatchat-fab hidden" onclick="openTab('whatchat')">
+  💬 WhatChat <span id="fabBadge" class="whatchat-badge">0</span>
+</button>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBzaxEGSLl8talj0Q1PvVWzdGHiNGK8Rds",
+    authDomain: "sample-firebase-ai-app-9f551.firebaseapp.com",
+    databaseURL: "https://sample-firebase-ai-app-9f551-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "sample-firebase-ai-app-9f551",
+    storageBucket: "sample-firebase-ai-app-9f551.firebasestorage.app",
+    messagingSenderId: "920788464557",
+    appId: "1:920788464557:web:8fbf91bf993716cd0ae724"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const dbRef = firebase.database().ref("tontipay_db");
+
+  const LOCAL_USER_KEY = "tontipay_current_user_id";
+  const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+  const MAX_CYCLE_DAYS = 180;
+
+  const INITIAL_DB = {
+    beneficiaryId: null,
+    users: [],
+    history: [],
+    support: [
+      { sender: "Service TontiPay", isService: true, text: "Bienvenue sur TontiPay. Lie ton compte, saisis ton montant et vérifie ta pièce d’identité.", time: "09:00" }
+    ],
+    group: []
+  };
+
+  let state = {
+    beneficiaryId: null,
+    users: [],
+    history: [],
+    support: INITIAL_DB.support.slice(),
+    group: [],
+    currentUserId: localStorage.getItem(LOCAL_USER_KEY) || null
+  };
+  let authMode = "login";
+  let tempIdFront = "";
+  let tempIdBack = "";
+
+  function phoneToAuthEmail(phone) {
+    const cleaned = String(phone || "").replace(/[^0-9]/g, "");
+    return `num_${cleaned || "user"}@tontipay-auth.local`;
+  }
+
+  function normalizeDb(raw) {
+    return {
+      beneficiaryId: raw && raw.beneficiaryId ? raw.beneficiaryId : null,
+      users: Array.isArray(raw && raw.users) ? raw.users : (raw && raw.users ? Object.values(raw.users) : []),
+      history: Array.isArray(raw && raw.history) ? raw.history : (raw && raw.history ? Object.values(raw.history) : []),
+      support: Array.isArray(raw && raw.support) ? raw.support : (raw && raw.support ? Object.values(raw.support) : INITIAL_DB.support.slice()),
+      group: Array.isArray(raw && raw.group) ? raw.group : (raw && raw.group ? Object.values(raw.group) : [])
+    };
+  }
+
+  function saveRemoteDb(nextState) {
+    const payload = {
+      beneficiaryId: nextState.beneficiaryId || null,
+      users: nextState.users || [],
+      history: (nextState.history || []).slice(0, 100),
+      support: (nextState.support || []).slice(0, 100),
+      group: (nextState.group || []).slice(0, 100)
+    };
+    dbRef.set(payload).catch(() => {
+      toast("Erreur d'enregistrement : réessaie dans un instant.");
+    });
+  }
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString("fr-FR") + " F";
+  }
+
+  function todayIso() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function yesterdayIso() {
+    return new Date(Date.now() - TWENTY_FOUR_HOURS_MS).toISOString().slice(0, 10);
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    setTimeout(() => el.classList.add("hidden"), 3400);
+  }
+
+  function formatDuration(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+  }
+
+  function compressImageFile(file, maxWidth = 540, quality = 0.52) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve("");
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function processAutomatic24hCredits() {
+    let changed = false;
+    const nowMs = Date.now();
+    const nowTimeStr = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+    for (const u of (state.users || [])) {
+      if (!u.active || !u.cycleActivatedOnce || !u.lastCreditTimestamp) continue;
+      const currentDays = u.cycleDaysDone || 0;
+      if (currentDays >= MAX_CYCLE_DAYS) {
+        if (u.cycleActive) {
+          u.cycleActive = false;
+          changed = true;
+        }
+        continue;
+      }
+
+      const elapsedMs = nowMs - Number(u.lastCreditTimestamp);
+      if (elapsedMs >= TWENTY_FOUR_HOURS_MS) {
+        const intervalsElapsed = Math.floor(elapsedMs / TWENTY_FOUR_HOURS_MS);
+        const daysToAdd = Math.min(intervalsElapsed, MAX_CYCLE_DAYS - currentDays);
+        if (daysToAdd > 0) {
+          const baseCap = Number(u.lockedCapital || u.desiredAmount || 0);
+          const perDayGain = Math.max(100, Math.round(baseCap * 0.2));
+          const addedTotal = perDayGain * daysToAdd;
+
+          u.cycleDaysDone = currentDays + daysToAdd;
+          u.benefitsEarned = Number(u.benefitsEarned || 0) + addedTotal;
+          u.lastCreditTimestamp = Number(u.lastCreditTimestamp) + (daysToAdd * TWENTY_FOUR_HOURS_MS);
+          if (u.cycleDaysDone >= MAX_CYCLE_DAYS) {
+            u.cycleActive = false;
+          }
+
+          state.history.unshift({
+            userId: u.id,
+            text: `Crédit automatique (24h x ${daysToAdd}) • Jour ${u.cycleDaysDone}/${MAX_CYCLE_DAYS} : +${fmt(addedTotal)}`,
+            time: nowTimeStr
+          });
+          changed = true;
+        }
+      }
+    }
+
+    if (changed) {
+      saveRemoteDb(state);
+    }
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isLogin = mode === "login";
+    document.getElementById("switchLoginBtn").classList.toggle("active", isLogin);
+    document.getElementById("switchRegisterBtn").classList.toggle("active", !isLogin);
+    document.getElementById("loginFormBox").classList.toggle("hidden", !isLogin);
+    document.getElementById("registerFormBox").classList.toggle("hidden", isLogin);
+
+    if (isLogin) {
+      document.getElementById("authCardTitle").textContent = "Connecte-toi à ton compte";
+      document.getElementById("authCardSub").innerHTML =
+        "Entre ton numéro de téléphone ou ton adresse e-mail et ton mot de passe pour accéder à ton espace.";
+    } else {
+      document.getElementById("authCardTitle").textContent = "Créer un compte TontiPay";
+      document.getElementById("authCardSub").innerHTML =
+        "À la création, tous tes compteurs sont à <strong>0 F</strong> jusqu'à la liaison de ton compte et l'envoi de tes coordonnées au service.";
+    }
+  }
+
+  function openRegistration() {
+    localStorage.removeItem(LOCAL_USER_KEY);
+    state.currentUserId = null;
+    setAuthMode("register");
+    render();
+  }
+
+  function logoutUser() {
+    auth.signOut().catch(() => {});
+    localStorage.removeItem(LOCAL_USER_KEY);
+    state.currentUserId = null;
+    document.getElementById("loginPassword").value = "";
+    setAuthMode("login");
+    toast("Tu es déconnecté.");
+    render();
+  }
+
+  function loginUser() {
+    const identifier = document.getElementById("loginIdentifier").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value.trim();
+
+    if (!identifier || !password) {
+      toast("Entre ton numéro ou e-mail et ton mot de passe.");
+      return;
+    }
+
+    const found = (state.users || []).find(u =>
+      ((u.phone || "").toLowerCase() === identifier || (u.email || "").toLowerCase() === identifier) &&
+      (u.password || "") === password
+    );
+
+    if (!found) {
+      toast("Identifiants incorrects ou compte inexistant.");
+      return;
+    }
+
+    const authEmail = identifier.includes("@") ? identifier : phoneToAuthEmail(found.phone);
+    auth.signInWithEmailAndPassword(authEmail, password).catch(() => {
+      auth.createUserWithEmailAndPassword(authEmail, password)
+        .then(cred => cred.user && cred.user.updateProfile({ displayName: `${found.name} (${found.phone})` }))
+        .catch(() => {});
+    });
+
+    localStorage.setItem(LOCAL_USER_KEY, found.id);
+    state.currentUserId = found.id;
+    document.getElementById("loginPassword").value = "";
+    toast("Connexion réussie !");
+    render();
+    openTab("dashboard");
+  }
+
+  function createAccount() {
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    const country = document.getElementById("regCountry").value;
+    const password = document.getElementById("regPassword").value.trim();
+
+    if (!name || !email || !phone || !password) {
+      toast("Renseigne ton nom, ton email, ton numéro et ton mot de passe.");
+      return;
+    }
+
+    const existingByPhoneOrEmail = (state.users || []).find(u =>
+      (u.phone || "").trim() === phone || (u.email || "").trim().toLowerCase() === email.toLowerCase()
+    );
+    if (existingByPhoneOrEmail) {
+      toast("Ce numéro ou cet e-mail est déjà enregistré. Connecte-toi.");
+      setAuthMode("login");
+      document.getElementById("loginIdentifier").value = phone;
+      return;
+    }
+
+    const newId = "u_" + Date.now();
+    state.users.push({
+      id: newId,
+      name,
+      email,
+      phone,
+      country,
+      password,
+      linkedProvider: "",
+      linkedNumber: "",
+      isLinked: false,
+      sentToService: false,
+      desiredAmount: 0,
+      idFrontPhoto: "",
+      idBackPhoto: "",
+      active: false,
+      balance: 0,
+      lockedCapital: 0,
+      cycleActivatedOnce: false,
+      cycleActive: false,
+      cycleDaysDone: 0,
+      lastCreditTimestamp: null,
+      benefitsEarned: 0,
+      lastPaidDate: "",
+      refBalance: 0,
+      contributed: 0,
+      currentTurnPot: 0,
+      paidCurrentTurn: false,
+      withdrewCurrentTurn: false
+    });
+    localStorage.setItem(LOCAL_USER_KEY, newId);
+    state.currentUserId = newId;
+    saveRemoteDb(state);
+
+    const authEmail = phoneToAuthEmail(phone);
+    auth.createUserWithEmailAndPassword(authEmail, password)
+      .then(cred => cred.user && cred.user.updateProfile({ displayName: `${name} • ${phone}` }))
+      .catch(() => {});
+
+    document.getElementById("regName").value = "";
+    document.getElementById("regEmail").value = "";
+    document.getElementById("regPhone").value = "";
+    document.getElementById("regPassword").value = "";
+
+    toast("Compte créé à 0 F ! Lie d’abord ton compte.");
+    render();
+    openTab("dashboard");
+  }
+
+  function openTab(tab) {
+    ["dashboard", "link", "contribute", "referral", "history", "profile", "support", "whatchat"].forEach(t => {
+      document.getElementById("sec-" + t).classList.add("hidden");
+      document.getElementById("tab-" + t).classList.remove("active");
+    });
+    document.getElementById("sec-" + tab).classList.remove("hidden");
+    document.getElementById("tab-" + tab).classList.add("active");
+    render();
+  }
+
+  function saveLinkedAccount() {
+    const provider = document.getElementById("linkProvider").value;
+    const number = document.getElementById("linkNumber").value.trim();
+    if (!number) {
+      toast("Entre le numéro à lier.");
+      return;
+    }
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me) return;
+    me.linkedProvider = provider;
+    me.linkedNumber = number;
+    me.isLinked = true;
+    saveRemoteDb(state);
+    toast("Compte lié ! Saisis ton montant dans Cotiser.");
+    openTab("contribute");
+  }
+
+  function refreshTwentyPercentPreview() {
+    const amt = Number(document.getElementById("desiredAmountInput")?.value || 0);
+    const gain20 = Math.round(amt * 0.2);
+    const el = document.getElementById("twentyPctPreview");
+    if (el) el.textContent = fmt(gain20);
+    const kycAmt = document.getElementById("kycAmountLabel");
+    const kycGain = document.getElementById("kycGainLabel");
+    if (kycAmt) kycAmt.textContent = fmt(amt);
+    if (kycGain) kycGain.textContent = fmt(gain20);
+  }
+
+  function openKycVerificationPage() {
+    const amt = Number(document.getElementById("desiredAmountInput")?.value || 0);
+    if (!amt || amt <= 0) {
+      toast("Saisis d’abord le montant à activer.");
+      return;
+    }
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me) return;
+    if (!me.isLinked) {
+      toast("Lie d’abord ton compte de paiement.");
+      openTab("link");
+      return;
+    }
+    me.desiredAmount = amt;
+    saveRemoteDb(state);
+
+    refreshTwentyPercentPreview();
+    document.getElementById("kycVerificationBox").classList.remove("hidden");
+    document.getElementById("kycVerificationBox").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function openKycFromService() {
+    openTab("contribute");
+    const inp = document.getElementById("desiredAmountInput");
+    if (inp && !inp.value) inp.value = "50000";
+    openKycVerificationPage();
+  }
+
+  function closeKycVerificationPage() {
+    document.getElementById("kycVerificationBox").classList.add("hidden");
+  }
+
+  async function handleIdPhoto(event, side) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const compressedDataUrl = await compressImageFile(file, 540, 0.52);
+    if (side === "front") {
+      tempIdFront = compressedDataUrl;
+      const img = document.getElementById("idFrontPreview");
+      img.src = tempIdFront;
+      img.classList.remove("hidden");
+      toast("Photo recto (devant) ajoutée.");
+    } else {
+      tempIdBack = compressedDataUrl;
+      const img = document.getElementById("idBackPreview");
+      img.src = tempIdBack;
+      img.classList.remove("hidden");
+      toast("Photo verso (derrière) ajoutée.");
+    }
+  }
+
+  function finalizeKycAndSendToService() {
+    if (!tempIdFront || !tempIdBack) {
+      toast("Prends ou ajoute les photos du devant et du derrière de la pièce d’identité.");
+      return;
+    }
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me) return;
+    const amt = Number(me.desiredAmount || document.getElementById("desiredAmountInput")?.value || 0);
+    if (!amt || amt <= 0) {
+      toast("Montant invalide.");
+      return;
+    }
+
+    const gain20 = Math.round(amt * 0.2);
+    me.desiredAmount = amt;
+    me.idFrontPhoto = tempIdFront;
+    me.idBackPhoto = tempIdBack;
+    me.sentToService = true;
+
+    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    state.history.unshift({
+      userId: me.id,
+      text: `Dossier + pièce d'identité (recto/verso) envoyé au service • Montant : ${fmt(amt)} (20 % : ${fmt(gain20)}, 6 mois auto / 24h)`,
+      time: now
+    });
+    state.support.push({
+      sender: me.name,
+      isService: false,
+      text: `Dossier vérifié (Pièce recto/verso jointe) : ${me.name} • Tél : ${me.phone} • Montant : ${fmt(amt)} • 20 % : ${fmt(gain20)} sur 6 mois.`,
+      time: now
+    });
+
+    saveRemoteDb(state);
+    document.getElementById("kycVerificationBox").classList.add("hidden");
+    toast("Dossier et pièce d’identité envoyés au service !");
+    openTab("support");
+  }
+
+  function activateSixMonthCycleOnce() {
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me || !me.active) {
+      toast("Le compte doit d’abord être crédité par l’administrateur.");
+      return;
+    }
+    const cap = me.balance || me.desiredAmount || 0;
+    if (cap <= 0) {
+      toast("Aucun montant disponible sur le compte à activer.");
+      return;
+    }
+
+    const nowMs = Date.now();
+    const dailyBenefit = Math.max(100, Math.round(cap * 0.2));
+    me.lockedCapital = cap;
+    me.balance = 0;
+    me.cycleActivatedOnce = true;
+    me.cycleActive = true;
+    me.cycleDaysDone = 1;
+    me.lastCreditTimestamp = nowMs;
+    me.benefitsEarned = (me.benefitsEarned || 0) + dailyBenefit;
+
+    const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    state.history.unshift({
+      userId: me.id,
+      text: `Cycle 6 mois activé (${fmt(cap)} -> solde 0 F) • Jour 1/180 : +${fmt(dailyBenefit)} crédité • Auto toutes les 24h`,
+      time: now
+    });
+    saveRemoteDb(state);
+    toast(`Cycle 6 mois activé ! +${fmt(dailyBenefit)} crédité • Crédit auto toutes les 24h.`);
+    render();
+  }
+
+  function restartAfterSixMonths() {
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me || (me.balance || 0) <= 0) {
+      toast("Fais créditer un nouveau montant pour relancer un cycle de 6 mois.");
+      return;
+    }
+    const nowMs = Date.now();
+    const cap = me.balance;
+    const dailyBenefit = Math.max(100, Math.round(cap * 0.2));
+    me.lockedCapital = cap;
+    me.balance = 0;
+    me.cycleActivatedOnce = true;
+    me.cycleActive = true;
+    me.cycleDaysDone = 1;
+    me.lastCreditTimestamp = nowMs;
+    me.benefitsEarned = (me.benefitsEarned || 0) + dailyBenefit;
+
+    const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    state.history.unshift({
+      userId: me.id,
+      text: `Nouveau cycle 6 mois activé (${fmt(cap)} -> solde 0 F) • Jour 1/180 : +${fmt(dailyBenefit)} • Auto toutes les 24h`,
+      time: now
+    });
+    saveRemoteDb(state);
+    toast("Nouveau cycle de 6 mois démarré !");
+    render();
+  }
+
+  function withdrawAfterTenDays() {
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me || !me.active) return;
+
+    const days = me.cycleDaysDone || 0;
+    if (days < 10) {
+      toast(`Tu dois faire 10 jours avant de retirer (reste ${10 - days} jour(s)).`);
+      return;
+    }
+
+    const amt = (me.benefitsEarned || 0) > 0 ? me.benefitsEarned : (me.lockedCapital || me.balance || 0);
+    if (amt <= 0) {
+      toast("Aucun montant à retirer.");
+      return;
+    }
+
+    me.benefitsEarned = 0;
+    me.withdrewCurrentTurn = true;
+
+    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    state.history.unshift({
+      userId: me.id,
+      text: `Retrait de ${fmt(amt)} effectué (après ${days} jours ≥ 10j) sur ${me.linkedProvider} (${me.linkedNumber || me.phone})`,
+      time: now
+    });
+    saveRemoteDb(state);
+    toast(`Retrait de ${fmt(amt)} effectué !`);
+    render();
+  }
+
+  function getEligibleRecipient(activeUsers, currentUserId, preferredBenId) {
+    const blockedDates = new Set([todayIso(), yesterdayIso()]);
+    const candidates = activeUsers.filter(u => u.id !== currentUserId && !blockedDates.has(u.lastPaidDate || ""));
+    if (!candidates.length) return null;
+    if (preferredBenId && candidates.some(c => c.id === preferredBenId)) {
+      return candidates.find(c => c.id === preferredBenId);
+    }
+    return candidates[0];
+  }
+
+  function sendDirectPaymentToMember(recipientId, amt) {
+    const me = state.users.find(u => u.id === state.currentUserId);
+    const activeUsers = state.users.filter(u => u.active);
+    if (!me || !me.active) return;
+
+    const target = activeUsers.find(u => u.id === recipientId);
+    if (!target) {
+      toast("Aucun membre éligible disponible.");
+      return;
+    }
+
+    const blockedDates = new Set([todayIso(), yesterdayIso()]);
+    if (blockedDates.has(target.lastPaidDate || "")) {
+      toast(`${target.name} a déjà payé aujourd'hui ou hier.`);
+      render();
+      return;
+    }
+
+    target.lastPaidDate = todayIso();
+    target.benefitsEarned = (target.benefitsEarned || 0) + amt;
+    target.currentTurnPot = (target.currentTurnPot || 0) + amt;
+    me.contributed = (me.contributed || 0) + amt;
+
+    const nextBen = getEligibleRecipient(activeUsers, me.id, null);
+    if (nextBen) {
+      state.beneficiaryId = nextBen.id;
+    }
+
+    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    state.history.unshift({
+      userId: me.id,
+      text: `Envoi direct de ${fmt(amt)} vers ${target.name} • Compte : ${target.linkedNumber || target.phone}`,
+      time: now
+    });
+    saveRemoteDb(state);
+    toast(`Paiement de ${fmt(amt)} envoyé à ${target.name} (${target.linkedNumber || target.phone}) !`);
+    render();
+  }
+
+  function copyRef() {
+    const me = state.users.find(u => u.id === state.currentUserId);
+    navigator.clipboard?.writeText(`https://tontipay.app/?ref=${me.id}`).catch(() => {});
+    toast("Lien copié !");
+  }
+
+  function updateContactProfile() {
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me) return;
+    me.email = document.getElementById("profEmail").value.trim() || me.email;
+    me.phone = document.getElementById("profPhone").value.trim() || me.phone;
+    saveRemoteDb(state);
+    toast("Coordonnées enregistrées (le nom reste verrouillé).");
+    render();
+  }
+
+  function sendSupportMsg() {
+    const inp = document.getElementById("supportInput");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me) return;
+    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    state.support.push({ sender: me.name, isService: false, text: txt, time: now });
+    saveRemoteDb(state);
+    inp.value = "";
+    render();
+  }
+
+  function sendGroupMsg() {
+    const inp = document.getElementById("groupInput");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me) return;
+    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    state.group.push({ sender: me.name, isService: false, text: txt, time: now });
+    saveRemoteDb(state);
+    inp.value = "";
+    render();
+  }
+
+  function render() {
+    processAutomatic24hCredits();
+    const me = state.users.find(u => u.id === state.currentUserId);
+
+    if (!me) {
+      document.getElementById("authScreen").classList.remove("hidden");
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("fabChat").classList.add("hidden");
+      document.getElementById("loggedHeaderUser").classList.add("hidden");
+      return;
+    }
+
+    document.getElementById("authScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    document.getElementById("fabChat").classList.remove("hidden");
+    document.getElementById("loggedHeaderUser").classList.remove("hidden");
+
+    document.getElementById("headerUserName").textContent = me.name;
+    const badge = document.getElementById("topStatusBadge");
+    badge.textContent = me.active ? "Compte activé avec succès" : "0 F • Non activé";
+    badge.className = "badge " + (me.active ? "badge-ok" : "badge-warn");
+
+    document.getElementById("dashUserName").textContent = me.name;
+    document.getElementById("dashUserMeta").textContent =
+      `${me.country} • Tél : ${me.phone} • ${me.isLinked ? `Compte lié : ${me.linkedProvider} (${me.linkedNumber})` : "Compte non lié"}`;
+
+    const actPill = document.getElementById("dashActivationPill");
+    actPill.textContent = me.active ? "Activé" : "Non activé";
+    actPill.className = "badge " + (me.active ? "badge-ok" : "badge-warn");
+
+    document.getElementById("activatedNotice").classList.toggle("hidden", !me.active);
+    document.getElementById("linkAlert").classList.toggle("hidden", me.isLinked);
+    document.getElementById("activateAlert").classList.toggle("hidden", !me.isLinked || me.active);
+
+    const displayBalance = me.active ? (me.balance || 0) : 0;
+    const displayBenefits = me.active ? (me.benefitsEarned || 0) : 0;
+    const displayCapital = me.active ? (me.lockedCapital || 0) : 0;
+    const displayContributed = me.active ? (me.contributed || 0) : 0;
+
+    document.getElementById("statBalance").textContent = fmt(displayBalance);
+    document.getElementById("statBenefits").textContent = fmt(displayBenefits);
+    document.getElementById("statActiveCapital").textContent = fmt(displayCapital);
+    document.getElementById("statContributed").textContent = fmt(displayContributed);
+
+    const contribBalEl = document.getElementById("contribBalanceVal");
+    if (contribBalEl) contribBalEl.textContent = fmt(displayBalance);
+    const desInp = document.getElementById("desiredAmountInput");
+    if (desInp && !desInp.value && me.desiredAmount) desInp.value = me.desiredAmount;
+    refreshTwentyPercentPreview();
+
+    const cycleBox = document.getElementById("cycleBox");
+    cycleBox.classList.toggle("hidden", !me.active);
+    if (me.active) {
+      const daysDone = me.cycleDaysDone || 0;
+      const baseForCalc = displayCapital || displayBalance || me.desiredAmount || 50000;
+      const dailyBenefit = Math.max(100, Math.round(baseForCalc * 0.2));
+      const daysLeftForTen = Math.max(0, 10 - daysDone);
+      const canWithdrawTen = daysDone >= 10;
+
+      const msRemaining24h = me.lastCreditTimestamp
+        ? Math.max(0, TWENTY_FOUR_HOURS_MS - (Date.now() - Number(me.lastCreditTimestamp)))
+        : TWENTY_FOUR_HOURS_MS;
+
+      document.getElementById("cycleDayBadge").textContent =
+        daysDone >= MAX_CYCLE_DAYS ? "180 / 180 • Terminé (6 mois)" : (me.cycleActivatedOnce ? `Auto 24h • Jour ${daysDone}/180` : "À activer (6 mois)");
+      document.getElementById("cycleProgressText").textContent = `${daysDone} / ${MAX_CYCLE_DAYS} jours (6 mois)`;
+      document.getElementById("cycleDailyBenefit").textContent = fmt(dailyBenefit) + " / 24h (20 %)";
+      document.getElementById("next24hCountdown").textContent =
+        daysDone >= MAX_CYCLE_DAYS ? "Cycle arrêté (6 mois)" : (me.cycleActivatedOnce ? `Dans ${formatDuration(msRemaining24h)}` : "Démarre dès activation");
+      document.getElementById("tenDaysCondition").textContent =
+        canWithdrawTen ? "10 jours atteints — Retrait autorisé" : `Attendre ${daysLeftForTen} jour(s) sur 10`;
+
+      const banner = document.getElementById("autoCreditStatusBanner");
+      const actionArea = document.getElementById("cycleActionArea");
+      const withdrawClass = canWithdrawTen ? "btn btn-black" : "btn btn-disabled";
+
+      if (!me.cycleActivatedOnce) {
+        banner.classList.add("hidden");
+        actionArea.innerHTML = `
+          <button class="btn btn-rose" onclick="activateSixMonthCycleOnce()">
+            Activer le compte (Cycle 6 mois • Auto / 24h)
+          </button>`;
+      } else if (daysDone >= MAX_CYCLE_DAYS) {
+        banner.classList.remove("hidden");
+        banner.textContent = "Cycle de 6 mois (180 jours) terminé et arrêté automatiquement.";
+        actionArea.innerHTML = `
+          <div class="grid-2">
+            <button class="btn btn-rose" onclick="restartAfterSixMonths()">Refaire un cycle (6 mois)</button>
+            <button class="${withdrawClass}" onclick="withdrawAfterTenDays()">Retirer (10 jours validés)</button>
+          </div>`;
+      } else {
+        banner.classList.remove("hidden");
+        banner.textContent = `Crédit automatique actif : +${fmt(dailyBenefit)} ajouté automatiquement toutes les 24 heures (prochain dans ${formatDuration(msRemaining24h)}).`;
+        actionArea.innerHTML = `
+          <button class="${withdrawClass}" style="width:100%;" onclick="withdrawAfterTenDays()">
+            ${canWithdrawTen ? "Retirer mes gains (10 jours validés)" : `Retrait disponible dans ${daysLeftForTen} jour(s) (10 jours min.)`}
+          </button>`;
+      }
+    }
+
+    const activeUsers = state.users.filter(u => u.active);
+    const recipient = getEligibleRecipient(activeUsers, me.id, state.beneficiaryId);
+    const turnAmount = me.desiredAmount || (recipient && recipient.desiredAmount) || 50000;
+    const turnBox = document.getElementById("turnBox");
+
+    if (!me.isLinked) {
+      turnBox.innerHTML = `
+        <h2 style="font-size:1.05rem;margin-bottom:6px;">Compte à 0 F — Liaison requise</h2>
+        <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
+          Lie d'abord ton numéro Mobile Money, saisis ton montant et envoie tes coordonnées au service.
+        </p>
+        <button class="btn btn-rose" onclick="openTab('link')">Lier mon compte</button>`;
+    } else if (!me.active) {
+      turnBox.innerHTML = `
+        <h2 style="font-size:1.05rem;margin-bottom:6px;">En attente d'activation (0 F)</h2>
+        <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
+          ${me.sentToService
+            ? `Tes coordonnées et ton montant (${fmt(me.desiredAmount || 0)}) sont envoyés à l'administrateur.`
+            : "Tu n’as pas encore envoyé tes coordonnées au service."}
+        </p>
+        <button class="btn btn-black" onclick="openTab('support')">Aller au Service</button>`;
+    } else if (recipient) {
+      const recAcct = recipient.linkedNumber || recipient.phone || "";
+      const targetPhone = recAcct.replace(/\s+/g, "");
+      const canWithdrawNow = (me.cycleDaysDone || 0) >= 10;
+      const daysRemaining = Math.max(0, 10 - (me.cycleDaysDone || 0));
+
+      turnBox.innerHTML = `
+        <span class="badge badge-rose">Membre sélectionné • Envoi direct</span>
+        <h2 style="font-size:1.1rem;margin-top:8px;">Envoyer directement à ${recipient.name}</h2>
+        <p style="font-size:0.84rem;color:var(--ink-soft);">
+          Les membres ayant déjà payé aujourd'hui ou hier n'apparaissent plus en cible. Après cet envoi, le tour change automatiquement.
+        </p>
+        <div class="call-box">
+          <div>
+            <div style="font-weight:900;">${recipient.name}</div>
+            <div style="font-size:0.88rem;color:var(--rose-dark);font-weight:800;">Compte : ${recAcct} (${recipient.linkedProvider || "Mobile Money"})</div>
+          </div>
+          <a class="btn btn-black btn-sm" href="tel:${targetPhone}">📞 Appeler</a>
+        </div>
+        <button class="btn btn-rose" onclick="sendDirectPaymentToMember('${recipient.id}', ${turnAmount})">
+          Envoyer ${fmt(turnAmount)} directement à ${recipient.name}
+        </button>
+
+        <div class="withdraw-box">
+          <div class="row-line"><span>Bénéfices / Retrait (10 jours min.)</span><strong style="color:var(--rose-dark);">${fmt(displayBenefits)}</strong></div>
+          <button class="${canWithdrawNow ? "btn btn-black" : "btn btn-disabled"}" style="width:100%;margin-top:10px;" onclick="withdrawAfterTenDays()">
+            ${canWithdrawNow ? `Retirer ${fmt(displayBenefits)}` : `Retrait bloqué • Encore ${daysRemaining} jour(s) (10j min.)`}
+          </button>
+        </div>`;
+    } else {
+      turnBox.innerHTML = `
+        <span class="badge badge-warn">Rotation à jour</span>
+        <h2 style="font-size:1.05rem;margin-top:8px;">Aucun autre membre à payer aujourd'hui ou hier</h2>
+        <p style="font-size:0.84rem;color:var(--ink-soft);">
+          Les autres membres actifs ont déjà été traités aujourd'hui ou hier, ou attendent leur activation.
+        </p>`;
+    }
+
+    document.getElementById("myRefLink").textContent = `https://tontipay.app/?ref=${me.id}`;
+    document.getElementById("refCount").textContent = 0;
+    document.getElementById("refEarned").textContent = fmt(me.active ? (me.refBalance || 0) : 0);
+
+    const myHistory = (state.history || []).filter(h => h.userId === me.id);
+    document.getElementById("historyList").innerHTML = myHistory.length ? myHistory.map(h => `
+      <div class="row-line">
+        <span>${h.text}</span>
+        <span style="font-size:0.76rem;color:var(--ink-soft);">${h.time}</span>
+      </div>`).join("") : `<p style="font-size:0.86rem;color:var(--ink-soft);">Aucune opération pour le moment (0 F).</p>`;
+
+    document.getElementById("profLockedName").value = me.name;
+    document.getElementById("profCountry").value = me.country;
+    document.getElementById("profEmail").value = me.email || "";
+    document.getElementById("profPhone").value = me.phone || "";
+    document.getElementById("linkProvider").value = me.linkedProvider || "Wave";
+    document.getElementById("linkNumber").value = me.linkedNumber || me.phone || "";
+
+    document.getElementById("supportMessages").innerHTML = state.support.map(m => `
+      <div class="bubble ${m.isService ? "bubble-srv" : (m.sender === me.name ? "bubble-out" : "bubble-in")}">
+        <div class="bubble-meta">${m.sender} • ${m.time}</div>
+        <div>${m.text}</div>
+      </div>`).join("");
+
+    document.getElementById("groupMessages").innerHTML = state.group.map(m => `
+      <div class="bubble ${m.isService ? "bubble-srv" : (m.sender === me.name ? "bubble-out" : "bubble-in")}">
+        <div class="bubble-meta">${m.sender} • ${m.time}</div>
+        <div>${m.text}</div>
+      </div>`).join("");
+
+    document.getElementById("fabBadge").textContent = state.group.length;
+  }
+
+  dbRef.on("value", (snap) => {
+    const normalized = normalizeDb(snap.val());
+    state = {
+      ...normalized,
+      currentUserId: localStorage.getItem(LOCAL_USER_KEY) || null
+    };
+    render();
+  });
+
+  setInterval(() => {
+    render();
+  }, 15000);
+
+  render();
+</script>
+</body>
+</html>
