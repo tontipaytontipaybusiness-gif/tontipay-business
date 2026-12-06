@@ -165,10 +165,10 @@
     .row-line:last-child { border-bottom: none; }
 
     .ref-box {
-      display: flex; gap: 8px; align-items: center; background: var(--surface-soft);
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: var(--surface-soft);
       border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin: 10px 0;
     }
-    .ref-box span { flex: 1; font-size: 0.82rem; font-weight: 700; color: var(--rose-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ref-box span { flex: 1; min-width: 180px; font-size: 0.82rem; font-weight: 700; color: var(--rose-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .chat-box {
       height: 230px; overflow-y: auto; background: var(--surface-soft);
@@ -437,8 +437,9 @@
       <div class="card">
         <label>Votre lien de parrainage</label>
         <div class="ref-box">
-          <span id="myRefLink">https://tontipay.app/?ref=user</span>
+          <span id="myRefLink">https://tontipaytontipaybusiness-gif.github.io/tontipay-business/?ref=user</span>
           <button class="btn btn-black btn-sm" onclick="copyRef()">Copier</button>
+          <button class="btn btn-rose btn-sm" onclick="shareRef()">Partager</button>
         </div>
         <div class="grid-2">
           <div class="stat-box">
@@ -488,9 +489,14 @@
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
           Envoie tes coordonnées et ton montant au service (avec photo pièce d'identité devant/derrière) pour activation.
         </p>
-        <button class="btn btn-rose btn-sm" style="margin-bottom:10px;" onclick="openKycFromService()">
-          📷 Photo pièce d'identité & Envoyer au service
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-rose btn-sm" onclick="openKycFromService()">
+            📷 Photo pièce d'identité & Envoyer au service
+          </button>
+          <a class="btn btn-black btn-sm" href="https://t.me/+pWSLJvj18yc3NTE0" target="_blank" rel="noopener noreferrer">
+            ✈️ Rejoindre le groupe Telegram
+          </a>
+        </div>
         <div id="supportMessages" class="chat-box"></div>
         <div style="display:flex;gap:8px;">
           <input id="supportInput" type="text" placeholder="Écrire au service..." onkeydown="if(event.key==='Enter') sendSupportMsg()" />
@@ -534,6 +540,7 @@
   const LOCAL_USER_KEY = "tontipay_current_user_id";
   const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
   const MAX_CYCLE_DAYS = 180;
+  const REFERRAL_BASE_URL = "https://tontipaytontipaybusiness-gif.github.io/tontipay-business/";
 
   const INITIAL_DB = {
     beneficiaryId: null,
@@ -556,6 +563,10 @@
   let authMode = "login";
   let tempIdFront = "";
   let tempIdBack = "";
+
+  function getReferralUrl(userId) {
+    return `${REFERRAL_BASE_URL}?ref=${encodeURIComponent(userId || "user")}`;
+  }
 
   function phoneToAuthEmail(phone) {
     const cleaned = String(phone || "").replace(/[^0-9]/g, "");
@@ -1090,8 +1101,40 @@
 
   function copyRef() {
     const me = state.users.find(u => u.id === state.currentUserId);
-    navigator.clipboard?.writeText(`https://tontipay.app/?ref=${me.id}`).catch(() => {});
-    toast("Lien copié !");
+    const link = getReferralUrl(me ? me.id : "user");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(() => toast("Lien copié !")).catch(() => fallbackCopy(link));
+    } else {
+      fallbackCopy(link);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    try {
+      document.execCommand("copy");
+      toast("Lien copié !");
+    } catch (_) {
+      toast("Copie impossible sur cet appareil.");
+    }
+    document.body.removeChild(area);
+  }
+
+  function shareRef() {
+    const me = state.users.find(u => u.id === state.currentUserId);
+    const link = getReferralUrl(me ? me.id : "user");
+    if (navigator.share) {
+      navigator.share({
+        title: "TontiPay — Lien de parrainage",
+        text: "Rejoins TontiPay avec mon lien de parrainage :",
+        url: link
+      }).catch(() => {});
+    } else {
+      copyRef();
+    }
   }
 
   function updateContactProfile() {
@@ -1289,7 +1332,7 @@
         </p>`;
     }
 
-    document.getElementById("myRefLink").textContent = `https://tontipay.app/?ref=${me.id}`;
+    document.getElementById("myRefLink").textContent = getReferralUrl(me.id);
     document.getElementById("refCount").textContent = 0;
     document.getElementById("refEarned").textContent = fmt(me.active ? (me.refBalance || 0) : 0);
 
