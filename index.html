@@ -144,8 +144,8 @@
       padding: 12px; text-align: center;
     }
     .id-preview {
-      width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px;
-      margin-top: 8px; border: 1px solid var(--border);
+      width: 100%; max-height: 170px; object-fit: contain; background: #f8fafc;
+      border-radius: 10px; margin-top: 8px; border: 1px solid var(--border);
     }
 
     .cycle-box {
@@ -573,6 +573,7 @@
     beneficiaryId: null,
     lastBeneficiaryId: null,
     users: [],
+    kycSubmissions: {},
     history: [],
     support: [
       { sender: "Service TontiPay", isService: true, text: "Bienvenue sur TontiPay. Lie ton compte, saisis ton montant et vérifie ta pièce d’identité.", time: "09:00" }
@@ -584,6 +585,7 @@
     beneficiaryId: null,
     lastBeneficiaryId: null,
     users: [],
+    kycSubmissions: {},
     history: [],
     support: INITIAL_DB.support.slice(),
     group: [],
@@ -618,10 +620,20 @@
 
   function normalizeDb(raw) {
     const usersList = Array.isArray(raw && raw.users) ? raw.users : (raw && raw.users ? Object.values(raw.users) : []);
+    const kycSubs = (raw && raw.kycSubmissions && typeof raw.kycSubmissions === "object") ? raw.kycSubmissions : {};
     return {
       beneficiaryId: raw && raw.beneficiaryId ? raw.beneficiaryId : null,
       lastBeneficiaryId: raw && raw.lastBeneficiaryId ? raw.lastBeneficiaryId : null,
-      users: usersList.map(u => ({ ...u, accountCode: ensureAccountCode(u) })),
+      users: usersList.map(u => {
+        const sub = kycSubs[u.id] || {};
+        return {
+          ...u,
+          accountCode: ensureAccountCode(u),
+          idFrontPhoto: u.idFrontPhoto || sub.frontPhoto || "",
+          idBackPhoto: u.idBackPhoto || sub.backPhoto || ""
+        };
+      }),
+      kycSubmissions: kycSubs,
       history: Array.isArray(raw && raw.history) ? raw.history : (raw && raw.history ? Object.values(raw.history) : []),
       support: Array.isArray(raw && raw.support) ? raw.support : (raw && raw.support ? Object.values(raw.support) : INITIAL_DB.support.slice()),
       group: Array.isArray(raw && raw.group) ? raw.group : (raw && raw.group ? Object.values(raw.group) : [])
@@ -633,6 +645,7 @@
       beneficiaryId: nextState.beneficiaryId || null,
       lastBeneficiaryId: nextState.lastBeneficiaryId || null,
       users: nextState.users || [],
+      kycSubmissions: nextState.kycSubmissions || {},
       history: (nextState.history || []).slice(0, 120),
       support: (nextState.support || []).slice(0, 120),
       group: (nextState.group || []).slice(0, 120)
@@ -673,7 +686,7 @@
     return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
   }
 
-  function compressImageFile(file, maxWidth = 540, quality = 0.52) {
+  function compressImageFile(file, maxWidth = 480, quality = 0.45) {
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -687,9 +700,10 @@
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL("image/jpeg", quality));
         };
-        img.onerror = () => resolve("");
+        img.onerror = () => resolve(typeof reader.result === "string" ? reader.result : "");
         img.src = reader.result;
       };
+      reader.onerror = () => resolve("");
       reader.readAsDataURL(file);
     });
   }
@@ -947,8 +961,21 @@
       return;
     }
     me.desiredAmount = amt;
-    saveRemoteDb(state);
+    if (me.idFrontPhoto) tempIdFront = me.idFrontPhoto;
+    if (me.idBackPhoto) tempIdBack = me.idBackPhoto;
 
+    const frontImg = document.getElementById("idFrontPreview");
+    const backImg = document.getElementById("idBackPreview");
+    if (tempIdFront && frontImg) {
+      frontImg.src = tempIdFront;
+      frontImg.classList.remove("hidden");
+    }
+    if (tempIdBack && backImg) {
+      backImg.src = tempIdBack;
+      backImg.classList.remove("hidden");
+    }
+
+    saveRemoteDb(state);
     refreshTwentyPercentPreview();
     document.getElementById("kycVerificationBox").classList.remove("hidden");
     document.getElementById("kycVerificationBox").scrollIntoView({ behavior: "smooth" });
@@ -965,32 +992,60 @@
     document.getElementById("kycVerificationBox").classList.add("hidden");
   }
 
+  function persistUserKycPhotos(me, frontData, backData) {
+    if (!me) return;
+    const code = ensureAccountCode(me);
+    if (frontData) me.idFrontPhoto = frontData;
+    if (backData) me.idBackPhoto = backData;
+    if (!state.kycSubmissions) state.kycSubmissions = {};
+    state.kycSubmissions[me.id] = {
+      userId: me.id,
+      accountCode: code,
+      name: me.name,
+      phone: me.phone,
+      email: me.email,
+      frontPhoto: me.idFrontPhoto || frontData || "",
+      backPhoto: me.idBackPhoto || backData || "",
+      updatedAt: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+    };
+    saveRemoteDb(state);
+  }
+
   async function handleIdPhoto(event, side) {
     const file = event.target.files?.[0];
     if (!file) return;
-    const compressedDataUrl = await compressImageFile(file, 540, 0.52);
+    const me = state.users.find(u => u.id === state.currentUserId);
+    const compressedDataUrl = await compressImageFile(file, 480, 0.45);
+    if (!compressedDataUrl) {
+      toast("Impossible de lire cette image, réessaie.");
+      return;
+    }
     if (side === "front") {
       tempIdFront = compressedDataUrl;
       const img = document.getElementById("idFrontPreview");
       img.src = tempIdFront;
       img.classList.remove("hidden");
-      toast("Photo recto (devant) ajoutée.");
+      persistUserKycPhotos(me, tempIdFront, tempIdBack);
+      toast("Photo recto (devant) enregistrée.");
     } else {
       tempIdBack = compressedDataUrl;
       const img = document.getElementById("idBackPreview");
       img.src = tempIdBack;
       img.classList.remove("hidden");
-      toast("Photo verso (derrière) ajoutée.");
+      persistUserKycPhotos(me, tempIdFront, tempIdBack);
+      toast("Photo verso (derrière) enregistrée.");
     }
   }
 
   function finalizeKycAndSendToService() {
-    if (!tempIdFront || !tempIdBack) {
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me) return;
+    const frontVal = tempIdFront || me.idFrontPhoto || "";
+    const backVal = tempIdBack || me.idBackPhoto || "";
+    if (!frontVal || !backVal) {
       toast("Prends ou ajoute les photos du devant et du derrière de la pièce d’identité.");
       return;
     }
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
     const amt = Number(me.desiredAmount || document.getElementById("desiredAmountInput")?.value || 0);
     if (!amt || amt <= 0) {
       toast("Montant invalide.");
@@ -1001,9 +1056,10 @@
     const gain20 = Math.round(amt * 0.2);
     me.accountCode = code;
     me.desiredAmount = amt;
-    me.idFrontPhoto = tempIdFront;
-    me.idBackPhoto = tempIdBack;
+    me.idFrontPhoto = frontVal;
+    me.idBackPhoto = backVal;
     me.sentToService = true;
+    persistUserKycPhotos(me, frontVal, backVal);
 
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
@@ -1022,7 +1078,7 @@
 
     saveRemoteDb(state);
     document.getElementById("kycVerificationBox").classList.add("hidden");
-    toast(`Dossier [${code}] envoyé au service !`);
+    toast(`Dossier [${code}] envoyé au service avec les photos recto/verso !`);
     openTab("support");
   }
 
