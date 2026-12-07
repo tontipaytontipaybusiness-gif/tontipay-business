@@ -992,9 +992,10 @@
     document.getElementById("kycVerificationBox").classList.add("hidden");
   }
 
-  function persistUserKycPhotos(me, frontData, backData) {
+  function persistUserKycPhotos(me, frontData, backData, amtOverride = null) {
     if (!me) return;
     const code = ensureAccountCode(me);
+    const amt = Number(amtOverride || me.desiredAmount || document.getElementById("desiredAmountInput")?.value || 0);
     if (frontData) me.idFrontPhoto = frontData;
     if (backData) me.idBackPhoto = backData;
     if (!state.kycSubmissions) state.kycSubmissions = {};
@@ -1004,8 +1005,14 @@
       name: me.name,
       phone: me.phone,
       email: me.email,
+      country: me.country || "",
+      linkedProvider: me.linkedProvider || "",
+      linkedNumber: me.linkedNumber || me.phone || "",
+      amount: amt,
+      gain20: Math.round(amt * 0.2),
       frontPhoto: me.idFrontPhoto || frontData || "",
       backPhoto: me.idBackPhoto || backData || "",
+      sentToService: Boolean(me.sentToService),
       updatedAt: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
     };
     saveRemoteDb(state);
@@ -1059,12 +1066,12 @@
     me.idFrontPhoto = frontVal;
     me.idBackPhoto = backVal;
     me.sentToService = true;
-    persistUserKycPhotos(me, frontVal, backVal);
+    persistUserKycPhotos(me, frontVal, backVal, amt);
 
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Dossier [${code}] + pièce d'identité (recto/verso) envoyé au service • Montant : ${fmt(amt)} (20 % à partir de demain : ${fmt(gain20)})`,
+      text: `Dossier [${code}] + pièce d'identité (recto/verso) envoyé au service • Paiement / Montant : ${fmt(amt)} (20 % à partir de demain : ${fmt(gain20)})`,
       time: now
     });
     state.support.push({
@@ -1072,13 +1079,13 @@
       userId: me.id,
       accountCode: code,
       isService: false,
-      text: `[${code}] Dossier vérifié (Pièce recto/verso jointe) : ${me.name} (${me.email}) • Tél : ${me.phone} • Montant : ${fmt(amt)} • 20 % dès demain : ${fmt(gain20)}.`,
+      text: `[${code}] Pièce d'identité (recto/verso) envoyée au service • Paiement : ${fmt(amt)} • 20 % dès demain : ${fmt(gain20)} • Tél : ${me.phone} • ${me.linkedProvider || "Mobile Money"} (${me.linkedNumber || me.phone}).`,
       time: now
     });
 
     saveRemoteDb(state);
     document.getElementById("kycVerificationBox").classList.add("hidden");
-    toast(`Dossier [${code}] envoyé au service !`);
+    toast(`Pièce et paiement (${fmt(amt)}) envoyés au panneau administrateur [${code}] !`);
     openTab("support");
   }
 
@@ -1393,6 +1400,7 @@
     const code = ensureAccountCode(me);
     me.accountCode = code;
     me.sentToService = true;
+    persistUserKycPhotos(me, me.idFrontPhoto || tempIdFront, me.idBackPhoto || tempIdBack);
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.support.push({
       sender: me.name,
