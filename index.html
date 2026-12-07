@@ -323,7 +323,7 @@
         </div>
 
         <div id="activatedNotice" class="activated-banner hidden">
-          Compte activé avec succès — Ton solde est disponible. Les gains de 20 % démarrent à partir de 24h (le lendemain) sur un cycle de 6 mois. Retrait et réception de cotisation à partir de 10 jours.
+          Compte activé par l'administrateur — Active ton cycle quotidien pour afficher les bénéfices d'aujourd'hui ; tes gains de 20 % démarrent à partir du lendemain.
         </div>
 
         <div id="linkAlert" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(236,72,153,0.16);border:1px solid #ec4899;font-size:0.82rem;">
@@ -339,15 +339,15 @@
 
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="stat-box">
-          <div class="stat-label">Solde disponible du compte</div>
+          <div class="stat-label">Solde disponible</div>
           <div id="statBalance" class="stat-val" style="color:var(--ok-ink);">0 F</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Bénéfices cumulés (Auto / 24h)</div>
+          <div class="stat-label">Bénéfices d'aujourd'hui</div>
           <div id="statBenefits" class="stat-val" style="color:var(--rose-dark);">0 F</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Capital activé (Cycle 6 mois)</div>
+          <div class="stat-label">Montant activé (Capital)</div>
           <div id="statActiveCapital" class="stat-val">0 F</div>
         </div>
         <div class="stat-box">
@@ -359,9 +359,9 @@
       <div id="cycleBox" class="cycle-box hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div>
-            <strong style="font-size:1rem;">Cycle 6 Mois (180 jours) • Crédit Automatique / 24h</strong>
+            <strong style="font-size:1rem;">Activation Quotidienne • Gains 20 % dès le lendemain</strong>
             <div style="font-size:0.8rem;color:var(--ink-soft);">
-              Aucun gain le jour du lancement : tu commences à gagner 20 % par jour dès le lendemain (toutes les 24h). Retrait dès 10 jours.
+              Une fois activé aujourd'hui, les bénéfices d'aujourd'hui s'affichent (0 F aujourd'hui) et tu commences à gagner 20 % à partir du lendemain (toutes les 24h).
             </div>
           </div>
           <span id="cycleDayBadge" class="badge badge-rose">En attente</span>
@@ -370,9 +370,9 @@
         <div id="autoCreditStatusBanner" class="auto-credit-banner hidden"></div>
 
         <div class="summary-box" style="background:#ffffff;">
-          <div class="row-line"><span>Avancement du cycle (6 mois)</span><strong id="cycleProgressText">0 / 180 jours</strong></div>
-          <div class="row-line"><span>Gain automatique (20 % / 24h dès demain)</span><strong id="cycleDailyBenefit" style="color:var(--rose-dark);">0 F / 24h</strong></div>
-          <div class="row-line"><span>Prochain crédit automatique</span><strong id="next24hCountdown">—</strong></div>
+          <div class="row-line"><span>Bénéfices d'aujourd'hui</span><strong id="todayBenefitsVal" style="color:var(--rose-dark);">0 F</strong></div>
+          <div class="row-line"><span>Gain à partir de demain (20 % / 24h)</span><strong id="cycleDailyBenefit" style="color:var(--rose-dark);">0 F / 24h</strong></div>
+          <div class="row-line"><span>Avancement du cycle</span><strong id="cycleProgressText">0 / 180 jours</strong></div>
           <div class="row-line"><span>Condition retrait & cotisation (10 jours min.)</span><strong id="tenDaysCondition">En attente</strong></div>
         </div>
 
@@ -406,14 +406,14 @@
       <h1 class="section-title">Cotiser & Envoyer au Service</h1>
       <div class="card">
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:8px;">
-          Saisis le montant à activer : calcul à <strong>20 %</strong> sur un cycle de <strong>6 mois (180 jours)</strong>, crédité automatiquement chaque jour à partir du lendemain.
+          Saisis le montant à faire activer par l'administrateur : calcul à <strong>20 %</strong> par jour à partir du lendemain sur un cycle de <strong>6 mois (180 jours)</strong>.
         </p>
 
         <label>Montant saisi pour activation (FCFA)</label>
         <input id="desiredAmountInput" type="number" min="100" step="100" oninput="refreshTwentyPercentPreview()" placeholder="Ex: 100000" />
 
         <div class="summary-box">
-          <div class="row-line"><span>Montant 20 % / jour (dès le lendemain)</span><strong id="twentyPctPreview" style="color:var(--rose-dark);">0 F</strong></div>
+          <div class="row-line"><span>Gain à partir de demain (20 % / jour)</span><strong id="twentyPctPreview" style="color:var(--rose-dark);">0 F</strong></div>
           <div class="row-line"><span>Durée du cycle</span><strong>6 mois (180 jours)</strong></div>
           <div class="row-line"><span>Solde disponible actuel</span><strong id="contribBalanceVal">0 F</strong></div>
         </div>
@@ -427,7 +427,7 @@
         <span class="badge badge-rose">Vérification d'identité professionnelle</span>
         <h2 style="font-size:1.1rem;margin-top:8px;">Photo de la pièce d'identité (Devant & Derrière)</h2>
         <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:4px;">
-          Pour confirmer ton paiement de <strong id="kycAmountLabel">0 F</strong> (20 % : <strong id="kycGainLabel">0 F</strong>), ajoute les photos du <strong>recto (devant)</strong> et du <strong>verso (derrière)</strong>.
+          Pour confirmer ta demande d'activation de <strong id="kycAmountLabel">0 F</strong> (20 % dès demain : <strong id="kycGainLabel">0 F</strong>), ajoute les photos du <strong>recto (devant)</strong> et du <strong>verso (derrière)</strong>.
         </p>
 
         <div class="grid-2" style="margin-top:12px;">
@@ -513,7 +513,7 @@
       </div>
       <div class="card">
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
-          Écris au service : ton message part automatiquement avec ton <strong>code compte</strong> vers l'administrateur, et dès qu'il crédite, l'argent arrive directement sur ton compte.
+          Écris au service : ton message part automatiquement avec ton <strong>code compte</strong> vers l'administrateur.
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <button class="btn btn-rose btn-sm" onclick="openKycFromService()">
@@ -743,7 +743,7 @@
 
           state.history.unshift({
             userId: u.id,
-            text: `Crédit automatique (24h x ${daysToAdd}) • Jour ${u.cycleDaysDone}/${MAX_CYCLE_DAYS} : +${fmt(addedTotal)} ajouté au solde disponible`,
+            text: `Gain quotidien (20% / 24h x ${daysToAdd}) • Jour ${u.cycleDaysDone}/${MAX_CYCLE_DAYS} : +${fmt(addedTotal)} ajouté au solde disponible`,
             time: nowTimeStr
           });
           changed = true;
@@ -1064,7 +1064,7 @@
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Dossier [${code}] + pièce d'identité (recto/verso) envoyé au service • Montant : ${fmt(amt)} (20 % : ${fmt(gain20)} dès le lendemain, 6 mois auto / 24h)`,
+      text: `Dossier [${code}] + pièce d'identité (recto/verso) envoyé au service • Montant : ${fmt(amt)} (20 % à partir de demain : ${fmt(gain20)})`,
       time: now
     });
     state.support.push({
@@ -1072,25 +1072,25 @@
       userId: me.id,
       accountCode: code,
       isService: false,
-      text: `[${code}] Dossier vérifié (Pièce recto/verso jointe) : ${me.name} (${me.email}) • Tél : ${me.phone} • Montant : ${fmt(amt)} • 20 % : ${fmt(gain20)} sur 6 mois.`,
+      text: `[${code}] Dossier vérifié (Pièce recto/verso jointe) : ${me.name} (${me.email}) • Tél : ${me.phone} • Montant : ${fmt(amt)} • 20 % dès demain : ${fmt(gain20)}.`,
       time: now
     });
 
     saveRemoteDb(state);
     document.getElementById("kycVerificationBox").classList.add("hidden");
-    toast(`Dossier [${code}] envoyé au service avec les photos recto/verso !`);
+    toast(`Dossier [${code}] envoyé au service !`);
     openTab("support");
   }
 
   function activateSixMonthCycleOnce() {
     const me = state.users.find(u => u.id === state.currentUserId);
     if (!me || !me.active) {
-      toast("Le compte doit d’abord être crédité par l’administrateur.");
+      toast("Le compte doit d’abord être activé par l’administrateur.");
       return;
     }
-    const cap = Number(me.balance || me.desiredAmount || 0);
+    const cap = Number(me.lockedCapital || me.desiredAmount || 0);
     if (cap <= 0) {
-      toast("Aucun montant disponible sur le compte à activer.");
+      toast("Aucun montant activé trouvé sur le compte.");
       return;
     }
 
@@ -1102,27 +1102,27 @@
     me.cycleDaysDone = 0;
     me.lastCreditTimestamp = nowMs;
     me.benefitsEarned = 0;
-    me.balance = cap;
 
     const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Cycle 6 mois lancé sur ${fmt(cap)} • Aucun gain aujourd'hui : premier gain de +${fmt(dailyBenefit)} (20 %) dans 24h (le lendemain)`,
+      text: `Activation quotidienne effectuée sur ${fmt(cap)} • Bénéfices d'aujourd'hui : 0 F • Gains de +${fmt(dailyBenefit)} (20 %) à partir de demain`,
       time: now
     });
     saveRemoteDb(state);
-    toast(`Cycle 6 mois lancé sur ${fmt(cap)} ! Gains à partir de demain (+${fmt(dailyBenefit)} / 24h).`);
+    toast(`Activé aujourd'hui ! Bénéfices d'aujourd'hui : 0 F • Gains de +${fmt(dailyBenefit)} (20 %) dès demain.`);
     render();
   }
 
   function restartAfterSixMonths() {
     const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me || (me.balance || 0) <= 0) {
-      toast("Fais créditer un nouveau montant pour relancer un cycle de 6 mois.");
+    if (!me) return;
+    const cap = Number(me.lockedCapital || me.desiredAmount || 0);
+    if (cap <= 0) {
+      toast("Aucun montant activé trouvé.");
       return;
     }
     const nowMs = Date.now();
-    const cap = Number(me.balance || 0);
     const dailyBenefit = Math.max(100, Math.round(cap * 0.2));
     me.lockedCapital = cap;
     me.cycleActivatedOnce = true;
@@ -1130,16 +1130,15 @@
     me.cycleDaysDone = 0;
     me.lastCreditTimestamp = nowMs;
     me.benefitsEarned = 0;
-    me.balance = cap;
 
     const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Nouveau cycle 6 mois lancé sur ${fmt(cap)} • Premier gain de +${fmt(dailyBenefit)} (20 %) dans 24h (le lendemain)`,
+      text: `Nouveau cycle activé sur ${fmt(cap)} • Bénéfices d'aujourd'hui : 0 F • Gains de +${fmt(dailyBenefit)} (20 %) à partir de demain`,
       time: now
     });
     saveRemoteDb(state);
-    toast("Nouveau cycle de 6 mois démarré ! Gains à partir de demain.");
+    toast("Nouveau cycle activé ! Gains de 20 % à partir de demain.");
     render();
   }
 
@@ -1177,7 +1176,7 @@
     }
 
     const currentAvailable = Number(me.balance || 0);
-    const amt = currentAvailable > 0 ? currentAvailable : Number(me.withdrawalAmount || me.lockedCapital || me.desiredAmount || 50000);
+    const amt = currentAvailable > 0 ? currentAvailable : Number(me.withdrawalAmount || 0);
     if (amt <= 0) {
       toast("Aucun solde disponible à retirer.");
       return;
@@ -1437,7 +1436,7 @@
     const code = ensureAccountCode(me);
     const currentBal = me.active ? Number(me.balance || 0) : 0;
     if (lastSeenBalance !== null && (currentBal > lastSeenBalance || (!lastSeenActive && me.active))) {
-      toast(`Compte [${code}] mis à jour ! Solde disponible : ${fmt(currentBal)}`);
+      toast(`Compte [${code}] activé ! Solde disponible : ${fmt(currentBal)}`);
     }
     lastSeenBalance = currentBal;
     lastSeenActive = Boolean(me.active);
@@ -1448,8 +1447,8 @@
     document.getElementById("loggedHeaderUser").classList.remove("hidden");
 
     const displayBalance = currentBal;
-    const displayBenefits = me.active ? Number(me.benefitsEarned || 0) : 0;
-    const displayCapital = me.active ? Number(me.lockedCapital || 0) : 0;
+    const todayBenefits = me.active ? Number(me.benefitsEarned || 0) : 0;
+    const displayCapital = me.active ? Number(me.lockedCapital || me.desiredAmount || 0) : 0;
     const displayContributed = me.active ? Number(me.contributed || 0) : 0;
 
     document.getElementById("headerUserName").textContent = me.name;
@@ -1471,7 +1470,7 @@
     document.getElementById("activateAlert").classList.toggle("hidden", !me.isLinked || me.active);
 
     document.getElementById("statBalance").textContent = fmt(displayBalance);
-    document.getElementById("statBenefits").textContent = fmt(displayBenefits);
+    document.getElementById("statBenefits").textContent = fmt(todayBenefits);
     document.getElementById("statActiveCapital").textContent = fmt(displayCapital);
     document.getElementById("statContributed").textContent = fmt(displayContributed);
 
@@ -1485,21 +1484,16 @@
     cycleBox.classList.toggle("hidden", !me.active);
     if (me.active) {
       const daysDone = Number(me.cycleDaysDone || 0);
-      const baseForCalc = displayCapital || displayBalance || me.desiredAmount || 100000;
+      const baseForCalc = displayCapital || me.desiredAmount || 100000;
       const dailyBenefit = Math.max(100, Math.round(baseForCalc * 0.2));
       const daysLeftForTen = Math.max(0, MIN_WITHDRAW_AND_CONTRIB_DAYS - daysDone);
       const canWithdrawTen = daysDone >= MIN_WITHDRAW_AND_CONTRIB_DAYS;
 
-      const msRemaining24h = me.lastCreditTimestamp
-        ? Math.max(0, TWENTY_FOUR_HOURS_MS - (Date.now() - Number(me.lastCreditTimestamp)))
-        : TWENTY_FOUR_HOURS_MS;
-
+      document.getElementById("todayBenefitsVal").textContent = fmt(todayBenefits);
       document.getElementById("cycleDayBadge").textContent =
-        daysDone >= MAX_CYCLE_DAYS ? "180 / 180 • Terminé (6 mois)" : (me.cycleActivatedOnce ? `Auto 24h • Jour ${daysDone}/180` : "Prêt à lancer (6 mois)");
+        daysDone >= MAX_CYCLE_DAYS ? "180 / 180 • Terminé (6 mois)" : (me.cycleActivatedOnce ? `Activé aujourd'hui • Jour ${daysDone}/180` : "À activer aujourd'hui");
       document.getElementById("cycleProgressText").textContent = `${daysDone} / ${MAX_CYCLE_DAYS} jours (6 mois)`;
-      document.getElementById("cycleDailyBenefit").textContent = fmt(dailyBenefit) + " / 24h (20 %)";
-      document.getElementById("next24hCountdown").textContent =
-        daysDone >= MAX_CYCLE_DAYS ? "Cycle arrêté (6 mois)" : (me.cycleActivatedOnce ? `Dans ${formatDuration(msRemaining24h)}` : "Démarre dès lancement");
+      document.getElementById("cycleDailyBenefit").textContent = fmt(dailyBenefit) + " / jour dès demain (20 %)";
       document.getElementById("tenDaysCondition").textContent =
         canWithdrawTen ? "10 jours atteints — Retrait & cotisation ouverts" : `Attendre ${daysLeftForTen} jour(s) sur 10`;
 
@@ -1509,22 +1503,22 @@
 
       if (!me.cycleActivatedOnce) {
         banner.classList.remove("hidden");
-        banner.textContent = `Solde crédité : ${fmt(displayBalance)}. Clique ci-dessous pour lancer le cycle de 6 mois : aucun gain aujourd'hui, premier gain de +${fmt(dailyBenefit)} (20 %) à partir de demain (toutes les 24h).`;
+        banner.textContent = `Montant activé : ${fmt(baseForCalc)}. Clique sur Activer pour afficher les bénéfices d'aujourd'hui (0 F aujourd'hui) ; tu commenceras à gagner +${fmt(dailyBenefit)} (20 %) à partir du lendemain.`;
         actionArea.innerHTML = `
           <button class="btn btn-rose" onclick="activateSixMonthCycleOnce()">
-            Lancer le cycle 6 mois (Gains dès demain / 24h)
+            Activer mon compte aujourd'hui (20 % dès demain)
           </button>`;
       } else if (daysDone >= MAX_CYCLE_DAYS) {
         banner.classList.remove("hidden");
-        banner.textContent = "Cycle de 6 mois (180 jours) terminé et arrêté automatiquement.";
+        banner.textContent = "Cycle de 6 mois (180 jours) terminé.";
         actionArea.innerHTML = `
           <div class="grid-2">
-            <button class="btn btn-rose" onclick="restartAfterSixMonths()">Refaire un cycle (6 mois)</button>
+            <button class="btn btn-rose" onclick="restartAfterSixMonths()">Réactiver un cycle</button>
             <button class="${withdrawClass}" onclick="withdrawAfterTenDays()">Retirer ${fmt(displayBalance)}</button>
           </div>`;
       } else {
         banner.classList.remove("hidden");
-        banner.textContent = `Cycle lancé sur ${fmt(baseForCalc)} (Jour ${daysDone}/180) : +${fmt(dailyBenefit)} (20 %) crédité toutes les 24h (prochain dans ${formatDuration(msRemaining24h)}). Retrait et cotisation à partir de 10 jours.`;
+        banner.textContent = `Activé sur ${fmt(baseForCalc)} • Bénéfices d'aujourd'hui : ${fmt(todayBenefits)} • Gain de +${fmt(dailyBenefit)} (20 %) à partir du lendemain.`;
         actionArea.innerHTML = `
           <button class="${withdrawClass}" style="width:100%;" onclick="withdrawAfterTenDays()">
             ${canWithdrawTen ? `Retirer mon solde (${fmt(displayBalance)})` : `Retrait disponible dans ${daysLeftForTen} jour(s) (10 jours min.)`}
