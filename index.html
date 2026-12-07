@@ -95,6 +95,13 @@
     .stat-label { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; }
     .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--black); margin-top: 4px; }
 
+    .account-code-bar {
+      margin-top: 10px; padding: 8px 12px; border-radius: 12px;
+      background: rgba(236, 72, 153, 0.14); border: 1px solid #ec4899;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
     label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--black); margin-top: 10px; margin-bottom: 4px; }
     input, select {
       width: 100%; background: #ffffff; color: var(--ink); border: 1.5px solid #e2e8f0;
@@ -307,8 +314,16 @@
           <span id="dashActivationPill" class="badge badge-warn">Non activé</span>
         </div>
 
+        <div class="account-code-bar">
+          <div>
+            <span style="color:#cbd5e1;">Code compte :</span>
+            <strong id="dashAccountCode" style="color:#ffffff;font-size:0.95rem;margin-left:4px;">TP-000000</strong>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="copyAccountCode()">Copier mon code</button>
+        </div>
+
         <div id="activatedNotice" class="activated-banner hidden">
-          Compte activé avec succès — Tes gains se créditent automatiquement chaque 24 heures sur ton solde disponible (cycle de 6 mois). Retrait dès 10 jours.
+          Compte activé avec succès — Ton solde est disponible et tes gains se créditent automatiquement chaque 24 heures une fois le cycle lancé (cycle de 6 mois). Retrait dès 10 jours.
         </div>
 
         <div id="linkAlert" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(236,72,153,0.16);border:1px solid #ec4899;font-size:0.82rem;">
@@ -317,7 +332,7 @@
         </div>
 
         <div id="activateAlert" class="hidden" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid #475569;font-size:0.82rem;">
-          Étape 2 : Compte à <strong>0 F</strong>. Saisis ton montant dans <strong>Cotiser</strong> ou envoie tes coordonnées au <strong>Service</strong>.
+          Étape 2 : Compte à <strong>0 F</strong>. Saisis ton montant dans <strong>Cotiser</strong> ou écris au <strong>Service</strong> avec ton code compte.
           <button class="btn btn-soft btn-sm" style="margin-left:8px;" onclick="openTab('support')">Aller au Service</button>
         </div>
       </div>
@@ -346,7 +361,7 @@
           <div>
             <strong style="font-size:1rem;">Cycle 6 Mois (180 jours) • Crédit Automatique / 24h</strong>
             <div style="font-size:0.8rem;color:var(--ink-soft);">
-              Une fois activé, chaque gain quotidien s'ajoute automatiquement à ton solde disponible toutes les 24 heures.
+              Une fois lancé, chaque gain quotidien s'ajoute automatiquement à ton solde disponible toutes les 24 heures.
             </div>
           </div>
           <span id="cycleDayBadge" class="badge badge-rose">En attente</span>
@@ -470,6 +485,9 @@
     <section id="sec-profile" class="hidden">
       <h1 class="section-title">Mon Profil</h1>
       <div class="card">
+        <label>Code unique du compte</label>
+        <input id="profAccountCode" type="text" readonly />
+
         <label>Nom du compte (défini à l'inscription — non modifiable)</label>
         <input id="profLockedName" type="text" readonly />
 
@@ -495,7 +513,7 @@
       </div>
       <div class="card">
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
-          Envoie tes coordonnées et ton montant au service (avec photo pièce d'identité devant/derrière) pour activation.
+          Écris au service : ton message part automatiquement avec ton <strong>code compte</strong> vers l'administrateur, et dès qu'il crédite, l'argent arrive directement sur ton compte.
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <button class="btn btn-rose btn-sm" onclick="openKycFromService()">
@@ -571,6 +589,20 @@
   let authMode = "login";
   let tempIdFront = "";
   let tempIdBack = "";
+  let lastSeenBalance = null;
+  let lastSeenActive = false;
+
+  function generateAccountCode(seedId) {
+    const rand = Math.floor(100000 + Math.random() * 900000);
+    const tail = String(seedId || rand).replace(/[^0-9]/g, "").slice(-2);
+    return `TP-${String(rand).slice(0, 4)}${tail.padStart(2, "7")}`;
+  }
+
+  function ensureAccountCode(u) {
+    if (u && u.accountCode) return u.accountCode;
+    const digits = String((u && u.id) || "123456").replace(/[^0-9]/g, "").slice(-6).padStart(6, "4");
+    return "TP-" + digits;
+  }
 
   function getReferralUrl(userId) {
     return `${REFERRAL_BASE_URL}?ref=${encodeURIComponent(userId || "user")}`;
@@ -582,9 +614,10 @@
   }
 
   function normalizeDb(raw) {
+    const usersList = Array.isArray(raw && raw.users) ? raw.users : (raw && raw.users ? Object.values(raw.users) : []);
     return {
       beneficiaryId: raw && raw.beneficiaryId ? raw.beneficiaryId : null,
-      users: Array.isArray(raw && raw.users) ? raw.users : (raw && raw.users ? Object.values(raw.users) : []),
+      users: usersList.map(u => ({ ...u, accountCode: ensureAccountCode(u) })),
       history: Array.isArray(raw && raw.history) ? raw.history : (raw && raw.history ? Object.values(raw.history) : []),
       support: Array.isArray(raw && raw.support) ? raw.support : (raw && raw.support ? Object.values(raw.support) : INITIAL_DB.support.slice()),
       group: Array.isArray(raw && raw.group) ? raw.group : (raw && raw.group ? Object.values(raw.group) : [])
@@ -595,11 +628,11 @@
     const payload = {
       beneficiaryId: nextState.beneficiaryId || null,
       users: nextState.users || [],
-      history: (nextState.history || []).slice(0, 100),
-      support: (nextState.support || []).slice(0, 100),
-      group: (nextState.group || []).slice(0, 100)
+      history: (nextState.history || []).slice(0, 120),
+      support: (nextState.support || []).slice(0, 120),
+      group: (nextState.group || []).slice(0, 120)
     };
-    dbRef.set(payload).catch(() => {
+    return dbRef.set(payload).catch(() => {
       toast("Erreur d'enregistrement : réessaie dans un instant.");
     });
   }
@@ -620,7 +653,19 @@
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.classList.remove("hidden");
-    setTimeout(() => el.classList.add("hidden"), 3400);
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => el.classList.add("hidden"), 3800);
+  }
+
+  function copyAccountCode() {
+    const me = state.users.find(u => u.id === state.currentUserId);
+    if (!me) return;
+    const code = ensureAccountCode(me);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => toast("Code compte copié : " + code)).catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
   }
 
   function formatDuration(ms) {
@@ -715,13 +760,15 @@
     } else {
       document.getElementById("authCardTitle").textContent = "Créer un compte TontiPay";
       document.getElementById("authCardSub").innerHTML =
-        "À la création, tous tes compteurs sont à <strong>0 F</strong> jusqu'à la liaison de ton compte et l'envoi de tes coordonnées au service.";
+        "À la création, tu reçois un <strong>code compte unique</strong> et tous tes compteurs démarrent à <strong>0 F</strong>.";
     }
   }
 
   function openRegistration() {
     localStorage.removeItem(LOCAL_USER_KEY);
     state.currentUserId = null;
+    lastSeenBalance = null;
+    lastSeenActive = false;
     setAuthMode("register");
     render();
   }
@@ -730,6 +777,8 @@
     auth.signOut().catch(() => {});
     localStorage.removeItem(LOCAL_USER_KEY);
     state.currentUserId = null;
+    lastSeenBalance = null;
+    lastSeenActive = false;
     document.getElementById("loginPassword").value = "";
     setAuthMode("login");
     toast("Tu es déconnecté.");
@@ -764,8 +813,10 @@
 
     localStorage.setItem(LOCAL_USER_KEY, found.id);
     state.currentUserId = found.id;
+    lastSeenBalance = null;
+    lastSeenActive = false;
     document.getElementById("loginPassword").value = "";
-    toast("Connexion réussie !");
+    toast("Connexion réussie ! Code compte : " + ensureAccountCode(found));
     render();
     openTab("dashboard");
   }
@@ -793,8 +844,10 @@
     }
 
     const newId = "u_" + Date.now();
+    const accountCode = generateAccountCode(newId);
     state.users.push({
       id: newId,
+      accountCode,
       name,
       email,
       phone,
@@ -826,11 +879,13 @@
     });
     localStorage.setItem(LOCAL_USER_KEY, newId);
     state.currentUserId = newId;
+    lastSeenBalance = 0;
+    lastSeenActive = false;
     saveRemoteDb(state);
 
     const authEmail = phoneToAuthEmail(phone);
     auth.createUserWithEmailAndPassword(authEmail, password)
-      .then(cred => cred.user && cred.user.updateProfile({ displayName: `${name} • ${phone}` }))
+      .then(cred => cred.user && cred.user.updateProfile({ displayName: `${name} • ${accountCode}` }))
       .catch(() => {});
 
     document.getElementById("regName").value = "";
@@ -838,7 +893,7 @@
     document.getElementById("regPhone").value = "";
     document.getElementById("regPassword").value = "";
 
-    toast("Compte créé à 0 F ! Lie d’abord ton compte.");
+    toast(`Compte créé à 0 F ! Ton code compte : ${accountCode}`);
     render();
     openTab("dashboard");
   }
@@ -945,7 +1000,9 @@
       return;
     }
 
+    const code = ensureAccountCode(me);
     const gain20 = Math.round(amt * 0.2);
+    me.accountCode = code;
     me.desiredAmount = amt;
     me.idFrontPhoto = tempIdFront;
     me.idBackPhoto = tempIdBack;
@@ -954,19 +1011,21 @@
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Dossier + pièce d'identité (recto/verso) envoyé au service • Montant : ${fmt(amt)} (20 % : ${fmt(gain20)}, 6 mois auto / 24h)`,
+      text: `Dossier [${code}] + pièce d'identité (recto/verso) envoyé au service • Montant : ${fmt(amt)} (20 % : ${fmt(gain20)}, 6 mois auto / 24h)`,
       time: now
     });
     state.support.push({
       sender: me.name,
+      userId: me.id,
+      accountCode: code,
       isService: false,
-      text: `Dossier vérifié (Pièce recto/verso jointe) : ${me.name} (${me.email}) • Tél : ${me.phone} • Montant : ${fmt(amt)} • 20 % : ${fmt(gain20)} sur 6 mois.`,
+      text: `[${code}] Dossier vérifié (Pièce recto/verso jointe) : ${me.name} (${me.email}) • Tél : ${me.phone} • Montant : ${fmt(amt)} • 20 % : ${fmt(gain20)} sur 6 mois.`,
       time: now
     });
 
     saveRemoteDb(state);
     document.getElementById("kycVerificationBox").classList.add("hidden");
-    toast("Dossier et pièce d’identité envoyés au service !");
+    toast(`Dossier [${code}] envoyé au service !`);
     openTab("support");
   }
 
@@ -976,7 +1035,7 @@
       toast("Le compte doit d’abord être crédité par l’administrateur.");
       return;
     }
-    const cap = me.balance || me.desiredAmount || 0;
+    const cap = Number(me.balance || me.desiredAmount || 0);
     if (cap <= 0) {
       toast("Aucun montant disponible sur le compte à activer.");
       return;
@@ -990,7 +1049,7 @@
     me.cycleDaysDone = 1;
     me.lastCreditTimestamp = nowMs;
     me.benefitsEarned = Number(me.benefitsEarned || 0) + dailyBenefit;
-    me.balance = dailyBenefit;
+    me.balance = Number(me.balance || 0) + dailyBenefit;
 
     const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
@@ -999,7 +1058,7 @@
       time: now
     });
     saveRemoteDb(state);
-    toast(`Cycle 6 mois activé ! +${fmt(dailyBenefit)} disponible sur ton solde • Crédit auto toutes les 24h.`);
+    toast(`Cycle 6 mois activé ! +${fmt(dailyBenefit)} ajouté à ton solde • Crédit auto toutes les 24h.`);
     render();
   }
 
@@ -1010,7 +1069,7 @@
       return;
     }
     const nowMs = Date.now();
-    const cap = me.balance;
+    const cap = Number(me.balance || 0);
     const dailyBenefit = Math.max(100, Math.round(cap * 0.2));
     me.lockedCapital = cap;
     me.cycleActivatedOnce = true;
@@ -1018,7 +1077,7 @@
     me.cycleDaysDone = 1;
     me.lastCreditTimestamp = nowMs;
     me.benefitsEarned = Number(me.benefitsEarned || 0) + dailyBenefit;
-    me.balance = dailyBenefit;
+    me.balance = Number(me.balance || 0) + dailyBenefit;
 
     const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
@@ -1051,7 +1110,7 @@
       return;
     }
 
-    const currentAvailable = Math.max(Number(me.balance || 0), Number(me.benefitsEarned || 0));
+    const currentAvailable = Number(me.balance || 0);
     const amt = currentAvailable > 0 ? currentAvailable : Number(me.withdrawalAmount || me.desiredAmount || 50000);
     if (amt <= 0) {
       toast("Aucun solde disponible à retirer.");
@@ -1254,7 +1313,7 @@
     me.email = document.getElementById("profEmail").value.trim() || me.email;
     me.phone = document.getElementById("profPhone").value.trim() || me.phone;
     saveRemoteDb(state);
-    toast("Coordonnées enregistrées (le nom reste verrouillé).");
+    toast("Coordonnées enregistrées (le nom et le code compte restent verrouillés).");
     render();
   }
 
@@ -1264,10 +1323,21 @@
     if (!txt) return;
     const me = state.users.find(u => u.id === state.currentUserId);
     if (!me) return;
+    const code = ensureAccountCode(me);
+    me.accountCode = code;
+    me.sentToService = true;
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    state.support.push({ sender: me.name, isService: false, text: txt, time: now });
+    state.support.push({
+      sender: me.name,
+      userId: me.id,
+      accountCode: code,
+      isService: false,
+      text: `[${code} • ${me.phone}] ${txt}`,
+      time: now
+    });
     saveRemoteDb(state);
     inp.value = "";
+    toast("Message envoyé au service avec ton code compte : " + code);
     render();
   }
 
@@ -1278,7 +1348,7 @@
     const me = state.users.find(u => u.id === state.currentUserId);
     if (!me) return;
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    state.group.push({ sender: me.name, isService: false, text: txt, time: now });
+    state.group.push({ sender: me.name, userId: me.id, isService: false, text: txt, time: now });
     saveRemoteDb(state);
     inp.value = "";
     render();
@@ -1296,17 +1366,26 @@
       return;
     }
 
+    const code = ensureAccountCode(me);
+    const currentBal = me.active ? Number(me.balance || 0) : 0;
+    if (lastSeenBalance !== null && (currentBal > lastSeenBalance || (!lastSeenActive && me.active))) {
+      toast(`Compte [${code}] crédité ! Nouveau solde disponible : ${fmt(currentBal)}`);
+    }
+    lastSeenBalance = currentBal;
+    lastSeenActive = Boolean(me.active);
+
     document.getElementById("authScreen").classList.add("hidden");
     document.getElementById("appScreen").classList.remove("hidden");
     document.getElementById("fabChat").classList.remove("hidden");
     document.getElementById("loggedHeaderUser").classList.remove("hidden");
 
-    const displayBalance = me.active ? Math.max(Number(me.balance || 0), me.cycleActivatedOnce ? Number(me.benefitsEarned || 0) : 0) : 0;
-    const displayBenefits = me.active ? (me.benefitsEarned || 0) : 0;
-    const displayCapital = me.active ? (me.lockedCapital || 0) : 0;
-    const displayContributed = me.active ? (me.contributed || 0) : 0;
+    const displayBalance = currentBal;
+    const displayBenefits = me.active ? Number(me.benefitsEarned || 0) : 0;
+    const displayCapital = me.active ? Number(me.lockedCapital || 0) : 0;
+    const displayContributed = me.active ? Number(me.contributed || 0) : 0;
 
     document.getElementById("headerUserName").textContent = me.name;
+    document.getElementById("dashAccountCode").textContent = code;
     const badge = document.getElementById("topStatusBadge");
     badge.textContent = me.active ? `Solde : ${fmt(displayBalance)}` : "0 F • Non activé";
     badge.className = "badge " + (me.active ? "badge-ok" : "badge-warn");
@@ -1348,7 +1427,7 @@
         : TWENTY_FOUR_HOURS_MS;
 
       document.getElementById("cycleDayBadge").textContent =
-        daysDone >= MAX_CYCLE_DAYS ? "180 / 180 • Terminé (6 mois)" : (me.cycleActivatedOnce ? `Auto 24h • Jour ${daysDone}/180` : "À activer (6 mois)");
+        daysDone >= MAX_CYCLE_DAYS ? "180 / 180 • Terminé (6 mois)" : (me.cycleActivatedOnce ? `Auto 24h • Jour ${daysDone}/180` : "Prêt à lancer (6 mois)");
       document.getElementById("cycleProgressText").textContent = `${daysDone} / ${MAX_CYCLE_DAYS} jours (6 mois)`;
       document.getElementById("cycleDailyBenefit").textContent = fmt(dailyBenefit) + " / 24h (20 %)";
       document.getElementById("next24hCountdown").textContent =
@@ -1361,10 +1440,11 @@
       const withdrawClass = canWithdrawTen ? "btn btn-black" : "btn btn-disabled";
 
       if (!me.cycleActivatedOnce) {
-        banner.classList.add("hidden");
+        banner.classList.remove("hidden");
+        banner.textContent = `Solde crédité : ${fmt(displayBalance)}. Clique ci-dessous pour démarrer le cycle de 6 mois (crédit auto toutes les 24h).`;
         actionArea.innerHTML = `
           <button class="btn btn-rose" onclick="activateSixMonthCycleOnce()">
-            Activer le compte (Cycle 6 mois • Auto / 24h)
+            Lancer le cycle 6 mois (Auto / 24h)
           </button>`;
       } else if (daysDone >= MAX_CYCLE_DAYS) {
         banner.classList.remove("hidden");
@@ -1401,8 +1481,8 @@
         <h2 style="font-size:1.05rem;margin-bottom:6px;">En attente d'activation (0 F)</h2>
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
           ${me.sentToService
-            ? `Tes coordonnées et ton montant (${fmt(me.desiredAmount || 0)}) sont envoyés à l'administrateur.`
-            : "Tu n’as pas encore envoyé tes coordonnées au service."}
+            ? `Tes coordonnées et ton montant (${fmt(me.desiredAmount || 0)}) sont envoyés à l'administrateur (Code : <strong>${code}</strong>).`
+            : `Tu n’as pas encore envoyé tes coordonnées au service (Code : <strong>${code}</strong>).`}
         </p>
         <button class="btn btn-black" onclick="openTab('support')">Aller au Service</button>`;
     } else if (recipient) {
@@ -1465,6 +1545,7 @@
         <span style="font-size:0.76rem;color:var(--ink-soft);">${h.time}</span>
       </div>`).join("") : `<p style="font-size:0.86rem;color:var(--ink-soft);">Aucune opération pour le moment (0 F).</p>`;
 
+    document.getElementById("profAccountCode").value = code;
     document.getElementById("profLockedName").value = me.name;
     document.getElementById("profCountry").value = me.country;
     document.getElementById("profEmail").value = me.email || "";
@@ -1472,17 +1553,21 @@
     document.getElementById("linkProvider").value = me.linkedProvider || "Wave";
     document.getElementById("linkNumber").value = me.linkedNumber || me.phone || "";
 
-    document.getElementById("supportMessages").innerHTML = state.support.map(m => `
+    const supportEl = document.getElementById("supportMessages");
+    supportEl.innerHTML = state.support.map(m => `
       <div class="bubble ${m.isService ? "bubble-srv" : (m.sender === me.name ? "bubble-out" : "bubble-in")}">
-        <div class="bubble-meta">${m.sender} • ${m.time}</div>
+        <div class="bubble-meta">${m.sender}${m.accountCode ? ` • ${m.accountCode}` : ""} • ${m.time}</div>
         <div>${m.text}</div>
       </div>`).join("");
+    supportEl.scrollTop = supportEl.scrollHeight;
 
-    document.getElementById("groupMessages").innerHTML = state.group.map(m => `
+    const groupEl = document.getElementById("groupMessages");
+    groupEl.innerHTML = state.group.map(m => `
       <div class="bubble ${m.isService ? "bubble-srv" : (m.sender === me.name ? "bubble-out" : "bubble-in")}">
         <div class="bubble-meta">${m.sender} • ${m.time}</div>
         <div>${m.text}</div>
       </div>`).join("");
+    groupEl.scrollTop = groupEl.scrollHeight;
 
     document.getElementById("fabBadge").textContent = state.group.length;
   }
