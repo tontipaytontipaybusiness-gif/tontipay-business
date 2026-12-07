@@ -247,7 +247,7 @@
 
   <div id="loginFormBox" class="card">
     <label>Numéro de téléphone ou adresse e-mail</label>
-    <input id="loginIdentifier" type="text" placeholder="Ex: +225 07 00 00 00 00 ou votre nom@exemple.com" />
+    <input id="loginIdentifier" type="text" placeholder="Ex: +225 07 00 00 00 00 ou nom@exemple.com" />
 
     <label>Mot de passe</label>
     <input id="loginPassword" type="password" placeholder="Ton mot de passe" onkeydown="if(event.key==='Enter') loginUser()" />
@@ -259,10 +259,10 @@
 
   <div id="registerFormBox" class="card hidden">
     <label>Nom complet (fixé définitivement à la création)</label>
-    <input id="regName" type="text" placeholder="votre nom" />
+    <input id="regName" type="text" placeholder="Votre nom complet" />
 
     <label>Adresse e-mail</label>
-    <input id="regEmail" type="email" placeholder="votre nom@exemple.com" />
+    <input id="regEmail" type="email" placeholder="nom@exemple.com" />
 
     <label>Numéro de téléphone</label>
     <input id="regPhone" type="tel" placeholder="Ex: +225 07 00 00 00 00" />
@@ -323,7 +323,7 @@
         </div>
 
         <div id="activatedNotice" class="activated-banner hidden">
-          Compte activé avec succès — Ton solde est disponible et tes gains se créditent automatiquement chaque 24 heures une fois le cycle lancé (cycle de 6 mois). Retrait dès 10 jours.
+          Compte activé avec succès — Ton solde est disponible. Les gains de 20 % démarrent à partir de 24h (le lendemain) sur un cycle de 6 mois. Retrait et réception de cotisation à partir de 10 jours.
         </div>
 
         <div id="linkAlert" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(236,72,153,0.16);border:1px solid #ec4899;font-size:0.82rem;">
@@ -361,7 +361,7 @@
           <div>
             <strong style="font-size:1rem;">Cycle 6 Mois (180 jours) • Crédit Automatique / 24h</strong>
             <div style="font-size:0.8rem;color:var(--ink-soft);">
-              Une fois lancé, chaque gain quotidien s'ajoute automatiquement à ton solde disponible toutes les 24 heures.
+              Aucun gain le jour du lancement : tu commences à gagner 20 % par jour dès le lendemain (toutes les 24h). Retrait dès 10 jours.
             </div>
           </div>
           <span id="cycleDayBadge" class="badge badge-rose">En attente</span>
@@ -371,9 +371,9 @@
 
         <div class="summary-box" style="background:#ffffff;">
           <div class="row-line"><span>Avancement du cycle (6 mois)</span><strong id="cycleProgressText">0 / 180 jours</strong></div>
-          <div class="row-line"><span>Gain automatique (20 % / 24h)</span><strong id="cycleDailyBenefit" style="color:var(--rose-dark);">0 F / 24h</strong></div>
+          <div class="row-line"><span>Gain automatique (20 % / 24h dès demain)</span><strong id="cycleDailyBenefit" style="color:var(--rose-dark);">0 F / 24h</strong></div>
           <div class="row-line"><span>Prochain crédit automatique</span><strong id="next24hCountdown">—</strong></div>
-          <div class="row-line"><span>Condition de retrait (10 jours min.)</span><strong id="tenDaysCondition">En attente</strong></div>
+          <div class="row-line"><span>Condition retrait & cotisation (10 jours min.)</span><strong id="tenDaysCondition">En attente</strong></div>
         </div>
 
         <div id="cycleActionArea"></div>
@@ -406,14 +406,14 @@
       <h1 class="section-title">Cotiser & Envoyer au Service</h1>
       <div class="card">
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:8px;">
-          Saisis le montant à activer : calcul à <strong>20 %</strong> sur un cycle de <strong>6 mois (180 jours)</strong>, crédité automatiquement chaque jour sur ton solde disponible.
+          Saisis le montant à activer : calcul à <strong>20 %</strong> sur un cycle de <strong>6 mois (180 jours)</strong>, crédité automatiquement chaque jour à partir du lendemain.
         </p>
 
         <label>Montant saisi pour activation (FCFA)</label>
-        <input id="desiredAmountInput" type="number" min="100" step="100" oninput="refreshTwentyPercentPreview()" placeholder="Ex: 50000" />
+        <input id="desiredAmountInput" type="number" min="100" step="100" oninput="refreshTwentyPercentPreview()" placeholder="Ex: 100000" />
 
         <div class="summary-box">
-          <div class="row-line"><span>Montant 20 % / jour</span><strong id="twentyPctPreview" style="color:var(--rose-dark);">0 F</strong></div>
+          <div class="row-line"><span>Montant 20 % / jour (dès le lendemain)</span><strong id="twentyPctPreview" style="color:var(--rose-dark);">0 F</strong></div>
           <div class="row-line"><span>Durée du cycle</span><strong>6 mois (180 jours)</strong></div>
           <div class="row-line"><span>Solde disponible actuel</span><strong id="contribBalanceVal">0 F</strong></div>
         </div>
@@ -566,10 +566,12 @@
   const LOCAL_USER_KEY = "tontipay_current_user_id";
   const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
   const MAX_CYCLE_DAYS = 180;
+  const MIN_WITHDRAW_AND_CONTRIB_DAYS = 10;
   const REFERRAL_BASE_URL = "https://tontipaytontipaybusiness-gif.github.io/tontipay-business/";
 
   const INITIAL_DB = {
     beneficiaryId: null,
+    lastBeneficiaryId: null,
     users: [],
     history: [],
     support: [
@@ -580,6 +582,7 @@
 
   let state = {
     beneficiaryId: null,
+    lastBeneficiaryId: null,
     users: [],
     history: [],
     support: INITIAL_DB.support.slice(),
@@ -617,6 +620,7 @@
     const usersList = Array.isArray(raw && raw.users) ? raw.users : (raw && raw.users ? Object.values(raw.users) : []);
     return {
       beneficiaryId: raw && raw.beneficiaryId ? raw.beneficiaryId : null,
+      lastBeneficiaryId: raw && raw.lastBeneficiaryId ? raw.lastBeneficiaryId : null,
       users: usersList.map(u => ({ ...u, accountCode: ensureAccountCode(u) })),
       history: Array.isArray(raw && raw.history) ? raw.history : (raw && raw.history ? Object.values(raw.history) : []),
       support: Array.isArray(raw && raw.support) ? raw.support : (raw && raw.support ? Object.values(raw.support) : INITIAL_DB.support.slice()),
@@ -627,6 +631,7 @@
   function saveRemoteDb(nextState) {
     const payload = {
       beneficiaryId: nextState.beneficiaryId || null,
+      lastBeneficiaryId: nextState.lastBeneficiaryId || null,
       users: nextState.users || [],
       history: (nextState.history || []).slice(0, 120),
       support: (nextState.support || []).slice(0, 120),
@@ -639,14 +644,6 @@
 
   function fmt(n) {
     return Number(n || 0).toLocaleString("fr-FR") + " F";
-  }
-
-  function todayIso() {
-    return new Date().toISOString().slice(0, 10);
-  }
-
-  function yesterdayIso() {
-    return new Date(Date.now() - TWENTY_FOUR_HOURS_MS).toISOString().slice(0, 10);
   }
 
   function toast(msg) {
@@ -704,7 +701,7 @@
 
     for (const u of (state.users || [])) {
       if (!u.active || !u.cycleActivatedOnce || !u.lastCreditTimestamp) continue;
-      const currentDays = u.cycleDaysDone || 0;
+      const currentDays = Number(u.cycleDaysDone || 0);
       if (currentDays >= MAX_CYCLE_DAYS) {
         if (u.cycleActive) {
           u.cycleActive = false;
@@ -960,7 +957,7 @@
   function openKycFromService() {
     openTab("contribute");
     const inp = document.getElementById("desiredAmountInput");
-    if (inp && !inp.value) inp.value = "50000";
+    if (inp && !inp.value) inp.value = "100000";
     openKycVerificationPage();
   }
 
@@ -1011,7 +1008,7 @@
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Dossier [${code}] + pièce d'identité (recto/verso) envoyé au service • Montant : ${fmt(amt)} (20 % : ${fmt(gain20)}, 6 mois auto / 24h)`,
+      text: `Dossier [${code}] + pièce d'identité (recto/verso) envoyé au service • Montant : ${fmt(amt)} (20 % : ${fmt(gain20)} dès le lendemain, 6 mois auto / 24h)`,
       time: now
     });
     state.support.push({
@@ -1046,19 +1043,19 @@
     me.lockedCapital = cap;
     me.cycleActivatedOnce = true;
     me.cycleActive = true;
-    me.cycleDaysDone = 1;
+    me.cycleDaysDone = 0;
     me.lastCreditTimestamp = nowMs;
-    me.benefitsEarned = Number(me.benefitsEarned || 0) + dailyBenefit;
-    me.balance = Number(me.balance || 0) + dailyBenefit;
+    me.benefitsEarned = 0;
+    me.balance = cap;
 
     const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Cycle 6 mois activé (Capital : ${fmt(cap)}) • Jour 1/180 : +${fmt(dailyBenefit)} crédité sur le solde disponible • Auto toutes les 24h`,
+      text: `Cycle 6 mois lancé sur ${fmt(cap)} • Aucun gain aujourd'hui : premier gain de +${fmt(dailyBenefit)} (20 %) dans 24h (le lendemain)`,
       time: now
     });
     saveRemoteDb(state);
-    toast(`Cycle 6 mois activé ! +${fmt(dailyBenefit)} ajouté à ton solde • Crédit auto toutes les 24h.`);
+    toast(`Cycle 6 mois lancé sur ${fmt(cap)} ! Gains à partir de demain (+${fmt(dailyBenefit)} / 24h).`);
     render();
   }
 
@@ -1074,44 +1071,57 @@
     me.lockedCapital = cap;
     me.cycleActivatedOnce = true;
     me.cycleActive = true;
-    me.cycleDaysDone = 1;
+    me.cycleDaysDone = 0;
     me.lastCreditTimestamp = nowMs;
-    me.benefitsEarned = Number(me.benefitsEarned || 0) + dailyBenefit;
-    me.balance = Number(me.balance || 0) + dailyBenefit;
+    me.benefitsEarned = 0;
+    me.balance = cap;
 
     const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Nouveau cycle 6 mois activé (Capital : ${fmt(cap)}) • Jour 1/180 : +${fmt(dailyBenefit)} sur le solde disponible • Auto toutes les 24h`,
+      text: `Nouveau cycle 6 mois lancé sur ${fmt(cap)} • Premier gain de +${fmt(dailyBenefit)} (20 %) dans 24h (le lendemain)`,
       time: now
     });
     saveRemoteDb(state);
-    toast("Nouveau cycle de 6 mois démarré !");
+    toast("Nouveau cycle de 6 mois démarré ! Gains à partir de demain.");
     render();
   }
 
+  function isTenDaysOrMore(user) {
+    return Boolean(user && user.active && Number(user.cycleDaysDone || 0) >= MIN_WITHDRAW_AND_CONTRIB_DAYS);
+  }
+
+  function getDifferentTenDayMembers(activeUsers, currentUserId) {
+    const eligible = activeUsers.filter(u => u.id !== currentUserId && isTenDaysOrMore(u));
+    if (eligible.length <= 1) return eligible;
+    const withoutLast = eligible.filter(u => u.id !== state.lastBeneficiaryId);
+    return withoutLast.length ? withoutLast : eligible;
+  }
+
   function findContributorForUser(me) {
-    const candidates = (state.users || []).filter(u => u.active && u.id !== me.id);
-    if (!candidates.length) return null;
+    const activeUsers = (state.users || []).filter(u => u.active);
     if (me.withdrawalContributorId) {
-      const existing = candidates.find(u => u.id === me.withdrawalContributorId);
+      const existing = activeUsers.find(u => u.id === me.withdrawalContributorId && u.id !== me.id);
       if (existing) return existing;
     }
-    return candidates[0];
+    const candidates = activeUsers.filter(u => u.id !== me.id);
+    if (!candidates.length) return null;
+    const nonLast = candidates.filter(u => u.id !== state.lastBeneficiaryId);
+    return (nonLast.length ? nonLast : candidates)[0];
   }
 
   function withdrawAfterTenDays() {
     const me = state.users.find(u => u.id === state.currentUserId);
     if (!me || !me.active) return;
 
-    const days = me.cycleDaysDone || 0;
-    if (days < 10) {
-      toast(`Tu dois faire 10 jours avant de retirer (reste ${10 - days} jour(s)).`);
+    const days = Number(me.cycleDaysDone || 0);
+    if (days < MIN_WITHDRAW_AND_CONTRIB_DAYS) {
+      toast(`Tu dois atteindre 10 jours avant de retirer (reste ${MIN_WITHDRAW_AND_CONTRIB_DAYS - days} jour(s)).`);
       return;
     }
 
     const currentAvailable = Number(me.balance || 0);
-    const amt = currentAvailable > 0 ? currentAvailable : Number(me.withdrawalAmount || me.desiredAmount || 50000);
+    const amt = currentAvailable > 0 ? currentAvailable : Number(me.withdrawalAmount || me.lockedCapital || me.desiredAmount || 50000);
     if (amt <= 0) {
       toast("Aucun solde disponible à retirer.");
       return;
@@ -1123,11 +1133,14 @@
     me.balance = 0;
     me.benefitsEarned = 0;
     me.withdrewCurrentTurn = true;
+    if (contributor) {
+      state.lastBeneficiaryId = contributor.id;
+    }
 
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     const contribInfo = contributor
-      ? `Cotisant assigné : ${contributor.name} (${contributor.email || "e-mail non renseigné"})`
-      : "En attente d'un membre cotisant actif";
+      ? `Membre cotisant sélectionné : ${contributor.name} (${contributor.email || "e-mail non renseigné"})`
+      : "En attente d'un autre membre actif pour cotiser";
 
     state.history.unshift({
       userId: me.id,
@@ -1138,7 +1151,7 @@
 
     toast(
       contributor
-        ? `Retrait lancé ! Cotisant : ${contributor.name} (${contributor.email}) pour ${me.name}.`
+        ? `Retrait lancé ! Membre cotisant : ${contributor.name} (${contributor.email}).`
         : "Retrait lancé ! Recherche d'un membre cotisant en cours."
     );
     render();
@@ -1157,6 +1170,9 @@
       text: `Cotisation confirmée de ${fmt(amt)} par ${contributor ? `${contributor.name} (${contributor.email})` : "membre"} vers ${me.name} (${me.email})`,
       time: now
     });
+    if (contributor) {
+      state.lastBeneficiaryId = contributor.id;
+    }
     me.withdrawalContributorId = null;
     me.withdrawalAmount = 0;
     saveRemoteDb(state);
@@ -1195,7 +1211,7 @@
       <div class="match-card">
         <span class="badge badge-ok">Membre cotisant sélectionné • ${fmt(amt)}</span>
         <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:6px;">
-          Ce membre est désigné pour cotiser pour toi. Voici son nom et son e-mail ainsi que les tiens pour l'envoi :
+          Ce membre est désigné pour cotiser pour toi. Voici son nom et son e-mail ainsi que les tiens :
         </p>
 
         <div class="match-block">
@@ -1219,14 +1235,13 @@
       </div>`;
   }
 
-  function getEligibleRecipient(activeUsers, currentUserId, preferredBenId) {
-    const blockedDates = new Set([todayIso(), yesterdayIso()]);
-    const candidates = activeUsers.filter(u => u.id !== currentUserId && !blockedDates.has(u.lastPaidDate || ""));
-    if (!candidates.length) return null;
-    if (preferredBenId && candidates.some(c => c.id === preferredBenId)) {
-      return candidates.find(c => c.id === preferredBenId);
+  function getEligibleTenDayRecipient(activeUsers, currentUserId, preferredBenId) {
+    const pool = getDifferentTenDayMembers(activeUsers, currentUserId);
+    if (!pool.length) return null;
+    if (preferredBenId && pool.some(c => c.id === preferredBenId)) {
+      return pool.find(c => c.id === preferredBenId);
     }
-    return candidates[0];
+    return pool[0];
   }
 
   function sendDirectPaymentToMember(recipientId, amt) {
@@ -1235,37 +1250,34 @@
     if (!me || !me.active) return;
 
     const target = activeUsers.find(u => u.id === recipientId);
-    if (!target) {
-      toast("Aucun membre éligible disponible.");
+    if (!target || target.id === me.id) {
+      toast("Aucun membre différent éligible disponible.");
       return;
     }
 
-    const blockedDates = new Set([todayIso(), yesterdayIso()]);
-    if (blockedDates.has(target.lastPaidDate || "")) {
-      toast(`${target.name} a déjà payé aujourd'hui ou hier.`);
+    if (!isTenDaysOrMore(target)) {
+      toast(`${target.name} n'a pas encore atteint 10 jours (actuel : ${Number(target.cycleDaysDone || 0)}/10 jours).`);
       render();
       return;
     }
 
-    target.lastPaidDate = todayIso();
-    target.benefitsEarned = (target.benefitsEarned || 0) + amt;
+    target.benefitsEarned = Number(target.benefitsEarned || 0) + amt;
     target.balance = Number(target.balance || 0) + amt;
-    target.currentTurnPot = (target.currentTurnPot || 0) + amt;
-    me.contributed = (me.contributed || 0) + amt;
+    target.currentTurnPot = Number(target.currentTurnPot || 0) + amt;
+    me.contributed = Number(me.contributed || 0) + amt;
 
-    const nextBen = getEligibleRecipient(activeUsers, me.id, null);
-    if (nextBen) {
-      state.beneficiaryId = nextBen.id;
-    }
+    state.lastBeneficiaryId = target.id;
+    const remainingPool = getDifferentTenDayMembers(activeUsers, me.id);
+    state.beneficiaryId = remainingPool.length ? remainingPool[0].id : null;
 
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Envoi direct de ${fmt(amt)} vers ${target.name} (${target.email || ""}) • Compte : ${target.linkedNumber || target.phone}`,
+      text: `Cotisation directe de ${fmt(amt)} pour ${target.name} (${target.email || "e-mail non renseigné"}, ${Number(target.cycleDaysDone || 0)} jours) • Compte : ${target.linkedNumber || target.phone}`,
       time: now
     });
     saveRemoteDb(state);
-    toast(`Paiement de ${fmt(amt)} envoyé à ${target.name} (${target.linkedNumber || target.phone}) !`);
+    toast(`Cotisation de ${fmt(amt)} envoyée pour ${target.name} !`);
     render();
   }
 
@@ -1369,7 +1381,7 @@
     const code = ensureAccountCode(me);
     const currentBal = me.active ? Number(me.balance || 0) : 0;
     if (lastSeenBalance !== null && (currentBal > lastSeenBalance || (!lastSeenActive && me.active))) {
-      toast(`Compte [${code}] crédité ! Nouveau solde disponible : ${fmt(currentBal)}`);
+      toast(`Compte [${code}] mis à jour ! Solde disponible : ${fmt(currentBal)}`);
     }
     lastSeenBalance = currentBal;
     lastSeenActive = Boolean(me.active);
@@ -1416,11 +1428,11 @@
     const cycleBox = document.getElementById("cycleBox");
     cycleBox.classList.toggle("hidden", !me.active);
     if (me.active) {
-      const daysDone = me.cycleDaysDone || 0;
-      const baseForCalc = displayCapital || displayBalance || me.desiredAmount || 50000;
+      const daysDone = Number(me.cycleDaysDone || 0);
+      const baseForCalc = displayCapital || displayBalance || me.desiredAmount || 100000;
       const dailyBenefit = Math.max(100, Math.round(baseForCalc * 0.2));
-      const daysLeftForTen = Math.max(0, 10 - daysDone);
-      const canWithdrawTen = daysDone >= 10;
+      const daysLeftForTen = Math.max(0, MIN_WITHDRAW_AND_CONTRIB_DAYS - daysDone);
+      const canWithdrawTen = daysDone >= MIN_WITHDRAW_AND_CONTRIB_DAYS;
 
       const msRemaining24h = me.lastCreditTimestamp
         ? Math.max(0, TWENTY_FOUR_HOURS_MS - (Date.now() - Number(me.lastCreditTimestamp)))
@@ -1431,9 +1443,9 @@
       document.getElementById("cycleProgressText").textContent = `${daysDone} / ${MAX_CYCLE_DAYS} jours (6 mois)`;
       document.getElementById("cycleDailyBenefit").textContent = fmt(dailyBenefit) + " / 24h (20 %)";
       document.getElementById("next24hCountdown").textContent =
-        daysDone >= MAX_CYCLE_DAYS ? "Cycle arrêté (6 mois)" : (me.cycleActivatedOnce ? `Dans ${formatDuration(msRemaining24h)}` : "Démarre dès activation");
+        daysDone >= MAX_CYCLE_DAYS ? "Cycle arrêté (6 mois)" : (me.cycleActivatedOnce ? `Dans ${formatDuration(msRemaining24h)}` : "Démarre dès lancement");
       document.getElementById("tenDaysCondition").textContent =
-        canWithdrawTen ? "10 jours atteints — Retrait autorisé" : `Attendre ${daysLeftForTen} jour(s) sur 10`;
+        canWithdrawTen ? "10 jours atteints — Retrait & cotisation ouverts" : `Attendre ${daysLeftForTen} jour(s) sur 10`;
 
       const banner = document.getElementById("autoCreditStatusBanner");
       const actionArea = document.getElementById("cycleActionArea");
@@ -1441,10 +1453,10 @@
 
       if (!me.cycleActivatedOnce) {
         banner.classList.remove("hidden");
-        banner.textContent = `Solde crédité : ${fmt(displayBalance)}. Clique ci-dessous pour démarrer le cycle de 6 mois (crédit auto toutes les 24h).`;
+        banner.textContent = `Solde crédité : ${fmt(displayBalance)}. Clique ci-dessous pour lancer le cycle de 6 mois : aucun gain aujourd'hui, premier gain de +${fmt(dailyBenefit)} (20 %) à partir de demain (toutes les 24h).`;
         actionArea.innerHTML = `
           <button class="btn btn-rose" onclick="activateSixMonthCycleOnce()">
-            Lancer le cycle 6 mois (Auto / 24h)
+            Lancer le cycle 6 mois (Gains dès demain / 24h)
           </button>`;
       } else if (daysDone >= MAX_CYCLE_DAYS) {
         banner.classList.remove("hidden");
@@ -1456,7 +1468,7 @@
           </div>`;
       } else {
         banner.classList.remove("hidden");
-        banner.textContent = `Crédit automatique actif : +${fmt(dailyBenefit)} ajouté automatiquement toutes les 24 heures sur ton solde disponible (prochain dans ${formatDuration(msRemaining24h)}).`;
+        banner.textContent = `Cycle lancé sur ${fmt(baseForCalc)} (Jour ${daysDone}/180) : +${fmt(dailyBenefit)} (20 %) crédité toutes les 24h (prochain dans ${formatDuration(msRemaining24h)}). Retrait et cotisation à partir de 10 jours.`;
         actionArea.innerHTML = `
           <button class="${withdrawClass}" style="width:100%;" onclick="withdrawAfterTenDays()">
             ${canWithdrawTen ? `Retirer mon solde (${fmt(displayBalance)})` : `Retrait disponible dans ${daysLeftForTen} jour(s) (10 jours min.)`}
@@ -1465,9 +1477,12 @@
     }
 
     const activeUsers = state.users.filter(u => u.active);
-    const recipient = getEligibleRecipient(activeUsers, me.id, state.beneficiaryId);
-    const turnAmount = me.desiredAmount || (recipient && recipient.desiredAmount) || 50000;
+    const recipient = getEligibleTenDayRecipient(activeUsers, me.id, state.beneficiaryId);
+    const turnAmount = Number(recipient?.desiredAmount || recipient?.lockedCapital || me.desiredAmount || me.lockedCapital || 50000);
     const turnBox = document.getElementById("turnBox");
+    const myDays = Number(me.cycleDaysDone || 0);
+    const canWithdrawNow = myDays >= MIN_WITHDRAW_AND_CONTRIB_DAYS;
+    const daysRemaining = Math.max(0, MIN_WITHDRAW_AND_CONTRIB_DAYS - myDays);
 
     if (!me.isLinked) {
       turnBox.innerHTML = `
@@ -1488,25 +1503,24 @@
     } else if (recipient) {
       const recAcct = recipient.linkedNumber || recipient.phone || "";
       const targetPhone = recAcct.replace(/\s+/g, "");
-      const canWithdrawNow = (me.cycleDaysDone || 0) >= 10;
-      const daysRemaining = Math.max(0, 10 - (me.cycleDaysDone || 0));
+      const recDays = Number(recipient.cycleDaysDone || 0);
 
       turnBox.innerHTML = `
-        <span class="badge badge-rose">Membre sélectionné • Envoi direct</span>
-        <h2 style="font-size:1.1rem;margin-top:8px;">Envoyer directement à ${recipient.name}</h2>
+        <span class="badge badge-rose">Membre différent (≥ 10 jours) • Cotisation directe</span>
+        <h2 style="font-size:1.1rem;margin-top:8px;">Cotiser pour ${recipient.name} (${recDays} jours)</h2>
         <p style="font-size:0.84rem;color:var(--ink-soft);">
-          Les membres ayant déjà payé aujourd'hui ou hier n'apparaissent plus en cible. Après cet envoi, le tour change automatiquement.
+          Seuls les membres différents ayant atteint au moins <strong>10 jours</strong> apparaissent pour recevoir une cotisation.
         </p>
         <div class="call-box">
           <div>
-            <div style="font-weight:900;">${recipient.name}</div>
+            <div style="font-weight:900;">${recipient.name} • ${recDays} jours</div>
             <div style="font-size:0.8rem;color:var(--ink-soft);">E-mail : ${recipient.email || "Non renseigné"}</div>
             <div style="font-size:0.88rem;color:var(--rose-dark);font-weight:800;">Compte : ${recAcct} (${recipient.linkedProvider || "Mobile Money"})</div>
           </div>
           <a class="btn btn-black btn-sm" href="tel:${targetPhone}">📞 Appeler</a>
         </div>
         <button class="btn btn-rose" onclick="sendDirectPaymentToMember('${recipient.id}', ${turnAmount})">
-          Envoyer ${fmt(turnAmount)} directement à ${recipient.name}
+          Cotiser ${fmt(turnAmount)} pour ${recipient.name}
         </button>
 
         <div class="withdraw-box">
@@ -1517,13 +1531,11 @@
           ${renderWithdrawalMatchBox(me)}
         </div>`;
     } else {
-      const canWithdrawNow = (me.cycleDaysDone || 0) >= 10;
-      const daysRemaining = Math.max(0, 10 - (me.cycleDaysDone || 0));
       turnBox.innerHTML = `
-        <span class="badge badge-warn">Rotation à jour</span>
-        <h2 style="font-size:1.05rem;margin-top:8px;">Aucun autre membre à payer aujourd'hui ou hier</h2>
+        <span class="badge badge-warn">Aucun bénéficiaire éligible (10 jours min.)</span>
+        <h2 style="font-size:1.05rem;margin-top:8px;">En attente d'un autre membre à 10 jours</h2>
         <p style="font-size:0.84rem;color:var(--ink-soft);">
-          Les autres membres actifs ont déjà été traités aujourd'hui ou hier, ou attendent leur activation.
+          Aucun autre membre différent n'a encore atteint <strong>10 jours</strong> pour qu'on cotise pour lui. Dès qu'un membre atteint 10 jours, il s'affiche ici automatiquement.
         </p>
         <div class="withdraw-box">
           <div class="row-line"><span>Solde disponible à retirer (10 jours min.)</span><strong style="color:var(--rose-dark);">${fmt(displayBalance)}</strong></div>
