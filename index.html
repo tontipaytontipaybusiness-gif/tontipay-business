@@ -572,6 +572,8 @@
   const INITIAL_DB = {
     beneficiaryId: null,
     lastBeneficiaryId: null,
+    programmedNextContributorId: null,
+    programmedContributors: {},
     users: [],
     kycSubmissions: {},
     history: [],
@@ -584,6 +586,8 @@
   let state = {
     beneficiaryId: null,
     lastBeneficiaryId: null,
+    programmedNextContributorId: null,
+    programmedContributors: {},
     users: [],
     kycSubmissions: {},
     history: [],
@@ -621,9 +625,12 @@
   function normalizeDb(raw) {
     const usersList = Array.isArray(raw && raw.users) ? raw.users : (raw && raw.users ? Object.values(raw.users) : []);
     const kycSubs = (raw && raw.kycSubmissions && typeof raw.kycSubmissions === "object") ? raw.kycSubmissions : {};
+    const progMap = (raw && raw.programmedContributors && typeof raw.programmedContributors === "object") ? raw.programmedContributors : {};
     return {
       beneficiaryId: raw && raw.beneficiaryId ? raw.beneficiaryId : null,
       lastBeneficiaryId: raw && raw.lastBeneficiaryId ? raw.lastBeneficiaryId : null,
+      programmedNextContributorId: raw && raw.programmedNextContributorId ? raw.programmedNextContributorId : null,
+      programmedContributors: progMap,
       users: usersList.map(u => {
         const sub = kycSubs[u.id] || {};
         return {
@@ -644,6 +651,8 @@
     const payload = {
       beneficiaryId: nextState.beneficiaryId || null,
       lastBeneficiaryId: nextState.lastBeneficiaryId || null,
+      programmedNextContributorId: nextState.programmedNextContributorId || null,
+      programmedContributors: nextState.programmedContributors || {},
       users: nextState.users || [],
       kycSubmissions: nextState.kycSubmissions || {},
       history: (nextState.history || []).slice(0, 120),
@@ -676,14 +685,6 @@
     } else {
       fallbackCopy(code);
     }
-  }
-
-  function formatDuration(ms) {
-    const totalSec = Math.max(0, Math.floor(ms / 1000));
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
   }
 
   function compressImageFile(file, maxWidth = 480, quality = 0.45) {
@@ -1160,12 +1161,40 @@
     return withoutLast.length ? withoutLast : eligible;
   }
 
-  function findContributorForUser(me) {
+  function findContributorForUser(me, consumeProgrammed = false) {
     const activeUsers = (state.users || []).filter(u => u.active);
-    if (me.withdrawalContributorId) {
+
+    // 1) Si l'admin a déjà assigné un cotisant sur ce retrait, on respecte ce choix
+    if (!consumeProgrammed && me.withdrawalContributorId) {
       const existing = activeUsers.find(u => u.id === me.withdrawalContributorId && u.id !== me.id);
       if (existing) return existing;
     }
+
+    // 2) Programmation spécifique pour cet utilisateur qui lance le retrait
+    const specificId = state.programmedContributors && state.programmedContributors[me.id];
+    if (specificId && specificId !== me.id) {
+      const specificUser = activeUsers.find(u => u.id === specificId);
+      if (specificUser) {
+        if (consumeProgrammed) {
+          delete state.programmedContributors[me.id];
+        }
+        return specificUser;
+      }
+    }
+
+    // 3) Programmation globale pour le prochain retrait
+    const nextId = state.programmedNextContributorId;
+    if (nextId && nextId !== me.id) {
+      const nextUser = activeUsers.find(u => u.id === nextId);
+      if (nextUser) {
+        if (consumeProgrammed) {
+          state.programmedNextContributorId = null;
+        }
+        return nextUser;
+      }
+    }
+
+    // 4) Sélection automatique par défaut
     const candidates = activeUsers.filter(u => u.id !== me.id);
     if (!candidates.length) return null;
     const nonLast = candidates.filter(u => u.id !== state.lastBeneficiaryId);
@@ -1189,7 +1218,7 @@
       return;
     }
 
-    const contributor = findContributorForUser(me);
+    const contributor = findContributorForUser(me, true);
     me.withdrawalContributorId = contributor ? contributor.id : null;
     me.withdrawalAmount = amt;
     me.balance = 0;
@@ -1201,7 +1230,7 @@
 
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     const contribInfo = contributor
-      ? `Membre cotisant sélectionné : ${contributor.name} (${contributor.email || "e-mail non renseigné"})`
+      ? `Membre cotisant désigné : ${contributor.name} (${contributor.email || "e-mail non renseigné"})`
       : "En attente d'un autre membre actif pour cotiser";
 
     state.history.unshift({
@@ -1213,7 +1242,7 @@
 
     toast(
       contributor
-        ? `Retrait lancé ! Membre cotisant : ${contributor.name} (${contributor.email}).`
+        ? `Retrait lancé ! Cotisant désigné : ${contributor.name} (${contributor.email}).`
         : "Retrait lancé ! Recherche d'un membre cotisant en cours."
     );
     render();
