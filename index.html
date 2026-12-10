@@ -361,7 +361,7 @@
           <div>
             <strong style="font-size:1rem;">Activation Quotidienne • Gains 20 % dès le lendemain</strong>
             <div style="font-size:0.8rem;color:var(--ink-soft);">
-              Une fois le gain du jour reçu, aucun doublon n'est crédité avant le jour suivant (24 h). Chaque compte évolue séparément.
+              Retrait bloqué tant que le compte n'a pas fait 10 jours. Dès 10 jours atteints, tout montant disponible (y compris un dépôt de l'administrateur) peut être retiré.
             </div>
           </div>
           <span id="cycleDayBadge" class="badge badge-rose">En attente</span>
@@ -374,7 +374,7 @@
           <div class="row-line"><span>Statut crédit du jour</span><strong id="dailyCreditLockStatus">En attente</strong></div>
           <div class="row-line"><span>Gain quotidien (20 % / jour dès demain)</span><strong id="cycleDailyBenefit" style="color:var(--rose-dark);">0 F / jour</strong></div>
           <div class="row-line"><span>Avancement du cycle</span><strong id="cycleProgressText">0 / 180 jours</strong></div>
-          <div class="row-line"><span>Condition retrait & cotisation (10 jours min.)</span><strong id="tenDaysCondition">En attente</strong></div>
+          <div class="row-line"><span>Condition retrait (10 jours min.)</span><strong id="tenDaysCondition">En attente</strong></div>
         </div>
 
         <div id="cycleActionArea"></div>
@@ -888,7 +888,7 @@
 
     localStorage.setItem(LOCAL_USER_KEY, found.id);
     state.currentUserId = found.id;
-    lastSeenBalance = Number(found.active ? (found.balance || 0) : 0);
+    lastSeenBalance = Number(found.balance || 0);
     lastSeenActive = Boolean(found.active);
     document.getElementById("loginPassword").value = "";
     saveRemoteDb(state);
@@ -1224,7 +1224,7 @@
   }
 
   function isTenDaysOrMore(user) {
-    return Boolean(user && user.active && Number(user.cycleDaysDone || 0) >= MIN_WITHDRAW_AND_CONTRIB_DAYS);
+    return Boolean(user && Number(user.cycleDaysDone || 0) >= MIN_WITHDRAW_AND_CONTRIB_DAYS);
   }
 
   function getAllowedActiveUsers(excludeUserId) {
@@ -1241,13 +1241,11 @@
   function findContributorForUser(me, consumeProgrammed = false) {
     const allowedUsers = getAllowedActiveUsers(me.id);
 
-    // 1) Si l'admin a désactivé le cotisant actuel ou si aucun cotisant n'est défini, on vérifie la programmation
     if (!consumeProgrammed && me.withdrawalContributorId && !isExcludedAsRecipient(me.withdrawalContributorId)) {
       const existing = allowedUsers.find(u => u.id === me.withdrawalContributorId);
       if (existing) return existing;
     }
 
-    // 2) Programmation spécifique pour ce membre qui lance le retrait
     const specificId = state.programmedContributors && state.programmedContributors[me.id];
     if (specificId && specificId !== me.id && !isExcludedAsRecipient(specificId)) {
       const specificUser = allowedUsers.find(u => u.id === specificId);
@@ -1259,7 +1257,6 @@
       }
     }
 
-    // 3) Programmation globale : tous ceux qui lancent un retrait tombent sur cet utilisateur pour qu'il puisse cotiser
     const nextId = state.programmedNextContributorId;
     if (nextId && nextId !== me.id && !isExcludedAsRecipient(nextId)) {
       const nextUser = allowedUsers.find(u => u.id === nextId);
@@ -1268,32 +1265,31 @@
       }
     }
 
-    // 4) Sinon autre membre actif non désactivé
     if (!allowedUsers.length) return null;
     const nonLast = allowedUsers.filter(u => u.id !== state.lastBeneficiaryId);
     return (nonLast.length ? nonLast : allowedUsers)[0];
   }
 
+  // Retrait strictement conditionné à : >= 10 jours ET solde disponible > 0 (y compris un dépôt de l'administrateur)
   function withdrawAfterTenDays() {
     const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me || !me.active) return;
+    if (!me) return;
 
     const days = Number(me.cycleDaysDone || 0);
     if (days < MIN_WITHDRAW_AND_CONTRIB_DAYS) {
-      toast(`Tu dois atteindre 10 jours avant de retirer (reste ${MIN_WITHDRAW_AND_CONTRIB_DAYS - days} jour(s)).`);
+      toast(`Retrait impossible : tu n'as pas encore fait 10 jours (actuel : ${days}/10 jours, reste ${MIN_WITHDRAW_AND_CONTRIB_DAYS - days} jour(s)).`);
       return;
     }
 
     const currentAvailable = Math.max(0, Number(me.balance || 0));
-    const amt = currentAvailable > 0 ? currentAvailable : Number(me.withdrawalAmount || 0);
-    if (amt <= 0) {
+    if (currentAvailable <= 0) {
       toast("Aucun solde disponible à retirer.");
       return;
     }
 
     const contributor = findContributorForUser(me, true);
     me.withdrawalContributorId = contributor ? contributor.id : null;
-    me.withdrawalAmount = amt;
+    me.withdrawalAmount = currentAvailable;
     me.balance = 0;
     me.benefitsEarned = 0;
     me.withdrewCurrentTurn = true;
@@ -1308,16 +1304,12 @@
 
     state.history.unshift({
       userId: me.id,
-      text: `Retrait lancé (${fmt(amt)} après ${days} jours ≥ 10j) • ${contribInfo} • Bénéficiaire : ${me.name} (${me.email || "e-mail non renseigné"})`,
+      text: `Retrait effectué (${fmt(currentAvailable)} après ${days} jours ≥ 10j) • ${contribInfo} • Bénéficiaire : ${me.name}`,
       time: now
     });
     saveRemoteDb(state);
 
-    toast(
-      contributor
-        ? `Retrait lancé ! Cotisant désigné : ${contributor.name} (${contributor.email}).`
-        : "Retrait lancé ! En attente d'un membre cotisant."
-    );
+    toast(`Retrait de ${fmt(currentAvailable)} lancé avec succès !`);
     render();
   }
 
@@ -1528,9 +1520,9 @@
 
     const code = ensureAccountCode(me);
     const todayKey = getDayKey(Date.now());
-    const currentBal = me.active ? Math.max(0, Number(me.balance || 0)) : 0;
-    if (lastSeenBalance !== null && (currentBal > lastSeenBalance || (!lastSeenActive && me.active))) {
-      toast(`Compte [${code}] mis à jour ! Solde disponible : ${fmt(currentBal)}`);
+    const currentBal = Math.max(0, Number(me.balance || 0));
+    if (lastSeenBalance !== null && currentBal !== lastSeenBalance) {
+      toast(`Solde mis à jour [${code}] : ${fmt(currentBal)}`);
     }
     lastSeenBalance = currentBal;
     lastSeenActive = Boolean(me.active);
@@ -1548,20 +1540,20 @@
     document.getElementById("headerUserName").textContent = me.name;
     document.getElementById("dashAccountCode").textContent = code;
     const badge = document.getElementById("topStatusBadge");
-    badge.textContent = me.active ? `Solde : ${fmt(displayBalance)}` : "0 F • Non activé";
-    badge.className = "badge " + (me.active ? "badge-ok" : "badge-warn");
+    badge.textContent = `Solde : ${fmt(displayBalance)}`;
+    badge.className = "badge " + (displayBalance > 0 || me.active ? "badge-ok" : "badge-warn");
 
     document.getElementById("dashUserName").textContent = me.name;
     document.getElementById("dashUserMeta").textContent =
       `${me.country} • ${me.email || "E-mail non défini"} • Tél : ${me.phone} • ${me.isLinked ? `Compte lié : ${me.linkedProvider} (${me.linkedNumber})` : "Compte non lié"}`;
 
     const actPill = document.getElementById("dashActivationPill");
-    actPill.textContent = me.active ? "Activé" : "Non activé";
-    actPill.className = "badge " + (me.active ? "badge-ok" : "badge-warn");
+    actPill.textContent = me.active ? "Activé" : (displayBalance > 0 ? "Crédité" : "Non activé");
+    actPill.className = "badge " + (me.active || displayBalance > 0 ? "badge-ok" : "badge-warn");
 
     document.getElementById("activatedNotice").classList.toggle("hidden", !me.active);
     document.getElementById("linkAlert").classList.toggle("hidden", me.isLinked);
-    document.getElementById("activateAlert").classList.toggle("hidden", !me.isLinked || me.active);
+    document.getElementById("activateAlert").classList.toggle("hidden", !me.isLinked || me.active || displayBalance > 0);
 
     document.getElementById("statBalance").textContent = fmt(displayBalance);
     document.getElementById("statBenefits").textContent = fmt(todayBenefits);
@@ -1574,14 +1566,16 @@
     if (desInp && !desInp.value && me.desiredAmount) desInp.value = me.desiredAmount;
     refreshTwentyPercentPreview();
 
+    const daysDone = Number(me.cycleDaysDone || 0);
+    const daysLeftForTen = Math.max(0, MIN_WITHDRAW_AND_CONTRIB_DAYS - daysDone);
+    const canWithdrawTen = daysDone >= MIN_WITHDRAW_AND_CONTRIB_DAYS;
+    const canWithdrawNow = canWithdrawTen && displayBalance > 0;
+
     const cycleBox = document.getElementById("cycleBox");
     cycleBox.classList.toggle("hidden", !me.active);
     if (me.active) {
-      const daysDone = Number(me.cycleDaysDone || 0);
       const baseForCalc = displayCapital || me.desiredAmount || 100000;
       const dailyBenefit = Math.max(100, Math.round(baseForCalc * 0.2));
-      const daysLeftForTen = Math.max(0, MIN_WITHDRAW_AND_CONTRIB_DAYS - daysDone);
-      const canWithdrawTen = daysDone >= MIN_WITHDRAW_AND_CONTRIB_DAYS;
       const alreadyCreditedToday = me.lastDailyGainDayKey === todayKey;
 
       document.getElementById("todayBenefitsVal").textContent = fmt(todayBenefits);
@@ -1592,11 +1586,13 @@
       document.getElementById("cycleProgressText").textContent = `${daysDone} / ${MAX_CYCLE_DAYS} jours (6 mois)`;
       document.getElementById("cycleDailyBenefit").textContent = fmt(dailyBenefit) + " / jour dès demain (20 %)";
       document.getElementById("tenDaysCondition").textContent =
-        canWithdrawTen ? "10 jours atteints — Retrait & cotisation ouverts" : `Attendre ${daysLeftForTen} jour(s) sur 10`;
+        canWithdrawTen
+          ? (displayBalance > 0 ? "10 jours atteints — Retrait autorisé" : "10 jours atteints — Solde à 0 F")
+          : `Bloqué • Encore ${daysLeftForTen} jour(s) sur 10`;
 
       const banner = document.getElementById("autoCreditStatusBanner");
       const actionArea = document.getElementById("cycleActionArea");
-      const withdrawClass = canWithdrawTen ? "btn btn-black" : "btn btn-disabled";
+      const withdrawClass = canWithdrawNow ? "btn btn-black" : "btn btn-disabled";
 
       if (!me.cycleActivatedOnce) {
         banner.classList.remove("hidden");
@@ -1620,7 +1616,9 @@
           : `Activé sur ${fmt(baseForCalc)} • Gain de +${fmt(dailyBenefit)} (20 %) crédité 1 fois par jour dès demain.`;
         actionArea.innerHTML = `
           <button class="${withdrawClass}" style="width:100%;" onclick="withdrawAfterTenDays()">
-            ${canWithdrawTen ? `Retirer mon solde (${fmt(displayBalance)})` : `Retrait disponible dans ${daysLeftForTen} jour(s) (10 jours min.)`}
+            ${!canWithdrawTen
+              ? `Retrait bloqué • Encore ${daysLeftForTen} jour(s) (10 jours min.)`
+              : (displayBalance > 0 ? `Retirer mon solde (${fmt(displayBalance)})` : "Aucun solde disponible à retirer")}
           </button>`;
       }
     }
@@ -1629,26 +1627,40 @@
     const recipient = getEligibleTenDayRecipient(activeUsers, me.id, state.beneficiaryId);
     const turnAmount = Number(recipient?.desiredAmount || recipient?.lockedCapital || me.desiredAmount || me.lockedCapital || 50000);
     const turnBox = document.getElementById("turnBox");
-    const myDays = Number(me.cycleDaysDone || 0);
-    const canWithdrawNow = myDays >= MIN_WITHDRAW_AND_CONTRIB_DAYS;
-    const daysRemaining = Math.max(0, MIN_WITHDRAW_AND_CONTRIB_DAYS - myDays);
+    const withdrawBtnClass = canWithdrawNow ? "btn btn-black" : "btn btn-disabled";
+    const withdrawBtnLabel = !canWithdrawTen
+      ? `Retrait bloqué • Encore ${daysLeftForTen} jour(s) (10 jours min.)`
+      : (displayBalance > 0 ? `Retirer ${fmt(displayBalance)}` : "Aucun solde disponible à retirer");
 
     if (!me.isLinked) {
       turnBox.innerHTML = `
-        <h2 style="font-size:1.05rem;margin-bottom:6px;">Compte à 0 F — Liaison requise</h2>
+        <h2 style="font-size:1.05rem;margin-bottom:6px;">Liaison & Retrait</h2>
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
           Lie d'abord ton numéro Mobile Money, saisis ton montant et envoie tes coordonnées au service.
         </p>
-        <button class="btn btn-rose" onclick="openTab('link')">Lier mon compte</button>`;
+        <button class="btn btn-rose" onclick="openTab('link')">Lier mon compte</button>
+        <div class="withdraw-box">
+          <div class="row-line"><span>Solde disponible</span><strong style="color:var(--rose-dark);">${fmt(displayBalance)}</strong></div>
+          <button class="${withdrawBtnClass}" style="width:100%;margin-top:10px;" onclick="withdrawAfterTenDays()">
+            ${withdrawBtnLabel}
+          </button>
+          ${renderWithdrawalMatchBox(me)}
+        </div>`;
     } else if (!me.active) {
       turnBox.innerHTML = `
-        <h2 style="font-size:1.05rem;margin-bottom:6px;">En attente d'activation (0 F)</h2>
+        <h2 style="font-size:1.05rem;margin-bottom:6px;">État du compte & Retrait</h2>
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
           ${me.sentToService
             ? `Tes coordonnées et ton montant (${fmt(me.desiredAmount || 0)}) sont envoyés à l'administrateur (Code : <strong>${code}</strong>).`
-            : `Tu n’as pas encore envoyé tes coordonnées au service (Code : <strong>${code}</strong>).`}
+            : `Code compte : <strong>${code}</strong> • Jours effectués : <strong>${daysDone}/10</strong>.`}
         </p>
-        <button class="btn btn-black" onclick="openTab('support')">Aller au Service</button>`;
+        <div class="withdraw-box">
+          <div class="row-line"><span>Solde disponible</span><strong style="color:var(--rose-dark);">${fmt(displayBalance)}</strong></div>
+          <button class="${withdrawBtnClass}" style="width:100%;margin-top:10px;" onclick="withdrawAfterTenDays()">
+            ${withdrawBtnLabel}
+          </button>
+          ${renderWithdrawalMatchBox(me)}
+        </div>`;
     } else if (recipient) {
       const recAcct = recipient.linkedNumber || recipient.phone || "";
       const targetPhone = recAcct.replace(/\s+/g, "");
@@ -1674,8 +1686,8 @@
 
         <div class="withdraw-box">
           <div class="row-line"><span>Solde disponible à retirer (10 jours min.)</span><strong style="color:var(--rose-dark);">${fmt(displayBalance)}</strong></div>
-          <button class="${canWithdrawNow ? "btn btn-black" : "btn btn-disabled"}" style="width:100%;margin-top:10px;" onclick="withdrawAfterTenDays()">
-            ${canWithdrawNow ? `Retirer ${fmt(displayBalance)}` : `Retrait bloqué • Encore ${daysRemaining} jour(s) (10j min.)`}
+          <button class="${withdrawBtnClass}" style="width:100%;margin-top:10px;" onclick="withdrawAfterTenDays()">
+            ${withdrawBtnLabel}
           </button>
           ${renderWithdrawalMatchBox(me)}
         </div>`;
@@ -1688,8 +1700,8 @@
         </p>
         <div class="withdraw-box">
           <div class="row-line"><span>Solde disponible à retirer (10 jours min.)</span><strong style="color:var(--rose-dark);">${fmt(displayBalance)}</strong></div>
-          <button class="${canWithdrawNow ? "btn btn-black" : "btn btn-disabled"}" style="width:100%;margin-top:10px;" onclick="withdrawAfterTenDays()">
-            ${canWithdrawNow ? `Retirer ${fmt(displayBalance)}` : `Retrait bloqué • Encore ${daysRemaining} jour(s) (10j min.)`}
+          <button class="${withdrawBtnClass}" style="width:100%;margin-top:10px;" onclick="withdrawAfterTenDays()">
+            ${withdrawBtnLabel}
           </button>
           ${renderWithdrawalMatchBox(me)}
         </div>`;
