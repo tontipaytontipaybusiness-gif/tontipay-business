@@ -323,7 +323,7 @@
         </div>
 
         <div id="activatedNotice" class="activated-banner hidden">
-          Compte activé par l'administrateur — Active ton cycle quotidien pour afficher les bénéfices d'aujourd'hui ; tes gains de 20 % démarrent à partir du lendemain.
+          Compte activé par l'administrateur — Active ton cycle quotidien pour afficher les bénéfices d'aujourd'hui ; tes gains de 20 % démarrent à partir du lendemain (1 crédit par jour / 24 h).
         </div>
 
         <div id="linkAlert" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(236,72,153,0.16);border:1px solid #ec4899;font-size:0.82rem;">
@@ -343,7 +343,7 @@
           <div id="statBalance" class="stat-val" style="color:var(--ok-ink);">0 F</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Bénéfices d'aujourd'hui</div>
+          <div class="stat-label">Bénéfices du jour</div>
           <div id="statBenefits" class="stat-val" style="color:var(--rose-dark);">0 F</div>
         </div>
         <div class="stat-box">
@@ -361,7 +361,7 @@
           <div>
             <strong style="font-size:1rem;">Activation Quotidienne • Gains 20 % dès le lendemain</strong>
             <div style="font-size:0.8rem;color:var(--ink-soft);">
-              Une fois activé aujourd'hui, les bénéfices d'aujourd'hui s'affichent (0 F aujourd'hui) et tu commences à gagner 20 % à partir du lendemain (toutes les 24h).
+              Une fois le gain du jour reçu, aucun doublon n'est crédité avant le jour suivant (24 h). Chaque compte évolue séparément.
             </div>
           </div>
           <span id="cycleDayBadge" class="badge badge-rose">En attente</span>
@@ -370,8 +370,9 @@
         <div id="autoCreditStatusBanner" class="auto-credit-banner hidden"></div>
 
         <div class="summary-box" style="background:#ffffff;">
-          <div class="row-line"><span>Bénéfices d'aujourd'hui</span><strong id="todayBenefitsVal" style="color:var(--rose-dark);">0 F</strong></div>
-          <div class="row-line"><span>Gain à partir de demain (20 % / 24h)</span><strong id="cycleDailyBenefit" style="color:var(--rose-dark);">0 F / 24h</strong></div>
+          <div class="row-line"><span>Bénéfices du jour</span><strong id="todayBenefitsVal" style="color:var(--rose-dark);">0 F</strong></div>
+          <div class="row-line"><span>Statut crédit du jour</span><strong id="dailyCreditLockStatus">En attente</strong></div>
+          <div class="row-line"><span>Gain quotidien (20 % / jour dès demain)</span><strong id="cycleDailyBenefit" style="color:var(--rose-dark);">0 F / jour</strong></div>
           <div class="row-line"><span>Avancement du cycle</span><strong id="cycleProgressText">0 / 180 jours</strong></div>
           <div class="row-line"><span>Condition retrait & cotisation (10 jours min.)</span><strong id="tenDaysCondition">En attente</strong></div>
         </div>
@@ -559,11 +560,20 @@
     appId: "1:920788464557:web:8fbf91bf993716cd0ae724"
   };
 
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const dbRef = firebase.database().ref("tontipay_db");
+  let dbRef = null;
+  try {
+    if (typeof firebase !== "undefined" && firebase.apps && !firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    if (typeof firebase !== "undefined" && firebase.database) {
+      dbRef = firebase.database().ref("tontipay_db");
+    }
+  } catch (_) {
+    dbRef = null;
+  }
 
   const LOCAL_USER_KEY = "tontipay_current_user_id";
+  const LOCAL_DB_BACKUP_KEY = "tontipay_db_backup_v1";
   const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
   const MAX_CYCLE_DAYS = 180;
   const MIN_WITHDRAW_AND_CONTRIB_DAYS = 10;
@@ -574,6 +584,7 @@
     lastBeneficiaryId: null,
     programmedNextContributorId: null,
     programmedContributors: {},
+    excludedContributorIds: [],
     users: [],
     kycSubmissions: {},
     history: [],
@@ -583,23 +594,17 @@
     group: []
   };
 
-  let state = {
-    beneficiaryId: null,
-    lastBeneficiaryId: null,
-    programmedNextContributorId: null,
-    programmedContributors: {},
-    users: [],
-    kycSubmissions: {},
-    history: [],
-    support: INITIAL_DB.support.slice(),
-    group: [],
-    currentUserId: localStorage.getItem(LOCAL_USER_KEY) || null
-  };
-  let authMode = "login";
-  let tempIdFront = "";
-  let tempIdBack = "";
-  let lastSeenBalance = null;
-  let lastSeenActive = false;
+  function normalizePhone(val) {
+    return String(val || "").replace(/[^0-9]/g, "");
+  }
+
+  function getDayKey(ms) {
+    const d = new Date(Number(ms || Date.now()));
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
 
   function generateAccountCode(seedId) {
     const rand = Math.floor(100000 + Math.random() * 900000);
@@ -617,20 +622,17 @@
     return `${REFERRAL_BASE_URL}?ref=${encodeURIComponent(userId || "user")}`;
   }
 
-  function phoneToAuthEmail(phone) {
-    const cleaned = String(phone || "").replace(/[^0-9]/g, "");
-    return `num_${cleaned || "user"}@tontipay-auth.local`;
-  }
-
   function normalizeDb(raw) {
     const usersList = Array.isArray(raw && raw.users) ? raw.users : (raw && raw.users ? Object.values(raw.users) : []);
     const kycSubs = (raw && raw.kycSubmissions && typeof raw.kycSubmissions === "object") ? raw.kycSubmissions : {};
     const progMap = (raw && raw.programmedContributors && typeof raw.programmedContributors === "object") ? raw.programmedContributors : {};
+    const excludedList = Array.isArray(raw && raw.excludedContributorIds) ? raw.excludedContributorIds : [];
     return {
       beneficiaryId: raw && raw.beneficiaryId ? raw.beneficiaryId : null,
       lastBeneficiaryId: raw && raw.lastBeneficiaryId ? raw.lastBeneficiaryId : null,
       programmedNextContributorId: raw && raw.programmedNextContributorId ? raw.programmedNextContributorId : null,
       programmedContributors: progMap,
+      excludedContributorIds: excludedList,
       users: usersList.map(u => {
         const sub = kycSubs[u.id] || {};
         return {
@@ -647,21 +649,55 @@
     };
   }
 
+  function loadLocalBackupDb() {
+    try {
+      const raw = localStorage.getItem(LOCAL_DB_BACKUP_KEY);
+      if (!raw) return null;
+      return normalizeDb(JSON.parse(raw));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  const bootBackup = loadLocalBackupDb() || INITIAL_DB;
+
+  let state = {
+    beneficiaryId: bootBackup.beneficiaryId,
+    lastBeneficiaryId: bootBackup.lastBeneficiaryId,
+    programmedNextContributorId: bootBackup.programmedNextContributorId,
+    programmedContributors: bootBackup.programmedContributors,
+    excludedContributorIds: bootBackup.excludedContributorIds,
+    users: bootBackup.users,
+    kycSubmissions: bootBackup.kycSubmissions,
+    history: bootBackup.history,
+    support: bootBackup.support,
+    group: bootBackup.group,
+    currentUserId: localStorage.getItem(LOCAL_USER_KEY) || null
+  };
+  let authMode = "login";
+  let tempIdFront = "";
+  let tempIdBack = "";
+  let lastSeenBalance = null;
+  let lastSeenActive = false;
+
   function saveRemoteDb(nextState) {
     const payload = {
       beneficiaryId: nextState.beneficiaryId || null,
       lastBeneficiaryId: nextState.lastBeneficiaryId || null,
       programmedNextContributorId: nextState.programmedNextContributorId || null,
       programmedContributors: nextState.programmedContributors || {},
+      excludedContributorIds: nextState.excludedContributorIds || [],
       users: nextState.users || [],
       kycSubmissions: nextState.kycSubmissions || {},
       history: (nextState.history || []).slice(0, 120),
       support: (nextState.support || []).slice(0, 120),
       group: (nextState.group || []).slice(0, 120)
     };
-    return dbRef.set(payload).catch(() => {
-      toast("Erreur d'enregistrement : réessaie dans un instant.");
-    });
+    try {
+      localStorage.setItem(LOCAL_DB_BACKUP_KEY, JSON.stringify(payload));
+    } catch (_) {}
+    if (!dbRef) return Promise.resolve();
+    return dbRef.set(payload).catch(() => {});
   }
 
   function fmt(n) {
@@ -670,10 +706,25 @@
 
   function toast(msg) {
     const el = document.getElementById("toast");
+    if (!el) return;
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(toast._timer);
     toast._timer = setTimeout(() => el.classList.add("hidden"), 3800);
+  }
+
+  function fallbackCopy(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    try {
+      document.execCommand("copy");
+      toast("Copié !");
+    } catch (_) {
+      toast("Copie impossible sur cet appareil.");
+    }
+    document.body.removeChild(area);
   }
 
   function copyAccountCode() {
@@ -712,6 +763,7 @@
   function processAutomatic24hCredits() {
     let changed = false;
     const nowMs = Date.now();
+    const todayKey = getDayKey(nowMs);
     const nowTimeStr = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
     for (const u of (state.users || [])) {
@@ -725,30 +777,36 @@
         continue;
       }
 
+      if (u.lastBenefitDayKey && u.lastBenefitDayKey !== todayKey && Number(u.benefitsEarned || 0) > 0) {
+        u.benefitsEarned = 0;
+        changed = true;
+      }
+
       const elapsedMs = nowMs - Number(u.lastCreditTimestamp);
-      if (elapsedMs >= TWENTY_FOUR_HOURS_MS) {
-        const intervalsElapsed = Math.floor(elapsedMs / TWENTY_FOUR_HOURS_MS);
-        const daysToAdd = Math.min(intervalsElapsed, MAX_CYCLE_DAYS - currentDays);
-        if (daysToAdd > 0) {
-          const baseCap = Number(u.lockedCapital || u.desiredAmount || 0);
-          const perDayGain = Math.max(100, Math.round(baseCap * 0.2));
-          const addedTotal = perDayGain * daysToAdd;
+      const alreadyCreditedToday = u.lastDailyGainDayKey === todayKey;
 
-          u.cycleDaysDone = currentDays + daysToAdd;
-          u.benefitsEarned = Number(u.benefitsEarned || 0) + addedTotal;
-          u.balance = Number(u.balance || 0) + addedTotal;
-          u.lastCreditTimestamp = Number(u.lastCreditTimestamp) + (daysToAdd * TWENTY_FOUR_HOURS_MS);
-          if (u.cycleDaysDone >= MAX_CYCLE_DAYS) {
-            u.cycleActive = false;
-          }
+      if (elapsedMs >= TWENTY_FOUR_HOURS_MS && !alreadyCreditedToday) {
+        const nextDayNum = currentDays + 1;
+        const baseCap = Number(u.lockedCapital || u.desiredAmount || 0);
+        const perDayGain = Math.max(100, Math.round(baseCap * 0.2));
 
-          state.history.unshift({
-            userId: u.id,
-            text: `Gain quotidien (20% / 24h x ${daysToAdd}) • Jour ${u.cycleDaysDone}/${MAX_CYCLE_DAYS} : +${fmt(addedTotal)} ajouté au solde disponible`,
-            time: nowTimeStr
-          });
-          changed = true;
+        u.cycleDaysDone = nextDayNum;
+        u.benefitsEarned = perDayGain;
+        u.lastBenefitDayKey = todayKey;
+        u.lastDailyGainDayKey = todayKey;
+        u.balance = Math.max(0, Number(u.balance || 0)) + perDayGain;
+        u.lastCreditTimestamp = nowMs;
+        if (u.cycleDaysDone >= MAX_CYCLE_DAYS) {
+          u.cycleActive = false;
         }
+
+        const code = ensureAccountCode(u);
+        state.history.unshift({
+          userId: u.id,
+          text: `[${code}] Gain du jour (20 %) • Jour ${u.cycleDaysDone}/${MAX_CYCLE_DAYS} : +${fmt(perDayGain)} crédité (prochain gain dans 24h / demain)`,
+          time: nowTimeStr
+        });
+        changed = true;
       }
     }
 
@@ -786,7 +844,11 @@
   }
 
   function logoutUser() {
-    auth.signOut().catch(() => {});
+    try {
+      if (typeof firebase !== "undefined" && firebase.auth) {
+        firebase.auth().signOut().catch(() => {});
+      }
+    } catch (_) {}
     localStorage.removeItem(LOCAL_USER_KEY);
     state.currentUserId = null;
     lastSeenBalance = null;
@@ -798,37 +860,40 @@
   }
 
   function loginUser() {
-    const identifier = document.getElementById("loginIdentifier").value.trim().toLowerCase();
+    const rawIdentifier = document.getElementById("loginIdentifier").value.trim();
+    const identifierLower = rawIdentifier.toLowerCase();
+    const identifierDigits = normalizePhone(rawIdentifier);
     const password = document.getElementById("loginPassword").value.trim();
 
-    if (!identifier || !password) {
+    if (!rawIdentifier || !password) {
       toast("Entre ton numéro ou e-mail et ton mot de passe.");
       return;
     }
 
-    const found = (state.users || []).find(u =>
-      ((u.phone || "").toLowerCase() === identifier || (u.email || "").toLowerCase() === identifier) &&
-      (u.password || "") === password
-    );
+    const found = (state.users || []).find(u => {
+      const emailMatch = (u.email || "").trim().toLowerCase() === identifierLower;
+      const phoneMatch = identifierDigits.length >= 6 && (
+        normalizePhone(u.phone) === identifierDigits ||
+        normalizePhone(u.linkedNumber) === identifierDigits
+      );
+      const exactPhoneMatch = (u.phone || "").trim().toLowerCase() === identifierLower;
+      const pwdMatch = String(u.password || "").trim() === password;
+      return (emailMatch || phoneMatch || exactPhoneMatch) && pwdMatch;
+    });
 
     if (!found) {
       toast("Identifiants incorrects ou compte inexistant.");
       return;
     }
 
-    const authEmail = identifier.includes("@") ? identifier : phoneToAuthEmail(found.phone);
-    auth.signInWithEmailAndPassword(authEmail, password).catch(() => {
-      auth.createUserWithEmailAndPassword(authEmail, password)
-        .then(cred => cred.user && cred.user.updateProfile({ displayName: `${found.name} (${found.phone})` }))
-        .catch(() => {});
-    });
-
     localStorage.setItem(LOCAL_USER_KEY, found.id);
     state.currentUserId = found.id;
-    lastSeenBalance = null;
-    lastSeenActive = false;
+    lastSeenBalance = Number(found.active ? (found.balance || 0) : 0);
+    lastSeenActive = Boolean(found.active);
     document.getElementById("loginPassword").value = "";
-    toast("Connexion réussie ! Code compte : " + ensureAccountCode(found));
+    saveRemoteDb(state);
+    processAutomatic24hCredits();
+    toast("Connexion réussie ! Bienvenue " + found.name);
     render();
     openTab("dashboard");
   }
@@ -845,8 +910,10 @@
       return;
     }
 
+    const phoneDigits = normalizePhone(phone);
     const existingByPhoneOrEmail = (state.users || []).find(u =>
-      (u.phone || "").trim() === phone || (u.email || "").trim().toLowerCase() === email.toLowerCase()
+      (phoneDigits && normalizePhone(u.phone) === phoneDigits) ||
+      (u.email || "").trim().toLowerCase() === email.toLowerCase()
     );
     if (existingByPhoneOrEmail) {
       toast("Ce numéro ou cet e-mail est déjà enregistré. Connecte-toi.");
@@ -879,6 +946,8 @@
       cycleActive: false,
       cycleDaysDone: 0,
       lastCreditTimestamp: null,
+      lastDailyGainDayKey: "",
+      lastBenefitDayKey: "",
       benefitsEarned: 0,
       lastPaidDate: "",
       refBalance: 0,
@@ -894,11 +963,6 @@
     lastSeenBalance = 0;
     lastSeenActive = false;
     saveRemoteDb(state);
-
-    const authEmail = phoneToAuthEmail(phone);
-    auth.createUserWithEmailAndPassword(authEmail, password)
-      .then(cred => cred.user && cred.user.updateProfile({ displayName: `${name} • ${accountCode}` }))
-      .catch(() => {});
 
     document.getElementById("regName").value = "";
     document.getElementById("regEmail").value = "";
@@ -1103,18 +1167,20 @@
     }
 
     const nowMs = Date.now();
+    const todayKey = getDayKey(nowMs);
     const dailyBenefit = Math.max(100, Math.round(cap * 0.2));
     me.lockedCapital = cap;
     me.cycleActivatedOnce = true;
     me.cycleActive = true;
     me.cycleDaysDone = 0;
     me.lastCreditTimestamp = nowMs;
+    me.lastBenefitDayKey = todayKey;
     me.benefitsEarned = 0;
 
     const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     state.history.unshift({
       userId: me.id,
-      text: `Activation quotidienne effectuée sur ${fmt(cap)} • Bénéfices d'aujourd'hui : 0 F • Gains de +${fmt(dailyBenefit)} (20 %) à partir de demain`,
+      text: `Activation quotidienne effectuée sur ${fmt(cap)} • Bénéfices d'aujourd'hui : 0 F • Gains de +${fmt(dailyBenefit)} (20 %) à partir de demain (1 fois / jour)`,
       time: now
     });
     saveRemoteDb(state);
@@ -1131,12 +1197,15 @@
       return;
     }
     const nowMs = Date.now();
+    const todayKey = getDayKey(nowMs);
     const dailyBenefit = Math.max(100, Math.round(cap * 0.2));
     me.lockedCapital = cap;
     me.cycleActivatedOnce = true;
     me.cycleActive = true;
     me.cycleDaysDone = 0;
     me.lastCreditTimestamp = nowMs;
+    me.lastBenefitDayKey = todayKey;
+    me.lastDailyGainDayKey = "";
     me.benefitsEarned = 0;
 
     const now = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -1150,30 +1219,38 @@
     render();
   }
 
+  function isExcludedAsRecipient(userId) {
+    return Array.isArray(state.excludedContributorIds) && state.excludedContributorIds.includes(userId);
+  }
+
   function isTenDaysOrMore(user) {
     return Boolean(user && user.active && Number(user.cycleDaysDone || 0) >= MIN_WITHDRAW_AND_CONTRIB_DAYS);
   }
 
+  function getAllowedActiveUsers(excludeUserId) {
+    return (state.users || []).filter(u => u.active && u.id !== excludeUserId && !isExcludedAsRecipient(u.id));
+  }
+
   function getDifferentTenDayMembers(activeUsers, currentUserId) {
-    const eligible = activeUsers.filter(u => u.id !== currentUserId && isTenDaysOrMore(u));
+    const eligible = activeUsers.filter(u => u.id !== currentUserId && !isExcludedAsRecipient(u.id) && isTenDaysOrMore(u));
     if (eligible.length <= 1) return eligible;
     const withoutLast = eligible.filter(u => u.id !== state.lastBeneficiaryId);
     return withoutLast.length ? withoutLast : eligible;
   }
 
   function findContributorForUser(me, consumeProgrammed = false) {
-    const activeUsers = (state.users || []).filter(u => u.active);
+    const allowedUsers = getAllowedActiveUsers(me.id);
 
-    // 1) Si l'admin a déjà assigné un cotisant sur ce retrait, on respecte ce choix
-    if (!consumeProgrammed && me.withdrawalContributorId) {
-      const existing = activeUsers.find(u => u.id === me.withdrawalContributorId && u.id !== me.id);
+    // 1) Si l'admin a désactivé le cotisant actuel ou si aucun cotisant n'est défini, on vérifie la programmation
+    if (!consumeProgrammed && me.withdrawalContributorId && !isExcludedAsRecipient(me.withdrawalContributorId)) {
+      const existing = allowedUsers.find(u => u.id === me.withdrawalContributorId);
       if (existing) return existing;
     }
 
-    // 2) Programmation spécifique pour cet utilisateur qui lance le retrait
+    // 2) Programmation spécifique pour ce membre qui lance le retrait
     const specificId = state.programmedContributors && state.programmedContributors[me.id];
-    if (specificId && specificId !== me.id) {
-      const specificUser = activeUsers.find(u => u.id === specificId);
+    if (specificId && specificId !== me.id && !isExcludedAsRecipient(specificId)) {
+      const specificUser = allowedUsers.find(u => u.id === specificId);
       if (specificUser) {
         if (consumeProgrammed) {
           delete state.programmedContributors[me.id];
@@ -1182,23 +1259,19 @@
       }
     }
 
-    // 3) Programmation globale pour le prochain retrait
+    // 3) Programmation globale : tous ceux qui lancent un retrait tombent sur cet utilisateur pour qu'il puisse cotiser
     const nextId = state.programmedNextContributorId;
-    if (nextId && nextId !== me.id) {
-      const nextUser = activeUsers.find(u => u.id === nextId);
+    if (nextId && nextId !== me.id && !isExcludedAsRecipient(nextId)) {
+      const nextUser = allowedUsers.find(u => u.id === nextId);
       if (nextUser) {
-        if (consumeProgrammed) {
-          state.programmedNextContributorId = null;
-        }
         return nextUser;
       }
     }
 
-    // 4) Sélection automatique par défaut
-    const candidates = activeUsers.filter(u => u.id !== me.id);
-    if (!candidates.length) return null;
-    const nonLast = candidates.filter(u => u.id !== state.lastBeneficiaryId);
-    return (nonLast.length ? nonLast : candidates)[0];
+    // 4) Sinon autre membre actif non désactivé
+    if (!allowedUsers.length) return null;
+    const nonLast = allowedUsers.filter(u => u.id !== state.lastBeneficiaryId);
+    return (nonLast.length ? nonLast : allowedUsers)[0];
   }
 
   function withdrawAfterTenDays() {
@@ -1211,7 +1284,7 @@
       return;
     }
 
-    const currentAvailable = Number(me.balance || 0);
+    const currentAvailable = Math.max(0, Number(me.balance || 0));
     const amt = currentAvailable > 0 ? currentAvailable : Number(me.withdrawalAmount || 0);
     if (amt <= 0) {
       toast("Aucun solde disponible à retirer.");
@@ -1231,7 +1304,7 @@
     const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     const contribInfo = contributor
       ? `Membre cotisant désigné : ${contributor.name} (${contributor.email || "e-mail non renseigné"})`
-      : "En attente d'un autre membre actif pour cotiser";
+      : "En attente d'un membre autorisé pour cotiser";
 
     state.history.unshift({
       userId: me.id,
@@ -1243,7 +1316,7 @@
     toast(
       contributor
         ? `Retrait lancé ! Cotisant désigné : ${contributor.name} (${contributor.email}).`
-        : "Retrait lancé ! Recherche d'un membre cotisant en cours."
+        : "Retrait lancé ! En attente d'un membre cotisant."
     );
     render();
   }
@@ -1273,7 +1346,7 @@
 
   function renderWithdrawalMatchBox(me) {
     if (!me.withdrawalContributorId && !me.withdrawalAmount) return "";
-    const contributor = (state.users || []).find(u => u.id === me.withdrawalContributorId);
+    const contributor = (state.users || []).find(u => u.id === me.withdrawalContributorId && !isExcludedAsRecipient(u.id));
     const amt = Number(me.withdrawalAmount || 0);
     const myEmail = me.email || "Non renseigné";
     const myAcct = me.linkedNumber || me.phone || "Non renseigné";
@@ -1284,7 +1357,7 @@
           <span class="badge badge-warn">Recherche de cotisant</span>
           <div style="font-weight:800;margin-top:6px;">Retrait lancé : ${fmt(amt)}</div>
           <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:4px;">
-            Aucun autre membre actif n'est disponible pour le moment. Tes informations sont prêtes :
+            Aucun autre membre autorisé n'est disponible pour le moment. Tes informations sont prêtes :
           </p>
           <div class="match-block">
             <div><strong>Ton nom :</strong> ${me.name}</div>
@@ -1327,9 +1400,13 @@
   }
 
   function getEligibleTenDayRecipient(activeUsers, currentUserId, preferredBenId) {
+    if (state.programmedNextContributorId && state.programmedNextContributorId !== currentUserId && !isExcludedAsRecipient(state.programmedNextContributorId)) {
+      const progUser = activeUsers.find(u => u.id === state.programmedNextContributorId);
+      if (progUser) return progUser;
+    }
     const pool = getDifferentTenDayMembers(activeUsers, currentUserId);
     if (!pool.length) return null;
-    if (preferredBenId && pool.some(c => c.id === preferredBenId)) {
+    if (preferredBenId && !isExcludedAsRecipient(preferredBenId) && pool.some(c => c.id === preferredBenId)) {
       return pool.find(c => c.id === preferredBenId);
     }
     return pool[0];
@@ -1341,19 +1418,12 @@
     if (!me || !me.active) return;
 
     const target = activeUsers.find(u => u.id === recipientId);
-    if (!target || target.id === me.id) {
+    if (!target || target.id === me.id || isExcludedAsRecipient(target.id)) {
       toast("Aucun membre différent éligible disponible.");
       return;
     }
 
-    if (!isTenDaysOrMore(target)) {
-      toast(`${target.name} n'a pas encore atteint 10 jours (actuel : ${Number(target.cycleDaysDone || 0)}/10 jours).`);
-      render();
-      return;
-    }
-
-    target.benefitsEarned = Number(target.benefitsEarned || 0) + amt;
-    target.balance = Number(target.balance || 0) + amt;
+    target.balance = Math.max(0, Number(target.balance || 0)) + amt;
     target.currentTurnPot = Number(target.currentTurnPot || 0) + amt;
     me.contributed = Number(me.contributed || 0) + amt;
 
@@ -1380,20 +1450,6 @@
     } else {
       fallbackCopy(link);
     }
-  }
-
-  function fallbackCopy(text) {
-    const area = document.createElement("textarea");
-    area.value = text;
-    document.body.appendChild(area);
-    area.select();
-    try {
-      document.execCommand("copy");
-      toast("Lien copié !");
-    } catch (_) {
-      toast("Copie impossible sur cet appareil.");
-    }
-    document.body.removeChild(area);
   }
 
   function shareRef() {
@@ -1471,9 +1527,10 @@
     }
 
     const code = ensureAccountCode(me);
-    const currentBal = me.active ? Number(me.balance || 0) : 0;
+    const todayKey = getDayKey(Date.now());
+    const currentBal = me.active ? Math.max(0, Number(me.balance || 0)) : 0;
     if (lastSeenBalance !== null && (currentBal > lastSeenBalance || (!lastSeenActive && me.active))) {
-      toast(`Compte [${code}] activé ! Solde disponible : ${fmt(currentBal)}`);
+      toast(`Compte [${code}] mis à jour ! Solde disponible : ${fmt(currentBal)}`);
     }
     lastSeenBalance = currentBal;
     lastSeenActive = Boolean(me.active);
@@ -1484,7 +1541,7 @@
     document.getElementById("loggedHeaderUser").classList.remove("hidden");
 
     const displayBalance = currentBal;
-    const todayBenefits = me.active ? Number(me.benefitsEarned || 0) : 0;
+    const todayBenefits = (me.active && me.lastBenefitDayKey === todayKey) ? Number(me.benefitsEarned || 0) : 0;
     const displayCapital = me.active ? Number(me.lockedCapital || me.desiredAmount || 0) : 0;
     const displayContributed = me.active ? Number(me.contributed || 0) : 0;
 
@@ -1525,10 +1582,13 @@
       const dailyBenefit = Math.max(100, Math.round(baseForCalc * 0.2));
       const daysLeftForTen = Math.max(0, MIN_WITHDRAW_AND_CONTRIB_DAYS - daysDone);
       const canWithdrawTen = daysDone >= MIN_WITHDRAW_AND_CONTRIB_DAYS;
+      const alreadyCreditedToday = me.lastDailyGainDayKey === todayKey;
 
       document.getElementById("todayBenefitsVal").textContent = fmt(todayBenefits);
+      document.getElementById("dailyCreditLockStatus").textContent =
+        alreadyCreditedToday ? "Gain du jour déjà reçu (prochain demain / 24h)" : "En attente du prochain jour (24h)";
       document.getElementById("cycleDayBadge").textContent =
-        daysDone >= MAX_CYCLE_DAYS ? "180 / 180 • Terminé (6 mois)" : (me.cycleActivatedOnce ? `Activé aujourd'hui • Jour ${daysDone}/180` : "À activer aujourd'hui");
+        daysDone >= MAX_CYCLE_DAYS ? "180 / 180 • Terminé (6 mois)" : (me.cycleActivatedOnce ? `Activé • Jour ${daysDone}/180` : "À activer aujourd'hui");
       document.getElementById("cycleProgressText").textContent = `${daysDone} / ${MAX_CYCLE_DAYS} jours (6 mois)`;
       document.getElementById("cycleDailyBenefit").textContent = fmt(dailyBenefit) + " / jour dès demain (20 %)";
       document.getElementById("tenDaysCondition").textContent =
@@ -1540,7 +1600,7 @@
 
       if (!me.cycleActivatedOnce) {
         banner.classList.remove("hidden");
-        banner.textContent = `Montant activé : ${fmt(baseForCalc)}. Clique sur Activer pour afficher les bénéfices d'aujourd'hui (0 F aujourd'hui) ; tu commenceras à gagner +${fmt(dailyBenefit)} (20 %) à partir du lendemain.`;
+        banner.textContent = `Montant activé : ${fmt(baseForCalc)}. Clique sur Activer pour afficher les bénéfices d'aujourd'hui (0 F aujourd'hui) ; tu commenceras à gagner +${fmt(dailyBenefit)} (20 %) à partir du lendemain (1 fois / jour).`;
         actionArea.innerHTML = `
           <button class="btn btn-rose" onclick="activateSixMonthCycleOnce()">
             Activer mon compte aujourd'hui (20 % dès demain)
@@ -1555,7 +1615,9 @@
           </div>`;
       } else {
         banner.classList.remove("hidden");
-        banner.textContent = `Activé sur ${fmt(baseForCalc)} • Bénéfices d'aujourd'hui : ${fmt(todayBenefits)} • Gain de +${fmt(dailyBenefit)} (20 %) à partir du lendemain.`;
+        banner.textContent = alreadyCreditedToday
+          ? `Gain du jour (${fmt(todayBenefits)}) déjà crédité aujourd'hui. Aucun autre crédit n'aura lieu avant le jour suivant (24 h).`
+          : `Activé sur ${fmt(baseForCalc)} • Gain de +${fmt(dailyBenefit)} (20 %) crédité 1 fois par jour dès demain.`;
         actionArea.innerHTML = `
           <button class="${withdrawClass}" style="width:100%;" onclick="withdrawAfterTenDays()">
             ${canWithdrawTen ? `Retirer mon solde (${fmt(displayBalance)})` : `Retrait disponible dans ${daysLeftForTen} jour(s) (10 jours min.)`}
@@ -1593,10 +1655,10 @@
       const recDays = Number(recipient.cycleDaysDone || 0);
 
       turnBox.innerHTML = `
-        <span class="badge badge-rose">Membre différent (≥ 10 jours) • Cotisation directe</span>
+        <span class="badge badge-rose">Cotisation directe</span>
         <h2 style="font-size:1.1rem;margin-top:8px;">Cotiser pour ${recipient.name} (${recDays} jours)</h2>
         <p style="font-size:0.84rem;color:var(--ink-soft);">
-          Seuls les membres différents ayant atteint au moins <strong>10 jours</strong> apparaissent pour recevoir une cotisation.
+          Membre désigné pour recevoir la cotisation.
         </p>
         <div class="call-box">
           <div>
@@ -1619,10 +1681,10 @@
         </div>`;
     } else {
       turnBox.innerHTML = `
-        <span class="badge badge-warn">Aucun bénéficiaire éligible (10 jours min.)</span>
-        <h2 style="font-size:1.05rem;margin-top:8px;">En attente d'un autre membre à 10 jours</h2>
+        <span class="badge badge-warn">En attente</span>
+        <h2 style="font-size:1.05rem;margin-top:8px;">En attente d'un membre cotisant</h2>
         <p style="font-size:0.84rem;color:var(--ink-soft);">
-          Aucun autre membre différent n'a encore atteint <strong>10 jours</strong> pour qu'on cotise pour lui. Dès qu'un membre atteint 10 jours, il s'affiche ici automatiquement.
+          Aucun autre membre disponible pour le moment. Dès qu'un membre est désigné, il s'affiche ici automatiquement.
         </p>
         <div class="withdraw-box">
           <div class="row-line"><span>Solde disponible à retirer (10 jours min.)</span><strong style="color:var(--rose-dark);">${fmt(displayBalance)}</strong></div>
@@ -1671,14 +1733,24 @@
     document.getElementById("fabBadge").textContent = state.group.length;
   }
 
-  dbRef.on("value", (snap) => {
-    const normalized = normalizeDb(snap.val());
-    state = {
-      ...normalized,
-      currentUserId: localStorage.getItem(LOCAL_USER_KEY) || null
-    };
-    render();
-  });
+  if (dbRef) {
+    dbRef.on("value", (snap) => {
+      const remoteVal = snap.val();
+      if (remoteVal) {
+        const normalized = normalizeDb(remoteVal);
+        state = {
+          ...normalized,
+          currentUserId: localStorage.getItem(LOCAL_USER_KEY) || null
+        };
+        try {
+          localStorage.setItem(LOCAL_DB_BACKUP_KEY, JSON.stringify(remoteVal));
+        } catch (_) {}
+      }
+      render();
+    }, () => {
+      render();
+    });
+  }
 
   setInterval(() => {
     render();
