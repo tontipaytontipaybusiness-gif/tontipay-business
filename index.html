@@ -710,7 +710,7 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => el.classList.add("hidden"), 3800);
+    toast._timer = setTimeout(() => el.classList.add("hidden"), 3200);
   }
 
   function fallbackCopy(text) {
@@ -1270,7 +1270,6 @@
     return (nonLast.length ? nonLast : allowedUsers)[0];
   }
 
-  // Retrait strictement conditionné à : >= 10 jours ET solde disponible > 0 (y compris un dépôt de l'administrateur)
   function withdrawAfterTenDays() {
     const me = state.users.find(u => u.id === state.currentUserId);
     if (!me) return;
@@ -1522,7 +1521,8 @@
     const todayKey = getDayKey(Date.now());
     const currentBal = Math.max(0, Number(me.balance || 0));
     if (lastSeenBalance !== null && currentBal !== lastSeenBalance) {
-      toast(`Solde mis à jour [${code}] : ${fmt(currentBal)}`);
+      const diff = currentBal - lastSeenBalance;
+      toast(diff > 0 ? `Crédit reçu : +${fmt(diff)} • Solde : ${fmt(currentBal)}` : `Solde réduit : ${fmt(diff)} • Solde : ${fmt(currentBal)}`);
     }
     lastSeenBalance = currentBal;
     lastSeenActive = Boolean(me.active);
@@ -1745,6 +1745,24 @@
     document.getElementById("fabBadge").textContent = state.group.length;
   }
 
+  function syncFromLocalStorageFast() {
+    const backup = loadLocalBackupDb();
+    if (!backup) return;
+    const activeUid = localStorage.getItem(LOCAL_USER_KEY) || null;
+    const prevMe = (state.users || []).find(u => u.id === activeUid);
+    const nextMe = (backup.users || []).find(u => u.id === activeUid);
+    const prevBal = prevMe ? Number(prevMe.balance || 0) : null;
+    const nextBal = nextMe ? Number(nextMe.balance || 0) : null;
+
+    if (prevBal !== nextBal || (backup.history || []).length !== (state.history || []).length) {
+      state = {
+        ...backup,
+        currentUserId: activeUid
+      };
+      render();
+    }
+  }
+
   if (dbRef) {
     dbRef.on("value", (snap) => {
       const remoteVal = snap.val();
@@ -1764,9 +1782,15 @@
     });
   }
 
+  window.addEventListener("storage", (e) => {
+    if (e.key === LOCAL_DB_BACKUP_KEY) {
+      syncFromLocalStorageFast();
+    }
+  });
+
   setInterval(() => {
-    render();
-  }, 15000);
+    syncFromLocalStorageFast();
+  }, 1500);
 
   render();
 </script>
