@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TontiPay — Espace Membre</title>
+  <title>TontiPay — Tontine Solidaire & Transparente</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -12,6 +12,7 @@
       --ink: #0f172a;
       --ink-soft: #475569;
       --border: #f3d5e6;
+      --border-soft: #e2e8f0;
       --rose: #ec4899;
       --rose-dark: #db2777;
       --rose-light: #fce7f3;
@@ -23,246 +24,174 @@
       --err-bg: #fee2e2;
       --err-ink: #991b1b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 92px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 96px; }
 
     .topbar {
       background: var(--black); color: #ffffff;
       padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
       position: sticky; top: 0; z-index: 30; border-bottom: 2px solid var(--rose);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
     }
-    .brand { font-weight: 900; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .brand { font-weight: 900; font-size: 1.28rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
     .brand span.dot { color: var(--rose); }
-    .topbar-user { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .user-chip {
-      background: #1f2937; color: #ffffff; border: 1px solid #374151;
-      border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700;
-      max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
-    .badge {
-      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-      display: inline-block;
+    .pill {
+      font-size: 0.72rem; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
     }
-    .badge-rose { background: var(--rose-light); color: var(--rose-dark); border: 1px solid #f9a8d4; }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-ink); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-ink); }
-    .badge-err { background: var(--err-bg); color: var(--err-ink); }
+    .pill-dark { background: #1f2937; color: #f8fafc; border: 1px solid #374151; }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill-rose { background: var(--rose-light); color: var(--rose-dark); border: 1px solid #f9a8d4; }
+    .pill-err { background: var(--err-bg); color: var(--err-ink); }
 
-    .tabs-bar {
-      background: var(--surface-soft); border-bottom: 1px solid var(--border);
-      display: flex; overflow-x: auto; gap: 6px; padding: 8px 12px;
-      position: sticky; top: 58px; z-index: 25; scrollbar-width: none;
-    }
-    .tabs-bar::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      background: #ffffff; color: var(--ink); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 12px; font-size: 0.83rem; font-weight: 700;
-      white-space: nowrap; cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--black); color: #ffffff; border-color: var(--rose);
-    }
-
-    .auth-switch {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      background: var(--surface-soft); padding: 6px; border-radius: 14px;
-      border: 1px solid var(--border); margin-bottom: 14px;
-    }
-    .auth-switch-btn {
-      border: none; border-radius: 10px; padding: 10px; font-weight: 800;
-      font-size: 0.88rem; cursor: pointer; background: transparent; color: var(--ink-soft);
-    }
-    .auth-switch-btn.active {
-      background: var(--black); color: #ffffff;
-    }
-
-    .wrap { max-width: 660px; margin: 0 auto; padding: 14px; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
     .card-dark {
-      background: var(--black); color: #ffffff; border: 1px solid #27272a;
-      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      background: linear-gradient(145deg, #111827 0%, #1e1b2e 100%);
+      color: #ffffff; border: 1px solid #2e2942;
+      border-radius: 20px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(17, 24, 39, 0.14);
     }
-    .section-title { font-size: 1.22rem; font-weight: 900; color: var(--black); margin-bottom: 12px; }
+    .section-title { font-size: 1.12rem; font-weight: 900; color: var(--black); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .trust-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    @media (max-width: 520px) { .trust-strip { grid-template-columns: 1fr; } }
+    .trust-chip {
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(249, 168, 212, 0.25);
+      border-radius: 12px; padding: 9px 10px; font-size: 0.76rem; color: #f1f5f9;
+      display: flex; align-items: center; gap: 6px; font-weight: 700;
+    }
+
+    .progress-track { width: 100%; height: 10px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--rose), #f472b6); border-radius: 999px; transition: width 0.25s ease; }
+
+    .sim-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-top: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+
+    .status-box {
+      margin-top: 10px; padding: 11px 13px; border-radius: 12px;
+      font-size: 0.84rem; font-weight: 800; line-height: 1.4;
+    }
+    .status-wait { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f59e0b; }
+    .status-ok { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid #16a34a; }
+    .status-err { background: var(--err-bg); color: var(--err-ink); border: 1px solid #dc2626; }
+
+    .notice-banner {
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      border: 2px solid transparent;
+    }
+    .notice-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: #16a34a; }
+    .notice-err { background: var(--err-bg); color: var(--err-ink); border-color: #dc2626; }
+    .notice-rose { background: var(--surface-soft); color: var(--black); border-color: var(--rose); }
+
+    .activate-cta-box {
+      background: var(--surface-soft); border: 2px solid var(--rose);
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+    }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .preset-row {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
-    }
-    .preset-btn {
-      background: var(--surface-soft); color: var(--black); border: 1px solid #f9a8d4;
-      border-radius: 9px; padding: 6px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
-    }
-    .preset-btn.active {
-      background: var(--rose); color: #ffffff; border-color: var(--rose);
-    }
+    .stat-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat-label { font-size: 0.75rem; color: var(--ink-soft); font-weight: 700; }
+    .stat-val { font-size: 1.22rem; font-weight: 900; color: var(--black); margin-top: 4px; }
 
-    .stat-box {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px;
+    .provider-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+    .provider-btn {
+      background: #ffffff; color: var(--black); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-weight: 800; font-size: 0.85rem;
+      cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between;
     }
-    .stat-label { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; }
-    .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--black); margin-top: 4px; }
+    .provider-btn.active { background: var(--black); color: #ffffff; border-color: var(--rose); }
 
-    .account-code-bar {
-      margin-top: 10px; padding: 8px 12px; border-radius: 12px;
-      background: rgba(236, 72, 153, 0.14); border: 1px solid #ec4899;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      font-size: 0.82rem;
+    .id-preview-box {
+      margin-top: 8px; background: var(--surface-soft); border: 1.5px solid var(--rose);
+      border-radius: 12px; padding: 8px; text-align: center;
+    }
+    .id-preview-box img {
+      width: 100%; max-height: 190px; object-fit: contain; border-radius: 8px; display: block; background: #ffffff;
     }
 
     label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--black); margin-top: 10px; margin-bottom: 4px; }
     input, select {
-      width: 100%; background: #ffffff; color: var(--ink); border: 1.5px solid #e2e8f0;
-      border-radius: 11px; padding: 10px 12px; font-size: 0.92rem;
+      width: 100%; background: #ffffff; color: var(--ink); border: 1.5px solid var(--border-soft);
+      border-radius: 12px; padding: 11px 12px; font-size: 0.92rem;
     }
     input:focus, select:focus { outline: none; border-color: var(--rose); }
-    input[readonly] { background: #f1f5f9; color: var(--ink-soft); cursor: not-allowed; }
 
     .btn {
-      border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800;
+      border: none; border-radius: 12px; padding: 11px 15px; font-weight: 800;
       cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center;
       justify-content: center; gap: 6px; text-decoration: none;
     }
-    .btn-rose { background: var(--rose); color: #ffffff; width: 100%; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
     .btn-rose:hover { background: var(--rose-dark); }
     .btn-black { background: var(--black); color: #ffffff; }
-    .btn-disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
-    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 9px; width: auto; }
-    .btn-logout {
-      background: #27272a; color: #ffffff; border: 1px solid #52525b;
-      padding: 5px 10px; font-size: 0.74rem; border-radius: 999px; cursor: pointer; font-weight: 700;
-    }
+    .btn-ok { background: #16a34a; color: #ffffff; }
     .btn-soft { background: var(--rose-light); color: var(--rose-dark); border: 1px solid #f9a8d4; }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 9px; }
+    .btn-full { width: 100%; }
 
-    .activated-banner {
-      background: var(--ok-bg); color: var(--ok-ink); border: 1px solid #86efac;
-      border-radius: 12px; padding: 10px 12px; font-size: 0.84rem; font-weight: 800; margin-top: 10px;
-      line-height: 1.4;
+    .tg-banner {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--black); color: #ffffff; border: 1.5px solid var(--rose);
+      border-radius: 14px; padding: 11px 14px; font-weight: 800; font-size: 0.88rem;
+      text-decoration: none; margin-bottom: 14px;
     }
-    .auto-credit-banner {
-      background: #ffffff; border: 1.5px solid var(--rose); color: var(--black);
-      border-radius: 12px; padding: 10px 12px; font-size: 0.83rem; font-weight: 700; margin-bottom: 10px;
-      line-height: 1.4;
-    }
-    .payer-alert-box {
-      background: #fdf2f8; border: 2px solid var(--rose);
-      border-radius: 14px; padding: 14px; margin-bottom: 14px;
-    }
-    .community-wd-item {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 0.84rem;
-    }
-
-    .kyc-box {
-      background: var(--surface-soft); border: 2px solid var(--rose);
-      border-radius: 16px; padding: 16px; margin-top: 12px;
-    }
-    .id-slot {
-      background: #ffffff; border: 1.5px dashed var(--rose); border-radius: 12px;
-      padding: 12px; text-align: center;
-    }
-    .id-preview {
-      width: 100%; max-height: 170px; object-fit: contain; background: #f8fafc;
-      border-radius: 10px; margin-top: 8px; border: 1px solid var(--border);
-    }
-
-    .cycle-box {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 14px;
-    }
-    .call-box {
-      background: var(--surface-soft); border: 1.5px solid var(--rose);
-      border-radius: 14px; padding: 12px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; margin: 10px 0;
-    }
-    .withdraw-box {
-      background: #fdf2f8; border: 2px solid var(--black);
-      border-radius: 14px; padding: 14px; margin-top: 10px;
-    }
-    .match-card {
-      background: #ffffff; border: 1.5px solid var(--rose);
-      border-radius: 12px; padding: 12px; margin-top: 12px;
-    }
-    .match-block {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 0.84rem;
-    }
-    .summary-box {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin: 12px 0;
-    }
-    .row-line {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; gap: 8px;
-    }
-    .row-line:last-child { border-bottom: none; }
-
-    .ref-box {
-      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: var(--surface-soft);
-      border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin: 10px 0;
-    }
-    .ref-box span { flex: 1; min-width: 180px; font-size: 0.82rem; font-weight: 700; color: var(--rose-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .chat-box {
-      height: 230px; overflow-y: auto; background: var(--surface-soft);
+      height: 240px; overflow-y: auto; background: var(--surface-soft);
       border: 1px solid var(--border); border-radius: 14px; padding: 12px;
       display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
     }
-    .bubble { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 0.86rem; line-height: 1.35; }
-    .bubble-in { background: #ffffff; border: 1px solid var(--border); color: var(--ink); align-self: flex-start; }
-    .bubble-out { background: var(--black); color: #ffffff; align-self: flex-end; }
-    .bubble-srv { background: var(--rose-light); border: 1px solid #f472b6; color: var(--black); align-self: flex-start; }
+    .bubble { max-width: 84%; padding: 9px 12px; border-radius: 12px; font-size: 0.86rem; line-height: 1.38; }
+    .bubble-me { background: var(--black); color: #ffffff; align-self: flex-end; }
+    .bubble-srv { background: #ffffff; border: 1.5px solid var(--rose); color: var(--ink); align-self: flex-start; }
     .bubble-meta { font-size: 0.7rem; opacity: 0.75; margin-bottom: 3px; font-weight: 700; }
 
-    .whatchat-fab {
-      position: fixed; right: 16px; bottom: 18px; z-index: 40;
-      background: var(--black); color: #ffffff; border: 2px solid var(--rose);
-      border-radius: 999px; padding: 10px 14px; font-weight: 800; font-size: 0.85rem;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); cursor: pointer; display: flex; align-items: center; gap: 6px;
+    .row-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; gap: 8px;
     }
-    .whatchat-badge {
-      background: var(--rose); color: #ffffff; font-size: 0.7rem; padding: 2px 6px; border-radius: 999px;
+    .row-line:last-child { border-bottom: none; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--black);
+      border-top: 2px solid var(--rose); display: flex; justify-content: space-around;
+      padding: 8px 4px; z-index: 40;
     }
+    .nav-item {
+      background: transparent; border: none; color: #cbd5e1; font-size: 0.72rem;
+      font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 5px 8px; border-radius: 10px; flex: 1;
+    }
+    .nav-item.active { color: #ffffff; background: var(--rose); }
 
     .toast {
-      position: fixed; top: 112px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: var(--black); color: #ffffff; border-left: 4px solid var(--rose);
       font-weight: 800; font-size: 0.85rem; padding: 10px 16px; border-radius: 12px;
-      z-index: 70; box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      z-index: 95; box-shadow: 0 10px 25px rgba(0,0,0,0.22); max-width: 92%;
     }
 
-    .onboarding-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
-      z-index: 80; display: flex; align-items: center; justify-content: center;
-      padding: 16px; overflow-y: auto;
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82);
+      z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .onboarding-modal {
-      width: 100%; max-width: 540px; background: #ffffff; color: var(--ink);
-      border-radius: 20px; border: 2px solid var(--rose); padding: 18px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); max-height: 88vh; overflow-y: auto;
+    .modal-box {
+      background: #ffffff; border-radius: 20px; padding: 18px; max-width: 460px; width: 100%;
+      border: 2px solid var(--rose);
     }
-    .onboarding-header {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;
-    }
-    .close-x-btn {
-      width: 36px; height: 36px; border-radius: 999px; border: 1.5px solid var(--border);
-      background: var(--surface-soft); color: var(--black); font-size: 1.15rem; font-weight: 900;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .close-x-btn:hover { background: var(--rose); color: #ffffff; border-color: var(--rose); }
-    .guide-step {
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 13px; padding: 12px; margin-bottom: 10px;
-    }
-    .guide-step-title { font-weight: 900; font-size: 0.92rem; color: var(--black); margin-bottom: 4px; }
-    .guide-step-text { font-size: 0.83rem; color: var(--ink-soft); line-height: 1.45; }
 
     .hidden { display: none !important; }
   </style>
@@ -274,396 +203,324 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<div id="onboardingModal" class="onboarding-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
-  <div class="onboarding-modal">
-    <div class="onboarding-header">
-      <div>
-        <span class="badge badge-rose">Guide de démarrage • TontiPay</span>
-        <h2 id="onboardingTitle" style="font-size:1.2rem;margin-top:6px;color:var(--black);">
-          Bienvenue sur ton compte personnel
-        </h2>
-        <p style="font-size:0.8rem;color:var(--ink-soft);margin-top:3px;">
-          Ton compte et ton numéro sont strictement personnels. Lis ces étapes puis appuie sur <strong>✕</strong>.
-        </p>
-      </div>
-      <button type="button" class="close-x-btn" title="Fermer et aller à l'accueil" aria-label="Fermer" onclick="closeOnboardingAndGoHome()">✕</button>
-    </div>
-
-    <div class="guide-step">
-      <div class="guide-step-title">1. Ton compte personnel démarre à 0 F</div>
-      <div class="guide-step-text">
-        Chaque membre possède son propre compte et son propre numéro. Ton solde démarre à <strong>0 F</strong> avec ton code unique (<strong>TP-...</strong>) jusqu'à activation par l'administrateur.
-      </div>
-    </div>
-
-    <div class="guide-step">
-      <div class="guide-step-title">2. Lier ton compte & Cotiser (dès 10 000 F)</div>
-      <div class="guide-step-text">
-        Lie ton numéro Mobile Money dans <strong>Lier Compte</strong>, puis choisis ton montant (à partir de <strong>10 000 F</strong>) dans <strong>Cotiser</strong> et envoie ta pièce d'identité au service.
-      </div>
-    </div>
-
-    <div class="guide-step">
-      <div class="guide-step-title">3. Retrait assigné à un membre & Visible par les membres</div>
-      <div class="guide-step-text">
-        Quand tu lances ton retrait, un membre est désigné pour cotiser pour toi et tous les membres voient l'annonce de retrait en cours.
-      </div>
-    </div>
-
-    <div class="guide-step">
-      <div class="guide-step-title">4. Groupe Telegram</div>
-      <div class="guide-step-text">
-        Rejoins le groupe officiel Telegram de la communauté à tout moment depuis ton espace membre.
-      </div>
-    </div>
-
-    <button type="button" class="btn btn-rose" style="margin-top:6px;" onclick="closeOnboardingAndGoHome()">
-      Compris — Fermer (✕) et aller à l'accueil
-    </button>
+<div id="welcomeModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <span class="pill pill-rose">Bienvenue sur TontiPay</span>
+    <h2 style="font-size:1.2rem;margin-top:8px;color:var(--black);">Comment fonctionne ton espace</h2>
+    <p style="font-size:0.85rem;color:var(--ink-soft);line-height:1.55;margin-top:8px;">
+      1. <strong>Lie ton compte</strong> avec les boutons de méthode (Wave, Orange, MTN, Moov).<br>
+      2. <strong>Écris le montant</strong> à faire valider, vérifie l'aperçu de ta pièce recto/verso, puis envoie : ton paiement passe en <strong>En attente</strong>.<br>
+      3. Dès que <strong>l'administrateur confirme</strong>, le crédit tombe sur ton compte et tu peux l'activer (20 % / 24h).<br>
+      4. Dès <strong>10 jours</strong>, tu peux lancer ton retrait et voir le membre qui doit cotiser pour toi.
+    </p>
+    <button type="button" class="btn btn-rose btn-full" style="margin-top:14px;" onclick="closeWelcomeModal()">Compris, accéder à mon compte</button>
   </div>
 </div>
 
 <header class="topbar">
-  <div class="brand">Tonti<span class="dot">Pay</span></div>
-  <div class="topbar-user hidden" id="loggedHeaderUser">
-    <span id="headerUserName" class="user-chip">—</span>
-    <span id="topStatusBadge" class="badge badge-warn">0 F • Non activé</span>
-    <button class="btn-logout" onclick="logoutUser()">Déconnexion</button>
+  <div class="brand">Tonti<span class="dot">Pay</span> <span class="pill pill-rose" style="font-size:0.65rem;padding:3px 7px;">Pair-à-Pair</span></div>
+  <div id="topbarUserArea" class="topbar-right hidden">
+    <span id="topUserName" class="pill pill-dark">Membre</span>
+    <span id="topUserBal" class="pill pill-warn">0 F • Non activé</span>
+    <button type="button" class="btn btn-soft btn-sm" onclick="logoutUser()">Déconnexion</button>
   </div>
 </header>
 
-<div id="authScreen" class="wrap">
-  <div class="card-dark" style="margin-top:8px;">
-    <span class="badge badge-rose">Espace Membre Personnel</span>
-    <h1 id="authCardTitle" style="font-size:1.35rem;margin-top:8px;">Connecte-toi à ton compte</h1>
-    <p id="authCardSub" style="font-size:0.86rem;color:#cbd5e1;margin-top:6px;">
-      Entrez votre numéro et votre mot de passe, ou créez un nouveau compte personnel à <strong>0 F</strong>.
-    </p>
-  </div>
+<main class="wrap">
+  <section id="authSection">
+    <div id="authStatusBanner" class="notice-banner notice-rose hidden">
+      <div>
+        <div id="authStatusTitle" style="font-weight:900;font-size:0.95rem;"></div>
+      </div>
+      <button type="button" class="btn btn-black btn-sm" onclick="hideAuthBanner()">OK</button>
+    </div>
 
-  <div class="auth-switch">
-    <button id="switchLoginBtn" class="auth-switch-btn active" onclick="setAuthMode('login')">Se connecter</button>
-    <button id="switchRegisterBtn" class="auth-switch-btn" onclick="setAuthMode('register')">S'inscrire</button>
-  </div>
+    <div class="card-dark">
+      <span class="pill pill-rose">✨ Communauté Tontine Transparente</span>
+      <h1 style="font-size:1.38rem;margin-top:8px;line-height:1.25;">Épargne & Cotisation Solidaire en toute clarté</h1>
+      <p style="font-size:0.84rem;color:#cbd5e1;margin-top:6px;line-height:1.45;">
+        Retrouve ton compte existant avec ton numéro, ton identifiant <code>tp_...</code>, ton code <code>TP-...</code> ou ton UID. Les crédits validés par l'administration s'affichent automatiquement.
+      </p>
+      <div class="trust-strip">
+        <div class="trust-chip">🛡️ Vérification recto/verso</div>
+        <div class="trust-chip">⏱️ Cycle 180j • Retrait 10j</div>
+        <div class="trust-chip">🤝 Cotisation directe</div>
+      </div>
+    </div>
 
-  <div id="loginFormBox" class="card">
-    <label>Numéro de téléphone</label>
-    <input id="loginIdentifier" type="text" placeholder="Entrez votre numéro" />
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button type="button" id="btnShowLogin" class="btn btn-black" style="flex:1;" onclick="switchAuthMode('login')">Se connecter</button>
+      <button type="button" id="btnShowRegister" class="btn btn-soft" style="flex:1;" onclick="switchAuthMode('register')">Créer un compte</button>
+    </div>
 
-    <label>Mot de passe</label>
-    <input id="loginPassword" type="password" placeholder="Entrez votre mot de passe" onkeydown="if(event.key==='Enter') loginUser()" />
+    <div id="loginBox" class="card">
+      <h2 class="section-title">Connexion à ton compte</h2>
+      <label>Numéro de téléphone, Identifiant tp_..., Code (TP-...) ou UID</label>
+      <input id="loginIdentifier" type="text" placeholder="Ex: 07..., tp_..., TP-... ou UID" onkeydown="if(event.key==='Enter') handleLogin()" />
+      <label>Mot de passe</label>
+      <input id="loginPassword" type="password" placeholder="Entre ton mot de passe" onkeydown="if(event.key==='Enter') handleLogin()" />
+      <button type="button" id="btnLoginSubmit" class="btn btn-rose btn-full" style="margin-top:14px;" onclick="handleLogin()">Se connecter</button>
+    </div>
 
-    <button class="btn btn-rose" style="margin-top:16px;" onclick="loginUser()">
-      Se connecter
-    </button>
-  </div>
+    <div id="registerBox" class="card hidden">
+      <h2 class="section-title">Nouvelle inscription dans la base TontiPay</h2>
+      <label>Nom complet (définitif après inscription)</label>
+      <input id="regName" type="text" placeholder="Ex: Kouassi Jean" />
+      <label>Pays</label>
+      <select id="regCountry">
+        <option value="Côte d’Ivoire">Côte d’Ivoire</option>
+        <option value="Sénégal">Sénégal</option>
+        <option value="Mali">Mali</option>
+        <option value="Burkina Faso">Burkina Faso</option>
+        <option value="Bénin">Bénin</option>
+        <option value="Togo">Togo</option>
+        <option value="Cameroun">Cameroun</option>
+      </select>
+      <label>Numéro de téléphone</label>
+      <input id="regPhone" type="tel" placeholder="Entre ton numéro de téléphone" />
+      <label>Adresse e-mail (optionnel)</label>
+      <input id="regEmail" type="email" placeholder="Entre ton e-mail" />
+      <label>Mot de passe (6 caractères minimum)</label>
+      <input id="regPassword" type="password" placeholder="Choisis un mot de passe" onkeydown="if(event.key==='Enter') handleRegister()" />
+      <button type="button" id="btnRegisterSubmit" class="btn btn-rose btn-full" style="margin-top:14px;" onclick="handleRegister()">Enregistrer & Créer mon compte</button>
+    </div>
+  </section>
 
-  <div id="registerFormBox" class="card hidden">
-    <label>Nom complet (fixé définitivement à la création)</label>
-    <input id="regName" type="text" placeholder="Entrez votre nom complet" />
+  <section id="appSection" class="hidden">
+    <div id="userSessionBanner" class="notice-banner notice-ok hidden">
+      <div>
+        <div id="userSessionTitle" style="font-weight:900;font-size:0.95rem;"></div>
+      </div>
+      <button type="button" class="btn btn-black btn-sm" onclick="hideUserSessionBanner()">OK</button>
+    </div>
 
-    <label>Adresse e-mail</label>
-    <input id="regEmail" type="email" placeholder="Entrez votre adresse e-mail" />
+    <a href="https://t.me/+pWSLJvj18yc3NTE0" target="_blank" rel="noopener" class="tg-banner">
+      ✈️ Rejoindre le groupe Telegram officiel TontiPay
+    </a>
 
-    <label>Numéro de téléphone personnel</label>
-    <input id="regPhone" type="tel" placeholder="Entrez votre numéro" />
+    <div id="contributorDutyBanner" class="notice-banner notice-rose hidden">
+      <div>
+        <div style="font-weight:900;font-size:0.96rem;color:var(--rose-dark);">🔔 Aujourd'hui, c'est à toi de cotiser !</div>
+        <div id="contributorDutyText" style="font-size:0.84rem;margin-top:4px;line-height:1.42;"></div>
+      </div>
+    </div>
 
-    <label>Pays</label>
-    <select id="regCountry">
-      <option value="Côte d’Ivoire">Côte d’Ivoire</option>
-      <option value="Sénégal">Sénégal</option>
-      <option value="Mali">Mali</option>
-      <option value="Burkina Faso">Burkina Faso</option>
-      <option value="Bénin">Bénin</option>
-      <option value="Togo">Togo</option>
-      <option value="Niger">Niger</option>
-      <option value="Cameroun">Cameroun</option>
-      <option value="Guinée">Guinée</option>
-      <option value="France">France</option>
-    </select>
+    <div id="adminDecisionBanner" class="notice-banner hidden">
+      <div>
+        <div id="adminDecisionTitle" style="font-weight:900;font-size:0.96rem;"></div>
+        <div id="adminDecisionText" style="font-size:0.84rem;margin-top:4px;line-height:1.42;"></div>
+        <div id="adminDecisionTime" style="font-size:0.74rem;opacity:0.85;margin-top:4px;font-weight:700;"></div>
+      </div>
+      <button type="button" class="btn btn-black btn-sm" onclick="dismissAdminDecision()">OK, lu</button>
+    </div>
 
-    <label>Mot de passe</label>
-    <input id="regPassword" type="password" placeholder="Entrez votre mot de passe" onkeydown="if(event.key==='Enter') createAccount()" />
+    <div id="activateAccountBox" class="activate-cta-box hidden">
+      <div style="font-weight:900;font-size:1rem;color:var(--rose-dark);">✅ Paiement crédité sur ton compte — Active-le maintenant</div>
+      <p id="activateAccountDesc" style="font-size:0.84rem;color:var(--ink);margin-top:4px;line-height:1.42;"></p>
+      <button type="button" class="btn btn-ok btn-full" style="margin-top:10px;" onclick="activateUserAccount()">
+        ⚡ Activer mon compte et démarrer mes gains quotidiens
+      </button>
+    </div>
 
-    <button class="btn btn-rose" style="margin-top:16px;" onclick="createAccount()">
-      Créer mon compte personnel
-    </button>
-  </div>
-</div>
-
-<div id="appScreen" class="hidden">
-  <nav class="tabs-bar">
-    <button class="tab-btn active" id="tab-dashboard" onclick="openTab('dashboard')">📊 Compte</button>
-    <button class="tab-btn" id="tab-link" onclick="openTab('link')">🔗 Lier Compte</button>
-    <button class="tab-btn" id="tab-contribute" onclick="openTab('contribute')">💰 Cotiser</button>
-    <button class="tab-btn" id="tab-referral" onclick="openTab('referral')">🤝 Parrainage</button>
-    <button class="tab-btn" id="tab-history" onclick="openTab('history')">🕒 Historique</button>
-    <button class="tab-btn" id="tab-profile" onclick="openTab('profile')">👤 Profil</button>
-    <button class="tab-btn" id="tab-support" onclick="openTab('support')">🎧 Service</button>
-    <button class="tab-btn" id="tab-whatchat" onclick="openTab('whatchat')">💬 WhatChat</button>
-  </nav>
-
-  <main class="wrap">
-    <section id="sec-dashboard">
-      <div id="assignedPayerAlertBox" class="payer-alert-box hidden"></div>
-
+    <div id="tabView-home">
       <div class="card-dark">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-          <div>
-            <div style="font-size:0.75rem;color:#f472b6;font-weight:700;">COMPTE PERSONNEL • TITULAIRE</div>
-            <h1 id="dashUserName" style="font-size:1.3rem;margin-top:2px;">—</h1>
-            <div id="dashUserMeta" style="font-size:0.82rem;color:#cbd5e1;margin-top:2px;">—</div>
-          </div>
-          <span id="dashActivationPill" class="badge badge-warn">Non activé</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span id="homeCodeBadge" class="pill pill-rose">TP-000000</span>
+          <span id="homeStatusBadge" class="pill pill-warn">En attente</span>
         </div>
-
-        <div class="account-code-bar">
-          <div>
-            <span style="color:#cbd5e1;">Code compte :</span>
-            <strong id="dashAccountCode" style="color:#ffffff;font-size:0.95rem;margin-left:4px;">TP-000000</strong>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-soft btn-sm" onclick="copyAccountCode()">Copier mon code</button>
-            <a class="btn btn-rose btn-sm" href="https://t.me/+pWSLJvj18yc3NTE0" target="_blank" rel="noopener noreferrer">✈️ Groupe Telegram</a>
-          </div>
+        <div style="margin-top:12px;font-size:0.82rem;color:#cbd5e1;">Solde disponible sur ton compte</div>
+        <div id="homeBalanceVal" style="font-size:2.05rem;font-weight:900;margin-top:2px;">0 F</div>
+        <div id="homeDailyInfo" style="font-size:0.82rem;color:#f9a8d4;margin-top:6px;">
+          Écris ton montant et lance ton paiement pour activer ton compte (20 % / 24h).
         </div>
-
-        <div id="activatedNotice" class="activated-banner hidden"></div>
-
-        <div id="linkAlert" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(236,72,153,0.16);border:1px solid #ec4899;font-size:0.82rem;">
-          Étape 1 : Lie ton numéro Mobile Money personnel.
-          <button class="btn btn-rose btn-sm" style="margin-left:8px;" onclick="openTab('link')">Lier mon compte</button>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:0.74rem;color:#cbd5e1;font-weight:700;">
+          <span id="cycleMilestoneText">Retrait débloqué à 10 jours</span>
+          <span id="cyclePercentText">0%</span>
         </div>
-
-        <div id="activateAlert" class="hidden" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid #475569;font-size:0.82rem;">
-          Étape 2 : Ton compte est à <strong>0 F</strong>. Écris au <strong>Service</strong> ou choisis ton montant (à partir de <strong>10 000 F</strong>) dans <strong>Cotiser</strong> pour que l'administrateur dépose l'argent et active ton compte.
-          <button class="btn btn-soft btn-sm" style="margin-left:8px;" onclick="openTab('contribute')">Aller à Cotiser</button>
+        <div class="progress-track">
+          <div id="cycleProgressBar" class="progress-fill"></div>
         </div>
       </div>
 
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="stat-box">
-          <div class="stat-label">Solde disponible</div>
-          <div id="statBalance" class="stat-val" style="color:var(--ok-ink);">0 F</div>
+          <div class="stat-label">Capital activé</div>
+          <div id="homeCapitalVal" class="stat-val">0 F</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Bénéfices du jour</div>
-          <div id="statBenefits" class="stat-val" style="color:var(--rose-dark);">0 F</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Montant activé (Capital)</div>
-          <div id="statActiveCapital" class="stat-val">0 F</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Total Cotisé</div>
-          <div id="statContributed" class="stat-val">0 F</div>
+          <div class="stat-label">Jours de cycle (Retrait dès 10 j)</div>
+          <div id="homeDaysVal" class="stat-val">0 / 180 j</div>
         </div>
       </div>
 
-      <div id="cycleBox" class="cycle-box hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <div class="card">
+        <h2 class="section-title">Mes paiements validés <span class="pill pill-ok">Paiement validé</span></h2>
+        <div id="userConfirmedPaymentsList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Lier mon compte personnel <span class="pill pill-rose">Mobile Money</span></h2>
+        <div id="linkedAccountSummary" style="font-size:0.83rem;color:var(--ink-soft);margin-bottom:8px;"></div>
+
+        <label>Choisis ta méthode de paiement</label>
+        <div class="provider-grid">
+          <button type="button" class="provider-btn active" id="provBtn-Wave" onclick="selectLinkProvider('Wave')">
+            <span>💙 Wave</span><span>✓</span>
+          </button>
+          <button type="button" class="provider-btn" id="provBtn-Orange Money" onclick="selectLinkProvider('Orange Money')">
+            <span>🧡 Orange Money</span><span></span>
+          </button>
+          <button type="button" class="provider-btn" id="provBtn-MTN Money" onclick="selectLinkProvider('MTN Money')">
+            <span>💛 MTN Money</span><span></span>
+          </button>
+          <button type="button" class="provider-btn" id="provBtn-Moov Money" onclick="selectLinkProvider('Moov Money')">
+            <span>💙 Moov Money</span><span></span>
+          </button>
+        </div>
+
+        <label>Numéro de ton compte personnel</label>
+        <input id="linkNumberInput" type="tel" placeholder="Entre ton numéro Mobile Money" />
+        <button type="button" class="btn btn-black btn-full" style="margin-top:12px;" onclick="saveLinkedAccount()">
+          Enregistrer & Lier mon compte
+        </button>
+      </div>
+    </div>
+
+    <div id="tabView-pay" class="hidden">
+      <div class="card">
+        <h2 class="section-title">
+          <span>Lancer un paiement à valider</span>
+          <span id="payTabStatusPill" class="pill pill-rose">20% / 24h</span>
+        </h2>
+        <p style="font-size:0.83rem;color:var(--ink-soft);line-height:1.45;">
+          Écris le montant à faire valider, prends ou choisis la photo recto et verso de ta pièce d'identité, vérifie l'aperçu, puis envoie à l'administrateur.
+        </p>
+
+        <div id="paymentStatusBox" class="hidden"></div>
+
+        <label>Montant à faire valider (FCFA)</label>
+        <input id="payAmountInput" type="number" min="100" step="500" placeholder="Écris le montant que tu veux" value="" oninput="updatePaySimulation()" />
+
+        <div class="sim-box">
           <div>
-            <strong style="font-size:1rem;">Compte Activé • Gains Quotidiens (20 % / jour dès demain)</strong>
-            <div style="font-size:0.8rem;color:var(--ink-soft);">
-              Activation verrouillée : aucune modification ni rejet possible par l'utilisateur.
+            <div style="font-size:0.74rem;color:var(--ink-soft);font-weight:700;">Estimation gain quotidien (20%)</div>
+            <div id="payDailySimVal" style="font-size:1rem;font-weight:900;color:var(--rose-dark);margin-top:2px;">0 F / 24h</div>
+          </div>
+          <span class="pill pill-rose">Crédit après confirmation</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Pièce d'identité — Recto (Devant)</label>
+            <input id="idFrontInput" type="file" accept="image/*" capture="environment" onchange="previewSelectedIdPhoto('front')" />
+            <div id="idFrontPreviewBox" class="id-preview-box hidden">
+              <div style="font-size:0.75rem;font-weight:800;color:var(--rose-dark);margin-bottom:4px;">Aperçu Recto (vérifie ton image)</div>
+              <img id="idFrontPreviewImg" src="" alt="Aperçu Recto" />
             </div>
           </div>
-          <span id="cycleDayBadge" class="badge badge-ok">Activé</span>
+          <div>
+            <label>Pièce d'identité — Verso (Derrière)</label>
+            <input id="idBackInput" type="file" accept="image/*" capture="environment" onchange="previewSelectedIdPhoto('back')" />
+            <div id="idBackPreviewBox" class="id-preview-box hidden">
+              <div style="font-size:0.75rem;font-weight:800;color:var(--rose-dark);margin-bottom:4px;">Aperçu Verso (vérifie ton image)</div>
+              <img id="idBackPreviewImg" src="" alt="Aperçu Verso" />
+            </div>
+          </div>
         </div>
 
-        <div id="autoCreditStatusBanner" class="auto-credit-banner hidden"></div>
-
-        <div class="summary-box" style="background:#ffffff;">
-          <div class="row-line"><span>Bénéfices du jour</span><strong id="todayBenefitsVal" style="color:var(--rose-dark);">0 F</strong></div>
-          <div class="row-line"><span>Statut crédit du jour</span><strong id="dailyCreditLockStatus">Actif</strong></div>
-          <div class="row-line"><span>Gain quotidien (20 % / jour dès demain)</span><strong id="cycleDailyBenefit" style="color:var(--rose-dark);">0 F / jour</strong></div>
-          <div class="row-line"><span>Avancement du cycle</span><strong id="cycleProgressText">0 / 180 jours</strong></div>
-          <div class="row-line"><span>Condition retrait (10 jours min.)</span><strong id="tenDaysCondition">En attente</strong></div>
-        </div>
-
-        <div id="cycleActionArea"></div>
-      </div>
-
-      <div class="card" id="turnBox"></div>
-
-      <div class="card" id="communityWithdrawalsBox"></div>
-    </section>
-
-    <section id="sec-link" class="hidden">
-      <h1 class="section-title">Lier mon compte de paiement personnel</h1>
-      <div class="card">
-        <label>Opérateur Mobile Money</label>
-        <select id="linkProvider">
-          <option value="Wave">Wave</option>
-          <option value="Orange Money">Orange Money</option>
-          <option value="MTN MoMo">MTN MoMo</option>
-          <option value="Moov Money">Moov Money</option>
-        </select>
-
-        <label>Ton numéro personnel à lier</label>
-        <input id="linkNumber" type="tel" placeholder="Entrez votre numéro" />
-
-        <button class="btn btn-rose" style="margin-top:14px;" onclick="saveLinkedAccount()">
-          Enregistrer la liaison
+        <button type="button" id="btnSubmitPayment" class="btn btn-rose btn-full" style="margin-top:14px;" onclick="submitPaymentToAdmin()">
+          Envoyer mon paiement à l'administrateur
         </button>
       </div>
-    </section>
+    </div>
 
-    <section id="sec-contribute" class="hidden">
-      <h1 class="section-title">Cotiser & Activer mon compte</h1>
+    <div id="tabView-withdraw" class="hidden">
       <div class="card">
-        <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:8px;">
-          Saisis ton montant à partir de <strong>10 000 F</strong> (10 000, 20 000, 30 000, 40 000, 50 000 F ou plus) : une fois que l'administrateur dépose l'argent et active ton compte, tu commences à gagner chaque jour.
+        <h2 class="section-title">Retrait & Membre Cotisant <span class="pill pill-dark">Dès 10 j</span></h2>
+        <p style="font-size:0.83rem;color:var(--ink-soft);line-height:1.45;">
+          Le retrait est ouvert dès <strong>10 jours</strong> d'ancienneté sur le cycle. Quand tu lances ton retrait, le nom et le numéro du membre qui doit cotiser pour toi s'affichent ci-dessous.
         </p>
 
-        <label>Montant pour activer le compte (minimum 10 000 FCFA)</label>
-        <input id="desiredAmountInput" type="number" min="10000" step="1000" oninput="refreshTwentyPercentPreview()" placeholder="Entrez le montant" />
+        <div id="withdrawStatusBox" style="margin-top:12px;"></div>
 
-        <div class="preset-row">
-          <button type="button" class="preset-btn" onclick="selectPresetAmount(10000)">10 000 F</button>
-          <button type="button" class="preset-btn" onclick="selectPresetAmount(20000)">20 000 F</button>
-          <button type="button" class="preset-btn" onclick="selectPresetAmount(30000)">30 000 F</button>
-          <button type="button" class="preset-btn" onclick="selectPresetAmount(40000)">40 000 F</button>
-          <button type="button" class="preset-btn" onclick="selectPresetAmount(50000)">50 000 F</button>
-        </div>
-
-        <div class="summary-box">
-          <div class="row-line"><span>Gain à partir de demain (20 % / jour)</span><strong id="twentyPctPreview" style="color:var(--rose-dark);">0 F</strong></div>
-          <div class="row-line"><span>Durée du cycle</span><strong>6 mois (180 jours)</strong></div>
-          <div class="row-line"><span>Solde disponible actuel</span><strong id="contribBalanceVal">0 F</strong></div>
-        </div>
-
-        <button class="btn btn-rose" onclick="openKycVerificationPage()">
-          Envoyer ce montant et mes coordonnées au service
+        <label>Montant à retirer (FCFA)</label>
+        <input id="withdrawAmountInput" type="number" min="500" step="500" placeholder="Entre le montant à retirer" />
+        <button type="button" class="btn btn-rose btn-full" style="margin-top:12px;" onclick="requestWithdrawal()">
+          Lancer ma demande de retrait
         </button>
       </div>
+    </div>
 
-      <div id="kycVerificationBox" class="kyc-box hidden">
-        <span class="badge badge-rose">Vérification d'identité professionnelle</span>
-        <h2 style="font-size:1.1rem;margin-top:8px;">Photo de la pièce d'identité (Devant & Derrière)</h2>
-        <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:4px;">
-          Pour confirmer ta demande de dépôt de <strong id="kycAmountLabel">0 F</strong> (20 % dès demain : <strong id="kycGainLabel">0 F</strong>), ajoute les photos du <strong>recto (devant)</strong> et du <strong>verso (derrière)</strong>.
-        </p>
-
-        <div class="grid-2" style="margin-top:12px;">
-          <div class="id-slot">
-            <div style="font-weight:800;font-size:0.84rem;">1. Devant de la pièce (Recto)</div>
-            <input id="idFrontInput" type="file" accept="image/*" capture="environment" onchange="handleIdPhoto(event, 'front')" style="margin-top:8px;font-size:0.78rem;" />
-            <img id="idFrontPreview" class="id-preview hidden" alt="Recto pièce d'identité" />
-          </div>
-
-          <div class="id-slot">
-            <div style="font-weight:800;font-size:0.84rem;">2. Derrière de la pièce (Verso)</div>
-            <input id="idBackInput" type="file" accept="image/*" capture="environment" onchange="handleIdPhoto(event, 'back')" style="margin-top:8px;font-size:0.78rem;" />
-            <img id="idBackPreview" class="id-preview hidden" alt="Verso pièce d'identité" />
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:14px;">
-          <button class="btn btn-rose" onclick="finalizeKycAndSendToService()">
-            Confirmer & Envoyer au service
-          </button>
-          <button class="btn btn-black" onclick="closeKycVerificationPage()">
-            Annuler
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section id="sec-referral" class="hidden">
-      <h1 class="section-title">Parrainage</h1>
+    <div id="tabView-support" class="hidden">
       <div class="card">
-        <label>Votre lien de parrainage personnel</label>
-        <div class="ref-box">
-          <span id="myRefLink">https://tontipaytontipaybusiness-gif.github.io/tontipay-business/?ref=user</span>
-          <button class="btn btn-black btn-sm" onclick="copyRef()">Copier</button>
-          <button class="btn btn-rose btn-sm" onclick="shareRef()">Partager</button>
-        </div>
-        <div class="grid-2">
-          <div class="stat-box">
-            <div class="stat-label">Filleuls Actifs</div>
-            <div id="refCount" class="stat-val">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Gains Parrainage</div>
-            <div id="refEarned" class="stat-val">0 F</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="sec-history" class="hidden">
-      <h1 class="section-title">Historique Personnel</h1>
-      <div class="card" id="historyList"></div>
-    </section>
-
-    <section id="sec-profile" class="hidden">
-      <h1 class="section-title">Mon Profil Personnel</h1>
-      <div class="card">
-        <label>Code unique du compte</label>
-        <input id="profAccountCode" type="text" readonly />
-
-        <label>Nom du compte (défini à l'inscription — non modifiable)</label>
-        <input id="profLockedName" type="text" readonly />
-
-        <label>Pays</label>
-        <input id="profCountry" type="text" readonly />
-
-        <label>Adresse e-mail</label>
-        <input id="profEmail" type="email" />
-
-        <label>Numéro de téléphone personnel</label>
-        <input id="profPhone" type="tel" />
-
-        <button class="btn btn-black" style="margin-top:14px;" onclick="updateContactProfile()">
-          Enregistrer mes coordonnées
-        </button>
-      </div>
-    </section>
-
-    <section id="sec-support" class="hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h1 class="section-title" style="margin:0;">Service & Activation</h1>
-        <button class="btn btn-soft btn-sm" onclick="openRegistration()">+ Nouveau compte</button>
-      </div>
-      <div class="card">
-        <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
-          Écris au service pour demander le dépôt sur ton compte : ton message part avec ton <strong>code compte</strong> et ton numéro vers l'administrateur.
-        </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="btn btn-rose btn-sm" onclick="openKycFromService()">
-            📷 Photo pièce d'identité & Envoyer au service
-          </button>
-          <a class="btn btn-black btn-sm" href="https://t.me/+pWSLJvj18yc3NTE0" target="_blank" rel="noopener noreferrer">
-            ✈️ Rejoindre le groupe Telegram
-          </a>
-        </div>
-        <div id="supportMessages" class="chat-box"></div>
+        <h2 class="section-title">Service Client TontiPay <span class="pill pill-ok">Direct Admin</span></h2>
+        <div id="userSupportMessages" class="chat-box"></div>
         <div style="display:flex;gap:8px;">
-          <input id="supportInput" type="text" placeholder="Écrire au service..." onkeydown="if(event.key==='Enter') sendSupportMsg()" />
-          <button class="btn btn-black btn-sm" onclick="sendSupportMsg()">Envoyer</button>
+          <input id="userSupportInput" type="text" placeholder="Écrire à l'administrateur..." onkeydown="if(event.key==='Enter') sendUserSupportMsg()" />
+          <button type="button" class="btn btn-rose" onclick="sendUserSupportMsg()">Envoyer</button>
         </div>
       </div>
-    </section>
 
-    <section id="sec-whatchat" class="hidden">
-      <h1 class="section-title">WhatChat • TontiPay</h1>
       <div class="card">
-        <div id="groupMessages" class="chat-box"></div>
+        <h2 class="section-title">WhatChat • Groupe Communautaire</h2>
+        <div id="userGroupMessages" class="chat-box"></div>
         <div style="display:flex;gap:8px;">
-          <input id="groupInput" type="text" placeholder="Écrire dans le groupe..." onkeydown="if(event.key==='Enter') sendGroupMsg()" />
-          <button class="btn btn-rose btn-sm" onclick="sendGroupMsg()">Envoyer</button>
+          <input id="userGroupInput" type="text" placeholder="Message dans le groupe..." onkeydown="if(event.key==='Enter') sendUserGroupMsg()" />
+          <button type="button" class="btn btn-black" onclick="sendUserGroupMsg()">Publier</button>
         </div>
       </div>
-    </section>
-  </main>
-</div>
+    </div>
 
-<button id="fabChat" class="whatchat-fab hidden" onclick="openTab('whatchat')">
-  💬 WhatChat <span id="fabBadge" class="whatchat-badge">0</span>
-</button>
+    <div id="tabView-history" class="hidden">
+      <div class="card">
+        <h2 class="section-title">Lien de parrainage</h2>
+        <input id="referralLinkBox" type="text" readonly value="https://tontipaytontipaybusiness-gif.github.io/tontipay-business/" onclick="this.select()" />
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-black" style="flex:1;" onclick="copyReferralLink()">📋 Copier le lien</button>
+          <button type="button" class="btn btn-rose" style="flex:1;" onclick="shareReferralLink()">📤 Partager le lien</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Historique de mon compte</h2>
+        <div id="userHistoryList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav id="bottomNav" class="bottom-nav hidden">
+  <button type="button" class="nav-item active" id="nav-home" onclick="switchUserTab('home')">🏠<span>Accueil</span></button>
+  <button type="button" class="nav-item" id="nav-pay" onclick="switchUserTab('pay')">💳<span>Paiement</span></button>
+  <button type="button" class="nav-item" id="nav-withdraw" onclick="switchUserTab('withdraw')">💸<span>Retrait</span></button>
+  <button type="button" class="nav-item" id="nav-support" onclick="switchUserTab('support')">🎧<span>Service</span></button>
+  <button type="button" class="nav-item" id="nav-history" onclick="switchUserTab('history')">📜<span>Historique</span></button>
+</nav>
 
 <script>
+  const memoryStore = {};
+  const safeStorage = {
+    getItem(k) {
+      try {
+        if (window.localStorage) return window.localStorage.getItem(k);
+      } catch (_) {}
+      return Object.prototype.hasOwnProperty.call(memoryStore, k) ? memoryStore[k] : null;
+    },
+    setItem(k, v) {
+      const str = String(v);
+      memoryStore[k] = str;
+      try {
+        if (window.localStorage) window.localStorage.setItem(k, str);
+      } catch (_) {}
+    },
+    removeItem(k) {
+      delete memoryStore[k];
+      try {
+        if (window.localStorage) window.localStorage.removeItem(k);
+      } catch (_) {}
+    }
+  };
+
   const firebaseConfig = {
     apiKey: "AIzaSyBzaxEGSLl8talj0Q1PvVWzdGHiNGK8Rds",
     authDomain: "sample-firebase-ai-app-9f551.firebaseapp.com",
@@ -674,445 +531,423 @@
     appId: "1:920788464557:web:8fbf91bf993716cd0ae724"
   };
 
-  let authRef = null;
+  let authObj = null;
   let dbRef = null;
   try {
     if (typeof firebase !== "undefined" && firebase.apps && !firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
-    if (typeof firebase !== "undefined" && firebase.auth) {
-      authRef = firebase.auth();
-    }
-    if (typeof firebase !== "undefined" && firebase.database) {
-      dbRef = firebase.database().ref("tontipay_db");
+    if (typeof firebase !== "undefined") {
+      if (firebase.auth) authObj = firebase.auth();
+      if (firebase.database) {
+        dbRef = firebase.database().ref("tontipay_db");
+      }
     }
   } catch (_) {
-    authRef = null;
+    authObj = null;
     dbRef = null;
   }
 
-  const LOCAL_USER_KEY = "tontipay_current_user_id";
-  const LOCAL_AUTO_LOGIN_KEY = "tontipay_auto_login_v1";
-  const LOCAL_MANUAL_LOGOUT_KEY = "tontipay_manual_logout_v1";
-  const LOCAL_USERS_KEY = "tontipay_registered_users_v2";
-  const LOCAL_DB_BACKUP_KEY = "tontipay_db_backup_v2";
-  const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+  const LOCAL_USERS_KEY = "tontipay_registered_users_v8";
+  const LOCAL_DB_BACKUP_KEY = "tontipay_db_backup_v8";
+  const SESSION_USER_ID_KEY = "tontipay_session_uid_v8";
+  const WELCOME_SEEN_KEY = "tontipay_welcome_seen_v8";
+  const BROADCAST_CHANNEL_NAME = "tontipay_realtime_sync_v8";
   const MAX_CYCLE_DAYS = 180;
-  const MIN_WITHDRAW_AND_CONTRIB_DAYS = 10;
-  const MIN_ACTIVATION_AMOUNT = 10000;
-  const REFERRAL_BASE_URL = "https://tontipaytontipaybusiness-gif.github.io/tontipay-business/";
+  const DAY_MS = 24 * 60 * 60 * 1000;
 
-  const INITIAL_DB = {
-    beneficiaryId: null,
-    lastBeneficiaryId: null,
-    programmedNextContributorId: null,
-    programmedContributors: {},
-    excludedContributorIds: [],
-    activeWithdrawals: [],
-    withdrawalLogs: [],
-    users: [],
-    kycSubmissions: {},
-    history: [],
-    support: [
-      { sender: "Service TontiPay", isService: true, text: "Bienvenue sur TontiPay. Lie ton compte personnel, saisis ton montant (à partir de 10 000 F) et envoie ta demande au service pour que l'administrateur dépose et active ton compte.", time: "09:00" }
-    ],
-    group: []
-  };
+  const isHttpOrigin = /^https?:/i.test(window.location && window.location.protocol ? window.location.protocol : "");
+  let syncChannel = null;
+  try {
+    if (isHttpOrigin && typeof BroadcastChannel !== "undefined") {
+      syncChannel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+    }
+  } catch (_) {
+    syncChannel = null;
+  }
+
+  let selectedProvider = "Wave";
+  let draftFrontPhoto = "";
+  let draftBackPhoto = "";
+  let toastTimer = null;
+  let isRendering = false;
+  let lastNotifiedCreditId = safeStorage.getItem("tontipay_last_notified_credit_v8") || "";
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString("fr-FR") + " F";
+  }
+
+  function updatePaySimulation() {
+    const inp = document.getElementById("payAmountInput");
+    const out = document.getElementById("payDailySimVal");
+    if (!inp || !out) return;
+    const val = Math.max(0, Number(inp.value || 0));
+    out.textContent = `${fmt(Math.round(val * 0.2))} / 24h`;
+  }
+
+  function resetDraftIdPhotos() {
+    draftFrontPhoto = "";
+    draftBackPhoto = "";
+    const fInput = document.getElementById("idFrontInput");
+    const bInput = document.getElementById("idBackInput");
+    const fBox = document.getElementById("idFrontPreviewBox");
+    const bBox = document.getElementById("idBackPreviewBox");
+    const fImg = document.getElementById("idFrontPreviewImg");
+    const bImg = document.getElementById("idBackPreviewImg");
+    if (fInput) fInput.value = "";
+    if (bInput) bInput.value = "";
+    if (fImg) fImg.src = "";
+    if (bImg) bImg.src = "";
+    if (fBox) fBox.classList.add("hidden");
+    if (bBox) bBox.classList.add("hidden");
+  }
+
+  function showAuthBanner(text, type = "rose") {
+    const el = document.getElementById("authStatusBanner");
+    const titleEl = document.getElementById("authStatusTitle");
+    if (!el || !titleEl) return;
+    el.classList.remove("hidden", "notice-ok", "notice-err", "notice-rose");
+    el.classList.add(type === "ok" ? "notice-ok" : (type === "err" ? "notice-err" : "notice-rose"));
+    titleEl.textContent = text;
+  }
+
+  function hideAuthBanner() {
+    const el = document.getElementById("authStatusBanner");
+    if (el) el.classList.add("hidden");
+  }
+
+  function showUserSessionBanner(text) {
+    const el = document.getElementById("userSessionBanner");
+    const titleEl = document.getElementById("userSessionTitle");
+    if (!el || !titleEl) return;
+    el.classList.remove("hidden");
+    titleEl.textContent = text;
+  }
+
+  function hideUserSessionBanner() {
+    const el = document.getElementById("userSessionBanner");
+    if (el) el.classList.add("hidden");
+  }
 
   function normalizePhone(val) {
     let digits = String(val || "").replace(/[^0-9]/g, "");
-    if (digits.startsWith("00225") && digits.length > 8) {
-      digits = digits.slice(5);
-    } else if (digits.startsWith("225") && digits.length >= 11) {
-      digits = digits.slice(3);
-    }
+    if (digits.startsWith("00225") && digits.length > 8) digits = digits.slice(5);
+    else if (digits.startsWith("225") && digits.length >= 11) digits = digits.slice(3);
     return digits;
   }
 
-  function getDayKey(ms) {
-    const d = new Date(Number(ms || Date.now()));
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+  function phonesMatch(a, b) {
+    const da = normalizePhone(a);
+    const db = normalizePhone(b);
+    if (!da || !db) return false;
+    if (da === db) return true;
+    const stripZeroA = da.replace(/^0+/, "");
+    const stripZeroB = db.replace(/^0+/, "");
+    if (stripZeroA.length >= 6 && stripZeroB.length >= 6 && stripZeroA === stripZeroB) return true;
+    if (da.length >= 6 && db.length >= 6 && da.slice(-8) === db.slice(-8)) return true;
+    return false;
   }
 
-  function generateAccountCode(seedId) {
-    const rand = Math.floor(100000 + Math.random() * 900000);
-    const tail = String(seedId || rand).replace(/[^0-9]/g, "").slice(-2);
-    return `TP-${String(rand).slice(0, 4)}${tail.padStart(2, "7")}`;
+  function phoneToAuthEmail(phoneOrId) {
+    const clean = normalizePhone(phoneOrId).replace(/^0+/, "") || String(phoneOrId || "user").replace(/[^a-zA-Z0-9]/g, "").slice(-10);
+    return `tp_${clean}@tontipay.local`;
+  }
+
+  function extractTpHandle(val) {
+    const s = String(val || "").trim().toLowerCase();
+    const match = s.match(/tp_[a-z0-9]+/i);
+    return match ? match[0].toLowerCase() : "";
+  }
+
+  function normalizeAuthPassword(pass) {
+    const s = String(pass || "");
+    if (s.length >= 6) return s;
+    return (s + "123456").slice(0, 6);
   }
 
   function ensureAccountCode(u) {
     if (u && u.accountCode && String(u.accountCode).trim()) return String(u.accountCode).trim();
     const phoneDigits = normalizePhone((u && (u.phone || u.linkedNumber)) || "");
-    if (phoneDigits.length >= 6) {
-      return "TP-" + phoneDigits.slice(-6).padStart(6, "0");
-    }
+    if (phoneDigits.length >= 6) return "TP-" + phoneDigits.slice(-6).padStart(6, "0");
     const digits = String((u && u.id) || "123456").replace(/[^0-9]/g, "").slice(-6).padStart(6, "4");
     return "TP-" + digits;
   }
 
-  function getReferralUrl(userId) {
-    return `${REFERRAL_BASE_URL}?ref=${encodeURIComponent(userId || "user")}`;
-  }
-
-  function preserveUserRecord(existingRec, incomingRec) {
-    const base = { ...(existingRec || {}), ...(incomingRec || {}) };
-    const prev = existingRec || {};
-    const inc = incomingRec || {};
-
-    const id = String(inc.id || prev.id || ("u_" + Date.now()));
-    const phone = inc.phone || prev.phone || "";
-    const linkedNumber = inc.linkedNumber || prev.linkedNumber || "";
-    const email = inc.email || prev.email || "";
-    const name = inc.name || prev.name || (phone ? "Membre " + phone : "Membre TontiPay");
-    const country = inc.country || prev.country || "Côte d’Ivoire";
-    const password = inc.password || prev.password || "";
-
-    const balance = inc.balance !== undefined ? Math.max(0, Number(inc.balance || 0)) : Math.max(0, Number(prev.balance || 0));
-    const benefitsEarned = inc.benefitsEarned !== undefined ? Math.max(0, Number(inc.benefitsEarned || 0)) : Math.max(0, Number(prev.benefitsEarned || 0));
-    const contributed = inc.contributed !== undefined ? Math.max(0, Number(inc.contributed || 0)) : Math.max(0, Number(prev.contributed || 0));
-    const lockedCapital = inc.lockedCapital !== undefined ? Math.max(0, Number(inc.lockedCapital || 0)) : Math.max(0, Number(prev.lockedCapital || 0));
-    const desiredAmount = inc.desiredAmount !== undefined ? Math.max(0, Number(inc.desiredAmount || 0)) : Math.max(0, Number(prev.desiredAmount || 0));
-    const cycleDaysDone = inc.cycleDaysDone !== undefined ? Math.max(0, Number(inc.cycleDaysDone || 0)) : Math.max(0, Number(prev.cycleDaysDone || 0));
-    const refBalance = inc.refBalance !== undefined ? Math.max(0, Number(inc.refBalance || 0)) : Math.max(0, Number(prev.refBalance || 0));
-    const currentTurnPot = inc.currentTurnPot !== undefined ? Math.max(0, Number(inc.currentTurnPot || 0)) : Math.max(0, Number(prev.currentTurnPot || 0));
-    const withdrawalAmount = inc.withdrawalAmount !== undefined ? Math.max(0, Number(inc.withdrawalAmount || 0)) : Math.max(0, Number(prev.withdrawalAmount || 0));
-
-    const hasServiceDeposit = balance > 0 || lockedCapital > 0;
-    const isAccountActive = Boolean((inc.active !== undefined ? inc.active : prev.active) || hasServiceDeposit);
-    const hasActivatedCycle = Boolean(
-      (inc.cycleActivatedOnce !== undefined ? inc.cycleActivatedOnce : prev.cycleActivatedOnce) ||
-      hasServiceDeposit ||
-      cycleDaysDone > 0
-    );
-
-    return {
-      ...base,
-      id,
-      name,
-      email,
-      phone,
-      country,
-      password,
-      linkedProvider: inc.linkedProvider || prev.linkedProvider || "",
-      linkedNumber,
-      isLinked: Boolean(inc.isLinked || prev.isLinked || linkedNumber),
-      sentToService: Boolean(inc.sentToService !== undefined ? inc.sentToService : prev.sentToService),
-      active: isAccountActive,
-      balance,
-      benefitsEarned,
-      contributed,
-      lockedCapital,
-      desiredAmount,
-      cycleDaysDone,
-      refBalance,
-      currentTurnPot,
-      cycleActivatedOnce: hasActivatedCycle,
-      cycleActive: inc.cycleActive !== undefined ? Boolean(inc.cycleActive) : (prev.cycleActive !== undefined ? Boolean(prev.cycleActive) : hasActivatedCycle),
-      lastCreditTimestamp: inc.lastCreditTimestamp || prev.lastCreditTimestamp || (hasActivatedCycle ? Date.now() : null),
-      lastDailyGainDayKey: inc.lastDailyGainDayKey || prev.lastDailyGainDayKey || (hasActivatedCycle ? getDayKey(Date.now()) : ""),
-      lastBenefitDayKey: inc.lastBenefitDayKey || prev.lastBenefitDayKey || (hasActivatedCycle ? getDayKey(Date.now()) : ""),
-      withdrawalContributorId: inc.withdrawalContributorId !== undefined ? inc.withdrawalContributorId : (prev.withdrawalContributorId || null),
-      withdrawalAmount,
-      withdrawalRequestedAt: inc.withdrawalRequestedAt || prev.withdrawalRequestedAt || "",
-      withdrawalRejectionNotice: "",
-      accountCode: ensureAccountCode({ ...base, id, phone, linkedNumber })
-    };
-  }
-
   function samePersonRecord(a, b) {
     if (!a || !b) return false;
-    const idA = String(a.id || "").trim();
-    const idB = String(b.id || "").trim();
-    if (idA && idB && idA === idB) return true;
-
-    const authA = String(a.authUid || "").trim();
-    const authB = String(b.authUid || "").trim();
-    if (authA && authB && authA === authB) return true;
-
+    if (a.id && b.id && String(a.id) === String(b.id)) return true;
+    if (a.authUid && b.authUid && String(a.authUid).toLowerCase() === String(b.authUid).toLowerCase()) return true;
     const codeA = String(a.accountCode || "").trim().toUpperCase();
     const codeB = String(b.accountCode || "").trim().toUpperCase();
     if (codeA && codeB && codeA === codeB) return true;
-
-    const phoneA = normalizePhone(a.phone || a.linkedNumber || "");
-    const phoneB = normalizePhone(b.phone || b.linkedNumber || "");
-    if (phoneA.length >= 6 && phoneB.length >= 6 && phoneA === phoneB) return true;
-
+    if (phonesMatch(a.phone || a.linkedNumber || "", b.phone || b.linkedNumber || "")) return true;
     const emailA = String(a.email || "").trim().toLowerCase();
     const emailB = String(b.email || "").trim().toLowerCase();
     if (emailA && emailB && emailA === emailB) return true;
-
+    const tpA = extractTpHandle(emailA || phoneToAuthEmail(a.phone || a.id || ""));
+    const tpB = extractTpHandle(emailB || phoneToAuthEmail(b.phone || b.id || ""));
+    if (tpA && tpB && tpA === tpB) return true;
     return false;
   }
 
-  function mergeUsersList(primaryUsers, secondaryUsers) {
-    const list = [];
-
-    for (const u of (secondaryUsers || [])) {
-      if (!u || typeof u !== "object") continue;
-      const idx = list.findIndex(item => samePersonRecord(item, u));
-      if (idx >= 0) {
-        list[idx] = preserveUserRecord(list[idx], u);
-      } else {
-        list.push(preserveUserRecord({}, u));
-      }
+  function extractUserRecordsFromAnySource(src) {
+    const out = [];
+    if (!src) return out;
+    if (Array.isArray(src)) {
+      src.forEach((item, idx) => {
+        if (item && typeof item === "object" && (item.phone || item.name || item.email || item.linkedNumber || item.id || item.authUid || item.balance !== undefined)) {
+          out.push({ id: item.id || ("u_" + idx), ...item });
+        }
+      });
+      return out;
     }
-
-    for (const u of (primaryUsers || [])) {
-      if (!u || typeof u !== "object") continue;
-      const idx = list.findIndex(item => samePersonRecord(item, u));
-      if (idx >= 0) {
-        list[idx] = preserveUserRecord(list[idx], u);
-      } else {
-        list.push(preserveUserRecord({}, u));
-      }
+    if (typeof src === "object") {
+      Object.entries(src).forEach(([k, val]) => {
+        if (val && typeof val === "object" && (val.phone || val.name || val.email || val.linkedNumber || val.id || val.authUid || val.balance !== undefined)) {
+          out.push({ id: val.id || k, ...val });
+        }
+      });
     }
-
-    return list;
+    return out;
   }
 
   function loadLocalUsers() {
     try {
-      const raw = localStorage.getItem(LOCAL_USERS_KEY);
+      const raw = safeStorage.getItem(LOCAL_USERS_KEY);
       if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : (parsed ? Object.values(parsed) : []);
+      return extractUserRecordsFromAnySource(JSON.parse(raw));
     } catch (_) {
       return [];
     }
   }
 
-  function saveLocalUsers(usersList) {
+  function saveLocalUsers(list) {
     try {
-      localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(usersList || []));
+      safeStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(list || []));
     } catch (_) {}
   }
 
-  function saveAutoLoginSession(user) {
-    if (!user || !user.id) return;
-    try {
-      localStorage.removeItem(LOCAL_MANUAL_LOGOUT_KEY);
-      localStorage.setItem(LOCAL_USER_KEY, user.id);
-      localStorage.setItem(LOCAL_AUTO_LOGIN_KEY, JSON.stringify({
-        id: user.id,
-        authUid: user.authUid || "",
-        accountCode: ensureAccountCode(user),
-        phone: user.phone || "",
-        linkedNumber: user.linkedNumber || "",
-        email: user.email || "",
-        password: user.password || ""
-      }));
-    } catch (_) {}
-  }
+  function applyPendingCreditsToUsers(users, pendingCreditsObj, paymentDecisionsObj, historyList) {
+    if (!pendingCreditsObj || typeof pendingCreditsObj !== "object") return false;
+    let changed = false;
 
-  function clearAutoLoginSession(isManualLogout = false) {
-    try {
-      localStorage.removeItem(LOCAL_USER_KEY);
-      if (isManualLogout) {
-        localStorage.setItem(LOCAL_MANUAL_LOGOUT_KEY, "1");
-      } else {
-        localStorage.removeItem(LOCAL_AUTO_LOGIN_KEY);
-      }
-    } catch (_) {}
-  }
+    Object.entries(pendingCreditsObj).forEach(([key, credit]) => {
+      if (!credit || typeof credit !== "object") return;
+      const amt = Number(credit.amount || 0);
+      if (!amt || amt <= 0) return;
 
-  function findMatchingUser(list, rawIdentifier, password = "") {
-    const users = Array.isArray(list) ? list : [];
-    const trimmed = String(rawIdentifier || "").trim();
-    const lower = trimmed.toLowerCase();
-    const digits = normalizePhone(trimmed);
-    const pwd = String(password || "").trim();
-
-    const foundById = users.find(u => {
-      const uidMatch = Boolean(u.id) && String(u.id).trim() === trimmed;
-      const authUidMatch = Boolean(u.authUid) && String(u.authUid).trim() === trimmed;
-      const emailMatch = Boolean(u.email) && String(u.email).trim().toLowerCase() === lower;
-      const phoneMatch = digits.length >= 6 && (
-        normalizePhone(u.phone) === digits ||
-        normalizePhone(u.linkedNumber) === digits
+      const targetUser = (users || []).find(u =>
+        (credit.userId && (String(u.id) === String(credit.userId) || (u.authUid && String(u.authUid) === String(credit.userId)))) ||
+        (credit.phone && phonesMatch(u.phone || u.linkedNumber, credit.phone)) ||
+        (credit.accountCode && ensureAccountCode(u).toLowerCase() === String(credit.accountCode).toLowerCase()) ||
+        (key && String(u.id) === String(key))
       );
-      const exactPhoneMatch = Boolean(u.phone) && String(u.phone).trim().toLowerCase() === lower;
-      const codeMatch = ensureAccountCode(u).toLowerCase() === lower;
-      return uidMatch || authUidMatch || emailMatch || phoneMatch || exactPhoneMatch || codeMatch;
+
+      if (targetUser) {
+        const nowTime = credit.time || new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        const cid = credit.creditId || key;
+        if (!Array.isArray(targetUser.confirmedPayments)) targetUser.confirmedPayments = [];
+        const alreadyApplied = targetUser.confirmedPayments.some(p => p && p.creditId === cid);
+
+        if (!alreadyApplied) {
+          targetUser.balance = Number(targetUser.balance || 0) + amt;
+          targetUser.lockedCapital = Math.max(Number(targetUser.lockedCapital || 0), amt);
+          targetUser.confirmedPayments.unshift({
+            creditId: cid,
+            amount: amt,
+            status: "Paiement validé",
+            time: nowTime
+          });
+        }
+        targetUser.readyToActivate = true;
+        targetUser.sentToService = false;
+        targetUser.desiredAmount = 0;
+
+        const decMsg = credit.message || `Paiement validé : +${fmt(amt)} crédités sur ton compte. Tu peux activer ton compte.`;
+        targetUser.paymentDecision = {
+          status: "validated",
+          amount: amt,
+          creditId: cid,
+          message: decMsg,
+          time: nowTime
+        };
+        if (paymentDecisionsObj && typeof paymentDecisionsObj === "object") {
+          paymentDecisionsObj[targetUser.id] = {
+            status: "validated",
+            amount: amt,
+            creditId: cid,
+            message: decMsg,
+            time: nowTime
+          };
+        }
+
+        if (Array.isArray(historyList)) {
+          const histText = `[${ensureAccountCode(targetUser)}] Paiement validé (+${fmt(amt)}) et crédité sur le compte`;
+          if (!historyList.some(h => h && ((h.creditId && h.creditId === cid) || h.text === histText))) {
+            historyList.unshift({
+              creditId: cid,
+              userId: targetUser.id,
+              text: histText,
+              time: nowTime
+            });
+          }
+        }
+        changed = true;
+      }
     });
 
-    if (foundById) {
-      if (pwd && !foundById.password) {
-        foundById.password = pwd;
-      }
-      return foundById;
-    }
-
-    return null;
-  }
-
-  function resolveAutoLoginUserId(usersList) {
-    const list = Array.isArray(usersList) ? usersList : [];
-    const manualLogout = localStorage.getItem(LOCAL_MANUAL_LOGOUT_KEY) === "1";
-    if (manualLogout) return null;
-
-    const savedUid = localStorage.getItem(LOCAL_USER_KEY);
-    if (savedUid && list.some(u => u.id === savedUid)) {
-      return savedUid;
-    }
-
-    try {
-      const rawAuto = localStorage.getItem(LOCAL_AUTO_LOGIN_KEY);
-      if (rawAuto) {
-        const autoObj = JSON.parse(rawAuto);
-        if (autoObj && autoObj.id && list.some(u => u.id === autoObj.id)) {
-          return autoObj.id;
-        }
-        const match = findMatchingUser(
-          list,
-          (autoObj && (autoObj.authUid || autoObj.phone || autoObj.email || autoObj.accountCode)) || "",
-          ""
-        );
-        if (match && list.some(u => u.id === match.id)) return match.id;
-      }
-    } catch (_) {}
-
-    return null;
-  }
-
-  function buildActiveWithdrawalsFromUsers(usersList, existingActiveList = []) {
-    const map = new Map();
-    for (const item of (existingActiveList || [])) {
-      if (!item || !item.withdrawerId) continue;
-      map.set(item.withdrawerId, { ...item });
-    }
-    for (const u of (usersList || [])) {
-      const amt = Number(u.withdrawalAmount || 0);
-      if (amt > 0) {
-        const payer = (usersList || []).find(p => p.id === u.withdrawalContributorId);
-        const prev = map.get(u.id);
-        map.set(u.id, {
-          id: (prev && prev.id) || ("wd_active_" + u.id),
-          withdrawerId: u.id,
-          withdrawerName: u.name,
-          withdrawerCode: ensureAccountCode(u),
-          withdrawerPhone: u.phone || "",
-          withdrawerAccount: u.linkedNumber || u.phone || "Non renseigné",
-          withdrawerProvider: u.linkedProvider || "Mobile Money",
-          withdrawerEmail: u.email || "",
-          amount: amt,
-          contributorId: payer ? payer.id : (u.withdrawalContributorId || null),
-          contributorName: payer ? payer.name : "Membre désigné",
-          contributorCode: payer ? ensureAccountCode(payer) : "",
-          contributorPhone: payer ? (payer.phone || payer.linkedNumber || "") : "",
-          status: "En cours • À cotiser aujourd'hui",
-          time: u.withdrawalRequestedAt || (prev && prev.time) || new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
-        });
-      } else if (map.has(u.id)) {
-        map.delete(u.id);
-      }
-    }
-    return Array.from(map.values());
+    return changed;
   }
 
   function normalizeDb(raw) {
-    const rawUsersSource = (raw && raw.users) ? raw.users : (raw || {});
-    const rawUsersArr = Array.isArray(rawUsersSource)
-      ? rawUsersSource.map((item, index) => item && typeof item === "object" ? { ...item, id: item.id || ("u_idx_" + index) } : item)
-      : (rawUsersSource && typeof rawUsersSource === "object"
-          ? Object.entries(rawUsersSource)
-              .filter(([k]) => !["beneficiaryId", "lastBeneficiaryId", "programmedNextContributorId", "programmedContributors", "excludedContributorIds", "activeWithdrawals", "withdrawalLogs", "kycSubmissions", "history", "support", "group"].includes(k))
-              .map(([key, item]) => item && typeof item === "object" ? { ...item, id: item.id || key } : item)
-          : []);
+    const r = raw && typeof raw === "object" ? raw : {};
+    const primaryDb = (r.tontipay_db && typeof r.tontipay_db === "object") ? r.tontipay_db : r;
+
+    const rawUsers = [
+      ...extractUserRecordsFromAnySource(primaryDb.users),
+      ...extractUserRecordsFromAnySource(primaryDb.accounts),
+      ...extractUserRecordsFromAnySource(primaryDb.membres),
+      ...extractUserRecordsFromAnySource(r.users)
+    ];
     const localUsers = loadLocalUsers();
-    const usersList = mergeUsersList(rawUsersArr, localUsers);
-    const kycSubs = (raw && raw.kycSubmissions && typeof raw.kycSubmissions === "object") ? raw.kycSubmissions : {};
-    const progMap = (raw && raw.programmedContributors && typeof raw.programmedContributors === "object") ? raw.programmedContributors : {};
-    const excludedList = Array.isArray(raw && raw.excludedContributorIds) ? raw.excludedContributorIds : [];
-    const withdrawalLogs = Array.isArray(raw && raw.withdrawalLogs) ? raw.withdrawalLogs : (raw && raw.withdrawalLogs ? Object.values(raw.withdrawalLogs) : []);
-    const rawActiveWithdrawals = Array.isArray(raw && raw.activeWithdrawals) ? raw.activeWithdrawals : (raw && raw.activeWithdrawals ? Object.values(raw.activeWithdrawals) : []);
-    const activeWithdrawals = buildActiveWithdrawalsFromUsers(usersList, rawActiveWithdrawals);
+    const users = [];
+
+    for (const u of [...localUsers, ...rawUsers]) {
+      if (!u || typeof u !== "object") continue;
+      const idx = users.findIndex(item => samePersonRecord(item, u));
+      if (idx >= 0) {
+        const prev = users[idx];
+        const mergedConfirmed = Array.isArray(u.confirmedPayments) && u.confirmedPayments.length
+          ? u.confirmedPayments
+          : (Array.isArray(prev.confirmedPayments) ? prev.confirmedPayments : []);
+        users[idx] = {
+          ...prev,
+          ...u,
+          balance: Math.max(Number(prev.balance || 0), Number(u.balance !== undefined ? u.balance : 0)),
+          lockedCapital: Math.max(Number(prev.lockedCapital || 0), Number(u.lockedCapital !== undefined ? u.lockedCapital : 0)),
+          confirmedPayments: mergedConfirmed,
+          password: u.password || prev.password || "",
+          phone: u.phone || prev.phone || "",
+          email: u.email || prev.email || "",
+          authUid: u.authUid || prev.authUid || "",
+          name: u.name || prev.name || ("Membre " + (u.phone || ""))
+        };
+      } else {
+        users.push({ ...u });
+      }
+    }
+
+    users.forEach(u => {
+      u.id = String(u.id || u.authUid || ("u_" + (normalizePhone(u.phone) || Date.now())));
+      u.name = String(u.name || (u.phone ? "Membre " + u.phone : "Membre TontiPay")).trim();
+      u.accountCode = ensureAccountCode(u);
+      u.balance = Math.max(0, Number(u.balance || 0));
+      u.lockedCapital = Math.max(0, Number(u.lockedCapital || 0));
+      u.desiredAmount = Math.max(0, Number(u.desiredAmount || 0));
+      u.cycleDaysDone = Math.max(0, Number(u.cycleDaysDone || 0));
+      u.withdrawalAmount = Math.max(0, Number(u.withdrawalAmount || 0));
+      u.active = Boolean(u.active);
+      u.readyToActivate = Boolean(u.readyToActivate || (!u.active && (u.balance > 0 || u.lockedCapital > 0) && Array.isArray(u.confirmedPayments) && u.confirmedPayments.length > 0));
+      if (!Array.isArray(u.confirmedPayments)) u.confirmedPayments = [];
+    });
+
+    const pendingCredits = primaryDb.pendingCredits && typeof primaryDb.pendingCredits === "object" ? { ...primaryDb.pendingCredits } : {};
+    const paymentDecisions = primaryDb.paymentDecisions && typeof primaryDb.paymentDecisions === "object" ? { ...primaryDb.paymentDecisions } : {};
+    const history = Array.isArray(primaryDb.history) ? [...primaryDb.history] : [];
+
+    applyPendingCreditsToUsers(users, pendingCredits, paymentDecisions, history);
+
+    users.forEach(u => {
+      if (!u.paymentDecision && paymentDecisions[u.id]) {
+        u.paymentDecision = paymentDecisions[u.id];
+      }
+      if (!u.active && (u.balance > 0 || u.lockedCapital > 0) && Array.isArray(u.confirmedPayments) && u.confirmedPayments.length > 0) {
+        u.readyToActivate = true;
+      }
+    });
 
     return {
-      beneficiaryId: raw && raw.beneficiaryId ? raw.beneficiaryId : null,
-      lastBeneficiaryId: raw && raw.lastBeneficiaryId ? raw.lastBeneficiaryId : null,
-      programmedNextContributorId: raw && raw.programmedNextContributorId ? raw.programmedNextContributorId : null,
-      programmedContributors: progMap,
-      excludedContributorIds: excludedList,
-      activeWithdrawals,
-      withdrawalLogs,
-      users: usersList.map(u => {
-        const sub = kycSubs[u.id] || {};
-        return preserveUserRecord(u, {
-          idFrontPhoto: u.idFrontPhoto || sub.frontPhoto || "",
-          idBackPhoto: u.idBackPhoto || sub.backPhoto || ""
-        });
-      }),
-      kycSubmissions: kycSubs,
-      history: Array.isArray(raw && raw.history) ? raw.history : (raw && raw.history ? Object.values(raw.history) : []),
-      support: Array.isArray(raw && raw.support) ? raw.support : (raw && raw.support ? Object.values(raw.support) : INITIAL_DB.support.slice()),
-      group: Array.isArray(raw && raw.group) ? raw.group : (raw && raw.group ? Object.values(raw.group) : [])
+      beneficiaryId: primaryDb.beneficiaryId || null,
+      lastBeneficiaryId: primaryDb.lastBeneficiaryId || null,
+      programmedNextContributorId: primaryDb.programmedNextContributorId || null,
+      programmedContributors: primaryDb.programmedContributors || {},
+      excludedContributorIds: Array.isArray(primaryDb.excludedContributorIds) ? primaryDb.excludedContributorIds : [],
+      activeWithdrawals: Array.isArray(primaryDb.activeWithdrawals) ? primaryDb.activeWithdrawals : [],
+      withdrawalLogs: Array.isArray(primaryDb.withdrawalLogs) ? primaryDb.withdrawalLogs : [],
+      users,
+      pendingCredits,
+      kycSubmissions: primaryDb.kycSubmissions && typeof primaryDb.kycSubmissions === "object" ? primaryDb.kycSubmissions : {},
+      paymentSubmissions: primaryDb.paymentSubmissions && typeof primaryDb.paymentSubmissions === "object" ? primaryDb.paymentSubmissions : {},
+      paymentDecisions,
+      dismissedSupportRequestKeys: Array.isArray(primaryDb.dismissedSupportRequestKeys) ? primaryDb.dismissedSupportRequestKeys : [],
+      history,
+      support: Array.isArray(primaryDb.support) ? primaryDb.support : [],
+      supportThreads: primaryDb.supportThreads && typeof primaryDb.supportThreads === "object" ? primaryDb.supportThreads : {},
+      group: Array.isArray(primaryDb.group) ? primaryDb.group : []
     };
   }
 
-  function loadLocalBackupDb() {
+  function loadBackupDb() {
     try {
-      const raw = localStorage.getItem(LOCAL_DB_BACKUP_KEY);
-      if (!raw) return null;
-      return normalizeDb(JSON.parse(raw));
+      const raw = safeStorage.getItem(LOCAL_DB_BACKUP_KEY);
+      return raw ? normalizeDb(JSON.parse(raw)) : normalizeDb({});
     } catch (_) {
-      return null;
+      return normalizeDb({});
     }
   }
 
-  const bootBackup = loadLocalBackupDb() || normalizeDb(INITIAL_DB);
+  let state = loadBackupDb();
+  let currentUserId = safeStorage.getItem(SESSION_USER_ID_KEY) || null;
 
-  let state = {
-    beneficiaryId: bootBackup.beneficiaryId,
-    lastBeneficiaryId: bootBackup.lastBeneficiaryId,
-    programmedNextContributorId: bootBackup.programmedNextContributorId,
-    programmedContributors: bootBackup.programmedContributors,
-    excludedContributorIds: bootBackup.excludedContributorIds,
-    activeWithdrawals: bootBackup.activeWithdrawals,
-    withdrawalLogs: bootBackup.withdrawalLogs,
-    users: bootBackup.users,
-    kycSubmissions: bootBackup.kycSubmissions,
-    history: bootBackup.history,
-    support: bootBackup.support,
-    group: bootBackup.group,
-    currentUserId: resolveAutoLoginUserId(bootBackup.users)
-  };
-  let authMode = "login";
-  let tempIdFront = "";
-  let tempIdBack = "";
-  let lastSeenBalance = null;
-  let showOnboardingAfterSignup = false;
-
-  function saveRemoteDb(nextState) {
-    const mergedUsers = mergeUsersList(nextState.users || [], loadLocalUsers());
-    nextState.users = mergedUsers;
-    nextState.activeWithdrawals = buildActiveWithdrawalsFromUsers(mergedUsers, nextState.activeWithdrawals || []);
-    saveLocalUsers(mergedUsers);
-    const payload = {
-      beneficiaryId: nextState.beneficiaryId || null,
-      lastBeneficiaryId: nextState.lastBeneficiaryId || null,
-      programmedNextContributorId: nextState.programmedNextContributorId || null,
-      programmedContributors: nextState.programmedContributors || {},
-      excludedContributorIds: nextState.excludedContributorIds || [],
-      activeWithdrawals: nextState.activeWithdrawals || [],
-      withdrawalLogs: (nextState.withdrawalLogs || []).slice(0, 150),
-      users: mergedUsers,
-      kycSubmissions: nextState.kycSubmissions || {},
-      history: (nextState.history || []).slice(0, 120),
-      support: (nextState.support || []).slice(0, 120),
-      group: (nextState.group || []).slice(0, 120)
-    };
+  function saveDb(nextState) {
+    saveLocalUsers(nextState.users || []);
     try {
-      localStorage.setItem(LOCAL_DB_BACKUP_KEY, JSON.stringify(payload));
+      safeStorage.setItem(LOCAL_DB_BACKUP_KEY, JSON.stringify(nextState));
     } catch (_) {}
+    if (syncChannel) {
+      try {
+        syncChannel.postMessage({ type: "DB_UPDATED", at: Date.now() });
+      } catch (_) {}
+    }
     if (!dbRef) return Promise.resolve();
-    return dbRef.set(payload).catch(() => {});
+    return dbRef.set(nextState).catch(() => {});
   }
 
-  function fmt(n) {
-    return Number(n || 0).toLocaleString("fr-FR") + " F";
+  async function syncFirebaseAuthForUser(phoneOrId, password, isRegistration = false) {
+    if (!authObj || !isHttpOrigin) return "";
+    const authEmail = phoneToAuthEmail(phoneOrId);
+    const authPass = normalizeAuthPassword(password);
+    try {
+      let cred = null;
+      if (isRegistration) {
+        try {
+          cred = await authObj.createUserWithEmailAndPassword(authEmail, authPass);
+        } catch (err) {
+          if (err && err.code === "auth/email-already-in-use") {
+            cred = await authObj.signInWithEmailAndPassword(authEmail, authPass);
+          } else {
+            return "";
+          }
+        }
+      } else {
+        try {
+          cred = await authObj.signInWithEmailAndPassword(authEmail, authPass);
+        } catch (err) {
+          if (err && (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential" || err.code === "auth/invalid-login-credentials")) {
+            try {
+              cred = await authObj.createUserWithEmailAndPassword(authEmail, authPass);
+            } catch (_) {
+              return "";
+            }
+          } else {
+            return "";
+          }
+        }
+      }
+      return cred && cred.user ? String(cred.user.uid || "") : "";
+    } catch (_) {
+      return "";
+    }
   }
 
   function toast(msg) {
@@ -1120,837 +955,581 @@
     if (!el) return;
     el.textContent = msg;
     el.classList.remove("hidden");
-    clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
   }
 
-  function fallbackCopy(text) {
-    const area = document.createElement("textarea");
-    area.value = text;
-    document.body.appendChild(area);
-    area.select();
+  function closeWelcomeModal() {
+    safeStorage.setItem(WELCOME_SEEN_KEY, "1");
+    document.getElementById("welcomeModal").classList.add("hidden");
+  }
+
+  function switchAuthMode(mode) {
+    document.getElementById("loginBox").classList.toggle("hidden", mode !== "login");
+    document.getElementById("registerBox").classList.toggle("hidden", mode !== "register");
+    document.getElementById("btnShowLogin").className = mode === "login" ? "btn btn-black" : "btn btn-soft";
+    document.getElementById("btnShowRegister").className = mode === "register" ? "btn btn-black" : "btn btn-soft";
+  }
+
+  function getCurrentUser() {
+    if (!currentUserId) return null;
+    return (state.users || []).find(u =>
+      String(u.id) === String(currentUserId) ||
+      (u.authUid && String(u.authUid) === String(currentUserId))
+    ) || null;
+  }
+
+  function applyDailyGainIfEligible(u) {
+    if (!u || !u.active || Number(u.lockedCapital || 0) <= 0) return false;
+    if (Number(u.cycleDaysDone || 0) >= MAX_CYCLE_DAYS) return false;
+    const now = Date.now();
+    const lastTs = Number(u.lastCreditTimestamp || 0);
+    if (!lastTs || now - lastTs < DAY_MS) return false;
+
+    const daysElapsed = Math.min(MAX_CYCLE_DAYS - Number(u.cycleDaysDone || 0), Math.floor((now - lastTs) / DAY_MS));
+    if (daysElapsed <= 0) return false;
+
+    const dailyProfit = Math.round(Number(u.lockedCapital || 0) * 0.2);
+    const totalAdded = dailyProfit * daysElapsed;
+    u.balance = Number(u.balance || 0) + totalAdded;
+    u.benefitsEarned = Number(u.benefitsEarned || 0) + totalAdded;
+    u.cycleDaysDone = Number(u.cycleDaysDone || 0) + daysElapsed;
+    u.lastCreditTimestamp = lastTs + daysElapsed * DAY_MS;
+
+    state.history.unshift({
+      userId: u.id,
+      text: `Gain quotidien de +${fmt(totalAdded)} crédité (Jour ${u.cycleDaysDone}/180)`,
+      time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+    });
+    return true;
+  }
+
+  function activateUserAccount() {
+    const u = getCurrentUser();
+    if (!u) return;
+    const baseCap = Number(u.lockedCapital || 0) > 0 ? Number(u.lockedCapital || 0) : Number(u.balance || 0);
+    if (baseCap <= 0) {
+      toast("Ton paiement doit d'abord être confirmé et crédité par l'administrateur.");
+      return;
+    }
+    const nowMs = Date.now();
+    const nowTime = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    const code = ensureAccountCode(u);
+
+    u.lockedCapital = baseCap;
+    u.active = true;
+    u.readyToActivate = false;
+    if (!u.cycleDaysDone || Number(u.cycleDaysDone) < 1) {
+      u.cycleDaysDone = 1;
+    }
+    u.lastCreditTimestamp = nowMs;
+
+    const dailyGain = Math.round(baseCap * 0.2);
+    state.history.unshift({
+      userId: u.id,
+      text: `[${code}] Compte activé ! Gain quotidien prévu : +${fmt(dailyGain)} / 24h`,
+      time: nowTime
+    });
+
+    saveDb(state);
+    renderApp();
+    toast(`Compte activé ! Tu gagnes +${fmt(dailyGain)} chaque jour.`);
+  }
+
+  async function handleRegister() {
+    const name = document.getElementById("regName").value.trim();
+    const country = document.getElementById("regCountry").value;
+    const phone = document.getElementById("regPhone").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const password = document.getElementById("regPassword").value;
+
+    if (!name || !phone || !password) {
+      toast("Renseigne ton nom, ton numéro et un mot de passe.");
+      return;
+    }
+    const phoneDigits = normalizePhone(phone);
+    if (phoneDigits.length < 6) {
+      toast("Numéro de téléphone invalide.");
+      return;
+    }
+
+    const btn = document.getElementById("btnRegisterSubmit");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Création en cours...";
+    }
+
     try {
-      document.execCommand("copy");
-      toast("Copié !");
-    } catch (_) {
-      toast("Copie impossible sur cet appareil.");
+      resetDraftIdPhotos();
+      hideAuthBanner();
+
+      const authUid = await syncFirebaseAuthForUser(phone, password, true);
+
+      const exists = (state.users || []).find(u =>
+        phonesMatch(u.phone, phone) || (email && String(u.email || "").toLowerCase() === email)
+      );
+      if (exists) {
+        if (password) exists.password = password;
+        if (authUid) exists.authUid = authUid;
+        if (name) exists.name = name;
+        exists.country = country;
+        currentUserId = exists.id;
+        safeStorage.setItem(SESSION_USER_ID_KEY, currentUserId);
+        await saveDb(state);
+        switchUserTab("home");
+        showUserSessionBanner("Connexion reçue");
+        toast("Connexion reçue");
+        return;
+      }
+
+      const uniqueId = "u_" + phoneDigits + "_" + Date.now().toString().slice(-5);
+      const newUser = {
+        id: uniqueId,
+        authUid,
+        name,
+        country,
+        phone,
+        email,
+        password,
+        linkedProvider: "",
+        linkedNumber: "",
+        isLinked: false,
+        active: false,
+        readyToActivate: false,
+        balance: 0,
+        lockedCapital: 0,
+        benefitsEarned: 0,
+        contributed: 0,
+        desiredAmount: 0,
+        sentToService: false,
+        cycleDaysDone: 0,
+        withdrawalAmount: 0,
+        withdrawalContributorId: null,
+        paymentDecision: null,
+        idFrontPhoto: "",
+        idBackPhoto: "",
+        confirmedPayments: [],
+        accountCode: "TP-" + phoneDigits.slice(-6).padStart(6, "0")
+      };
+
+      state.users = (state.users || []).filter(u => !samePersonRecord(u, newUser));
+      state.users.push(newUser);
+      currentUserId = newUser.id;
+      safeStorage.setItem(SESSION_USER_ID_KEY, currentUserId);
+
+      document.getElementById("regName").value = "";
+      document.getElementById("regPhone").value = "";
+      document.getElementById("regEmail").value = "";
+      document.getElementById("regPassword").value = "";
+
+      await saveDb(state);
+      switchUserTab("home");
+      showUserSessionBanner("Connexion reçue");
+      toast("Connexion reçue");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Enregistrer & Créer mon compte";
+      }
     }
-    document.body.removeChild(area);
   }
 
-  function copyAccountCode() {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
-    const code = ensureAccountCode(me);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(() => toast("Code compte copié : " + code)).catch(() => fallbackCopy(code));
-    } else {
-      fallbackCopy(code);
+  function findMatchingUserInCandidates(candidates, idInput) {
+    const raw = String(idInput || "").trim();
+    const lower = raw.toLowerCase();
+    const tpHandle = extractTpHandle(lower);
+    const digits = normalizePhone(raw);
+
+    return (candidates || []).find(u => {
+      if (!u || typeof u !== "object") return false;
+      const uPhone = u.phone || "";
+      const uLinked = u.linkedNumber || "";
+      const uEmail = String(u.email || "").trim().toLowerCase();
+      const uAuthEmail = phoneToAuthEmail(uPhone || uLinked || u.id || "");
+      const uTp = extractTpHandle(uEmail || uAuthEmail);
+      const uCode = ensureAccountCode(u).toLowerCase();
+      const uName = String(u.name || "").trim().toLowerCase();
+      const uId = String(u.id || "").trim().toLowerCase();
+      const uUid = String(u.authUid || "").trim().toLowerCase();
+
+      return (
+        phonesMatch(uPhone, raw) ||
+        phonesMatch(uLinked, raw) ||
+        (digits.length >= 6 && (uEmail.includes(digits) || uAuthEmail.includes(digits))) ||
+        (uEmail && uEmail === lower) ||
+        (tpHandle && uTp && uTp === tpHandle) ||
+        (tpHandle && (uEmail.includes(tpHandle) || uAuthEmail.includes(tpHandle) || uId.includes(tpHandle))) ||
+        uCode === lower ||
+        (uName && uName === lower) ||
+        (uId && uId === lower) ||
+        (uUid && uUid === lower)
+      );
+    }) || null;
+  }
+
+  async function handleLogin() {
+    const idInput = document.getElementById("loginIdentifier").value.trim();
+    const passInput = document.getElementById("loginPassword").value;
+    if (!idInput) {
+      toast("Saisis ton numéro de téléphone, identifiant tp_..., code ou UID.");
+      return;
+    }
+
+    const btn = document.getElementById("btnLoginSubmit");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Connexion...";
+    }
+
+    try {
+      resetDraftIdPhotos();
+      hideAuthBanner();
+
+      state = loadBackupDb();
+      const allKnownUsers = [...loadLocalUsers(), ...(state.users || [])];
+      const found = findMatchingUserInCandidates(allKnownUsers, idInput);
+
+      if (!found) {
+        toast("Aucun compte trouvé avec cet identifiant. Vérifie ton numéro, code TP-... ou UID.");
+        return;
+      }
+
+      if (passInput) {
+        found.password = passInput;
+      }
+
+      const authUid = await syncFirebaseAuthForUser(found.phone || idInput, passInput || found.password || "123456", false);
+      if (authUid) found.authUid = authUid;
+
+      const idx = (state.users || []).findIndex(item => samePersonRecord(item, found));
+      if (idx >= 0) {
+        state.users[idx] = { ...state.users[idx], ...found };
+      } else {
+        state.users.push(found);
+      }
+
+      currentUserId = found.id;
+      safeStorage.setItem(SESSION_USER_ID_KEY, currentUserId);
+      await saveDb(state);
+      switchUserTab("home");
+      showUserSessionBanner("Connexion reçue");
+      renderApp();
+      toast(`Connexion reçue • Solde : ${fmt(found.balance)}`);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Se connecter";
+      }
     }
   }
 
-  function compressImageFile(file, maxWidth = 480, quality = 0.45) {
+  function logoutUser() {
+    currentUserId = null;
+    safeStorage.removeItem(SESSION_USER_ID_KEY);
+    resetDraftIdPhotos();
+    hideUserSessionBanner();
+    if (authObj && isHttpOrigin) {
+      authObj.signOut().catch(() => {});
+    }
+    switchAuthMode("login");
+    showAuthBanner("Vous êtes déconnecté", "rose");
+    renderApp();
+    toast("Vous êtes déconnecté");
+  }
+
+  function switchUserTab(tab) {
+    ["home", "pay", "withdraw", "support", "history"].forEach(t => {
+      document.getElementById("tabView-" + t).classList.add("hidden");
+      document.getElementById("nav-" + t).classList.remove("active");
+    });
+    document.getElementById("tabView-" + tab).classList.remove("hidden");
+    document.getElementById("nav-" + tab).classList.add("active");
+    renderApp();
+  }
+
+  function selectLinkProvider(provider) {
+    selectedProvider = provider;
+    ["Wave", "Orange Money", "MTN Money", "Moov Money"].forEach(p => {
+      const btn = document.getElementById("provBtn-" + p);
+      if (!btn) return;
+      const isSel = p === provider;
+      btn.classList.toggle("active", isSel);
+      btn.lastElementChild.textContent = isSel ? "✓" : "";
+    });
+  }
+
+  function saveLinkedAccount() {
+    const u = getCurrentUser();
+    if (!u) return;
+    const num = document.getElementById("linkNumberInput").value.trim();
+    if (normalizePhone(num).length < 6) {
+      toast("Saisis un numéro Mobile Money valide.");
+      return;
+    }
+    u.linkedProvider = selectedProvider;
+    u.linkedNumber = num;
+    u.isLinked = true;
+    saveDb(state);
+    renderApp();
+    toast(`Compte ${selectedProvider} (${num}) lié avec succès !`);
+  }
+
+  function compressImageFileToDataUrl(file, maxWidth = 720, quality = 0.68) {
     return new Promise((resolve) => {
+      if (!file) return resolve("");
       const reader = new FileReader();
       reader.onload = () => {
+        const rawUrl = String(reader.result || "");
         const img = new Image();
         img.onload = () => {
-          const scale = Math.min(1, maxWidth / img.width);
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", quality));
+          try {
+            let w = img.width || maxWidth;
+            let h = img.height || maxWidth;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          } catch (_) {
+            resolve(rawUrl);
+          }
         };
-        img.onerror = () => resolve(typeof reader.result === "string" ? reader.result : "");
-        img.src = reader.result;
+        img.onerror = () => resolve(rawUrl);
+        img.src = rawUrl;
       };
       reader.onerror = () => resolve("");
       reader.readAsDataURL(file);
     });
   }
 
-  function processAutomatic24hCredits() {
-    let changed = false;
-    const nowMs = Date.now();
-    const todayKey = getDayKey(nowMs);
-    const nowTimeStr = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-
-    for (const u of (state.users || [])) {
-      if (!u.active || !u.cycleActivatedOnce || !u.lastCreditTimestamp) continue;
-      const baseCap = Number(u.lockedCapital || 0);
-      if (baseCap <= 0) continue;
-
-      const currentDays = Number(u.cycleDaysDone || 0);
-      if (currentDays >= MAX_CYCLE_DAYS) {
-        if (u.cycleActive) {
-          u.cycleActive = false;
-          changed = true;
-        }
-        continue;
-      }
-
-      if (u.lastBenefitDayKey && u.lastBenefitDayKey !== todayKey && Number(u.benefitsEarned || 0) > 0) {
-        u.benefitsEarned = 0;
-        changed = true;
-      }
-
-      const lastCreditMs = Number(u.lastCreditTimestamp || 0);
-      const lastCreditDayKey = getDayKey(lastCreditMs);
-      const elapsedMs = nowMs - lastCreditMs;
-      const alreadyCreditedToday = u.lastDailyGainDayKey === todayKey || lastCreditDayKey === todayKey;
-
-      if (elapsedMs >= TWENTY_FOUR_HOURS_MS && !alreadyCreditedToday) {
-        const nextDayNum = currentDays + 1;
-        const perDayGain = Math.max(100, Math.round(baseCap * 0.2));
-
-        u.cycleDaysDone = nextDayNum;
-        u.benefitsEarned = perDayGain;
-        u.lastBenefitDayKey = todayKey;
-        u.lastDailyGainDayKey = todayKey;
-        u.balance = Math.max(0, Number(u.balance || 0)) + perDayGain;
-        u.lastCreditTimestamp = nowMs;
-        if (u.cycleDaysDone >= MAX_CYCLE_DAYS) {
-          u.cycleActive = false;
-        }
-
-        const code = ensureAccountCode(u);
-        state.history.unshift({
-          userId: u.id,
-          text: `[${code}] Gain du jour (20 %) • Jour ${u.cycleDaysDone}/${MAX_CYCLE_DAYS} : +${fmt(perDayGain)} crédité`,
-          time: nowTimeStr
-        });
-        changed = true;
-      }
-    }
-
-    if (changed) {
-      saveRemoteDb(state);
-    }
-  }
-
-  function setAuthMode(mode) {
-    authMode = mode;
-    const isLogin = mode === "login";
-    document.getElementById("switchLoginBtn").classList.toggle("active", isLogin);
-    document.getElementById("switchRegisterBtn").classList.toggle("active", !isLogin);
-    document.getElementById("loginFormBox").classList.toggle("hidden", !isLogin);
-    document.getElementById("registerFormBox").classList.toggle("hidden", isLogin);
-
-    if (isLogin) {
-      document.getElementById("authCardTitle").textContent = "Connecte-toi à ton compte";
-      document.getElementById("authCardSub").innerHTML =
-        "Entrez votre numéro et votre mot de passe, ou créez un nouveau compte personnel à <strong>0 F</strong>.";
-    } else {
-      document.getElementById("authCardTitle").textContent = "Créer un compte personnel TontiPay";
-      document.getElementById("authCardSub").innerHTML =
-        "Votre compte et votre numéro restent strictement personnels. Votre solde démarre à <strong>0 F</strong> jusqu'à activation par l'administrateur.";
-    }
-  }
-
-  function openRegistration() {
-    clearAutoLoginSession(false);
-    state.currentUserId = null;
-    lastSeenBalance = null;
-    showOnboardingAfterSignup = false;
-    setAuthMode("register");
-    render();
-  }
-
-  function logoutUser() {
-    clearAutoLoginSession(true);
-    state.currentUserId = null;
-    lastSeenBalance = null;
-    showOnboardingAfterSignup = false;
-    document.getElementById("loginPassword").value = "";
-    setAuthMode("login");
-    render();
-    toast("Déconnecté.");
-    if (authRef) {
-      try { authRef.signOut().catch(() => {}); } catch (_) {}
-    }
-  }
-
-  function closeOnboardingAndGoHome() {
-    showOnboardingAfterSignup = false;
-    const modal = document.getElementById("onboardingModal");
-    if (modal) modal.classList.add("hidden");
-    openTab("dashboard");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function activateSessionForUser(found, fromSignup = false) {
-    state.users = mergeUsersList([...(state.users || []), found], loadLocalUsers());
-    const storedUser = state.users.find(u => u.id === found.id) || found;
-    saveAutoLoginSession(storedUser);
-    state.currentUserId = storedUser.id;
-    lastSeenBalance = Math.max(0, Number(storedUser.balance || 0));
-    showOnboardingAfterSignup = Boolean(fromSignup);
-    document.getElementById("loginPassword").value = "";
-
-    ["dashboard", "link", "contribute", "referral", "history", "profile", "support", "whatchat"].forEach(t => {
-      document.getElementById("sec-" + t).classList.add("hidden");
-      document.getElementById("tab-" + t).classList.remove("active");
-    });
-    document.getElementById("sec-dashboard").classList.remove("hidden");
-    document.getElementById("tab-dashboard").classList.add("active");
-
-    render();
-    toast(fromSignup ? `Compte personnel créé • Code : ${ensureAccountCode(storedUser)}` : (`Connexion réussie • Solde : ${fmt(storedUser.balance || 0)}`));
-    saveRemoteDb(state);
-  }
-
-  function loginUser() {
-    const rawIdentifier = document.getElementById("loginIdentifier").value.trim();
-    const password = document.getElementById("loginPassword").value.trim();
-
-    if (!rawIdentifier) {
-      toast("Entrez votre numéro ou votre e-mail.");
-      return;
-    }
-
-    const candidates = mergeUsersList(state.users || [], loadLocalUsers());
-    state.users = candidates;
-
-    const found = findMatchingUser(candidates, rawIdentifier, password);
-    if (found) {
-      activateSessionForUser(found, false);
-      return;
-    }
-
-    toast("Aucun compte trouvé avec ce numéro ou cet e-mail. Vérifie ou clique sur S'inscrire.");
-  }
-
-  function createAccount() {
-    const name = document.getElementById("regName").value.trim();
-    const email = document.getElementById("regEmail").value.trim();
-    const phone = document.getElementById("regPhone").value.trim();
-    const country = document.getElementById("regCountry").value;
-    const password = document.getElementById("regPassword").value.trim();
-
-    if (!name || !email || !phone || !password) {
-      toast("Entrez votre nom, votre e-mail, votre numéro et votre mot de passe.");
-      return;
-    }
-
-    state.users = mergeUsersList(state.users || [], loadLocalUsers());
-
-    const phoneDigits = normalizePhone(phone);
-    const existingByPhoneOrEmail = (state.users || []).find(u =>
-      (phoneDigits && normalizePhone(u.phone) === phoneDigits) ||
-      (u.email || "").trim().toLowerCase() === email.toLowerCase()
-    );
-    if (existingByPhoneOrEmail) {
-      activateSessionForUser(existingByPhoneOrEmail, false);
-      toast("Connexion effectuée sur votre compte personnel existant.");
-      return;
-    }
-
-    const newId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    const accountCode = generateAccountCode(newId);
-    const newUser = {
-      id: newId,
-      accountCode,
-      name,
-      email,
-      phone,
-      country,
-      password,
-      linkedProvider: "",
-      linkedNumber: "",
-      isLinked: false,
-      sentToService: false,
-      desiredAmount: 0,
-      idFrontPhoto: "",
-      idBackPhoto: "",
-      active: false,
-      balance: 0,
-      lockedCapital: 0,
-      cycleActivatedOnce: false,
-      cycleActive: false,
-      cycleDaysDone: 0,
-      lastCreditTimestamp: null,
-      lastDailyGainDayKey: "",
-      lastBenefitDayKey: "",
-      benefitsEarned: 0,
-      lastPaidDate: "",
-      refBalance: 0,
-      contributed: 0,
-      currentTurnPot: 0,
-      paidCurrentTurn: false,
-      withdrewCurrentTurn: false,
-      withdrawalContributorId: null,
-      withdrawalAmount: 0,
-      withdrawalRequestedAt: "",
-      withdrawalRejectionNotice: ""
-    };
-
-    state.users.push(newUser);
-    saveLocalUsers(state.users);
-
-    document.getElementById("regName").value = "";
-    document.getElementById("regEmail").value = "";
-    document.getElementById("regPhone").value = "";
-    document.getElementById("regPassword").value = "";
-
-    activateSessionForUser(newUser, true);
-  }
-
-  function openTab(tab) {
-    ["dashboard", "link", "contribute", "referral", "history", "profile", "support", "whatchat"].forEach(t => {
-      document.getElementById("sec-" + t).classList.add("hidden");
-      document.getElementById("tab-" + t).classList.remove("active");
-    });
-    document.getElementById("sec-" + tab).classList.remove("hidden");
-    document.getElementById("tab-" + tab).classList.add("active");
-    render();
-  }
-
-  function saveLinkedAccount() {
-    const provider = document.getElementById("linkProvider").value;
-    const number = document.getElementById("linkNumber").value.trim();
-    if (!number) {
-      toast("Entrez votre numéro personnel à lier.");
-      return;
-    }
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
-    me.linkedProvider = provider;
-    me.linkedNumber = number;
-    me.isLinked = true;
-    saveAutoLoginSession(me);
-    openTab("contribute");
-    toast("Compte personnel lié !");
-    saveRemoteDb(state);
-  }
-
-  function selectPresetAmount(val) {
-    const inp = document.getElementById("desiredAmountInput");
-    if (inp) {
-      inp.value = String(val);
-    }
-    refreshTwentyPercentPreview();
-  }
-
-  function refreshTwentyPercentPreview() {
-    const amt = Number(document.getElementById("desiredAmountInput")?.value || 0);
-    const gain20 = Math.round(amt * 0.2);
-    const el = document.getElementById("twentyPctPreview");
-    if (el) el.textContent = fmt(gain20);
-    const kycAmt = document.getElementById("kycAmountLabel");
-    const kycGain = document.getElementById("kycGainLabel");
-    if (kycAmt) kycAmt.textContent = fmt(amt);
-    if (kycGain) kycGain.textContent = fmt(gain20);
-
-    document.querySelectorAll(".preset-btn").forEach(btn => {
-      const btnVal = Number((btn.textContent || "").replace(/[^0-9]/g, ""));
-      btn.classList.toggle("active", btnVal > 0 && amt === btnVal);
-    });
-  }
-
-  function openKycVerificationPage() {
-    const amt = Number(document.getElementById("desiredAmountInput")?.value || 0);
-    if (!amt || amt < MIN_ACTIVATION_AMOUNT) {
-      toast("Le montant doit être d'au moins 10 000 F (10 000, 20 000, 30 000, 40 000, 50 000 F...).");
-      return;
-    }
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
-    if (!me.isLinked) {
-      toast("Lie d’abord ton compte de paiement personnel.");
-      openTab("link");
-      return;
-    }
-    me.desiredAmount = amt;
-    if (me.idFrontPhoto) tempIdFront = me.idFrontPhoto;
-    if (me.idBackPhoto) tempIdBack = me.idBackPhoto;
-
-    const frontImg = document.getElementById("idFrontPreview");
-    const backImg = document.getElementById("idBackPreview");
-    if (tempIdFront && frontImg) {
-      frontImg.src = tempIdFront;
-      frontImg.classList.remove("hidden");
-    }
-    if (tempIdBack && backImg) {
-      backImg.src = tempIdBack;
-      backImg.classList.remove("hidden");
-    }
-
-    refreshTwentyPercentPreview();
-    const box = document.getElementById("kycVerificationBox");
-    box.classList.remove("hidden");
-    box.scrollIntoView({ behavior: "smooth" });
-    saveRemoteDb(state);
-  }
-
-  function openKycFromService() {
-    openTab("contribute");
-    const inp = document.getElementById("desiredAmountInput");
-    if (inp && Number(inp.value || 0) < MIN_ACTIVATION_AMOUNT) {
-      inp.value = "10000";
-    }
-    openKycVerificationPage();
-  }
-
-  function closeKycVerificationPage() {
-    document.getElementById("kycVerificationBox").classList.add("hidden");
-  }
-
-  function persistUserKycPhotos(me, frontData, backData, amtOverride = null) {
-    if (!me) return;
-    const code = ensureAccountCode(me);
-    const amt = Number(amtOverride || me.desiredAmount || document.getElementById("desiredAmountInput")?.value || 0);
-    if (frontData) me.idFrontPhoto = frontData;
-    if (backData) me.idBackPhoto = backData;
-    if (!state.kycSubmissions) state.kycSubmissions = {};
-    state.kycSubmissions[me.id] = {
-      userId: me.id,
-      accountCode: code,
-      name: me.name,
-      phone: me.phone,
-      email: me.email,
-      country: me.country || "",
-      linkedProvider: me.linkedProvider || "",
-      linkedNumber: me.linkedNumber || me.phone || "",
-      amount: amt,
-      gain20: Math.round(amt * 0.2),
-      frontPhoto: me.idFrontPhoto || frontData || "",
-      backPhoto: me.idBackPhoto || backData || "",
-      sentToService: Boolean(me.sentToService),
-      updatedAt: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
-    };
-    saveRemoteDb(state);
-  }
-
-  async function handleIdPhoto(event, side) {
-    const file = event.target.files?.[0];
+  async function previewSelectedIdPhoto(side) {
+    const inputEl = document.getElementById(side === "front" ? "idFrontInput" : "idBackInput");
+    const boxEl = document.getElementById(side === "front" ? "idFrontPreviewBox" : "idBackPreviewBox");
+    const imgEl = document.getElementById(side === "front" ? "idFrontPreviewImg" : "idBackPreviewImg");
+    const file = inputEl && inputEl.files ? inputEl.files[0] : null;
     if (!file) return;
-    const me = state.users.find(u => u.id === state.currentUserId);
-    const compressedDataUrl = await compressImageFile(file, 480, 0.45);
-    if (!compressedDataUrl) {
-      toast("Impossible de lire cette image, réessaie.");
+    const dataUrl = await compressImageFileToDataUrl(file);
+    if (!dataUrl) {
+      toast("Impossible de charger l'aperçu.");
       return;
     }
-    if (side === "front") {
-      tempIdFront = compressedDataUrl;
-      const img = document.getElementById("idFrontPreview");
-      img.src = tempIdFront;
-      img.classList.remove("hidden");
-      persistUserKycPhotos(me, tempIdFront, tempIdBack);
-      toast("Photo recto (devant) enregistrée.");
-    } else {
-      tempIdBack = compressedDataUrl;
-      const img = document.getElementById("idBackPreview");
-      img.src = tempIdBack;
-      img.classList.remove("hidden");
-      persistUserKycPhotos(me, tempIdFront, tempIdBack);
-      toast("Photo verso (derrière) enregistrée.");
-    }
+    if (side === "front") draftFrontPhoto = dataUrl;
+    else draftBackPhoto = dataUrl;
+    imgEl.src = dataUrl;
+    boxEl.classList.remove("hidden");
+    toast(side === "front" ? "Aperçu Recto prêt" : "Aperçu Verso prêt");
   }
 
-  function finalizeKycAndSendToService() {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
-    const frontVal = tempIdFront || me.idFrontPhoto || "";
-    const backVal = tempIdBack || me.idBackPhoto || "";
-    if (!frontVal || !backVal) {
-      toast("Prends ou ajoute les photos du devant et du derrière de la pièce d’identité.");
+  async function submitPaymentToAdmin() {
+    const u = getCurrentUser();
+    if (!u) return;
+    if (!u.isLinked || !u.linkedNumber) {
+      toast("Lie d'abord ton compte personnel sur l'Accueil.");
+      switchUserTab("home");
       return;
     }
-    const amt = Number(me.desiredAmount || document.getElementById("desiredAmountInput")?.value || 0);
-    if (!amt || amt < MIN_ACTIVATION_AMOUNT) {
-      toast("Le montant doit être d'au moins 10 000 F.");
+    const amt = Number(document.getElementById("payAmountInput").value || 0);
+    if (!amt || amt < 100) {
+      toast("Écris un montant valide à faire valider.");
       return;
     }
 
-    const code = ensureAccountCode(me);
-    const gain20 = Math.round(amt * 0.2);
-    me.accountCode = code;
-    me.desiredAmount = amt;
-    me.idFrontPhoto = frontVal;
-    me.idBackPhoto = backVal;
-    me.sentToService = true;
-    persistUserKycPhotos(me, frontVal, backVal, amt);
+    const frontFile = document.getElementById("idFrontInput").files[0];
+    const backFile = document.getElementById("idBackInput").files[0];
+    const frontPhoto = frontFile ? (await compressImageFileToDataUrl(frontFile) || draftFrontPhoto) : draftFrontPhoto;
+    const backPhoto = backFile ? (await compressImageFileToDataUrl(backFile) || draftBackPhoto) : draftBackPhoto;
 
-    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    state.history.unshift({
-      userId: me.id,
-      text: `Dossier [${code}] + pièce d'identité (recto/verso) envoyé au service • Demande : ${fmt(amt)} (20 % dès demain : ${fmt(gain20)})`,
-      time: now
-    });
-    state.support.push({
-      sender: me.name,
-      userId: me.id,
-      accountCode: code,
-      isService: false,
-      text: `[${code}] Pièce d'identité (recto/verso) envoyée au service • Demande de dépôt : ${fmt(amt)} • 20 % dès demain : ${fmt(gain20)} • Tél : ${me.phone} • ${me.linkedProvider || "Mobile Money"} (${me.linkedNumber || me.phone}).`,
-      time: now
-    });
-
-    document.getElementById("kycVerificationBox").classList.add("hidden");
-    openTab("support");
-    toast(`Envoyé au service [${code}] • En attente du dépôt de l'administrateur`);
-    saveRemoteDb(state);
-  }
-
-  function isExcludedUser(userId) {
-    return Array.isArray(state.excludedContributorIds) && state.excludedContributorIds.includes(userId);
-  }
-
-  function isTenDaysOrMore(user) {
-    return Boolean(user && Number(user.cycleDaysDone || 0) >= MIN_WITHDRAW_AND_CONTRIB_DAYS);
-  }
-
-  function getAllowedPayersForWithdrawer(withdrawerId) {
-    const others = (state.users || []).filter(u => u.id !== withdrawerId && !isExcludedUser(u.id));
-    const activeOthers = others.filter(u => u.active);
-    return activeOthers.length ? activeOthers : others;
-  }
-
-  function getDifferentTenDayMembers(activeUsers, currentUserId) {
-    const eligible = activeUsers.filter(u =>
-      u.id !== currentUserId &&
-      !isExcludedUser(u.id) &&
-      isTenDaysOrMore(u)
-    );
-    if (eligible.length <= 1) return eligible;
-    const withoutLast = eligible.filter(u => u.id !== state.lastBeneficiaryId);
-    return withoutLast.length ? withoutLast : eligible;
-  }
-
-  function findPayerForWithdrawer(me, consumeProgrammed = false) {
-    const allowedPayers = getAllowedPayersForWithdrawer(me.id);
-
-    if (!consumeProgrammed && me.withdrawalContributorId && !isExcludedUser(me.withdrawalContributorId)) {
-      const existing = allowedPayers.find(u => u.id === me.withdrawalContributorId);
-      if (existing) return existing;
+    if (!frontPhoto || !backPhoto) {
+      toast("Prends ou sélectionne le recto et le verso et vérifie l'aperçu avant d'envoyer.");
+      return;
     }
 
-    const specificId = state.programmedContributors && state.programmedContributors[me.id];
-    if (specificId && specificId !== me.id && !isExcludedUser(specificId)) {
-      const specificUser = allowedPayers.find(u => u.id === specificId);
-      if (specificUser) {
-        if (consumeProgrammed) {
-          delete state.programmedContributors[me.id];
-        }
-        return specificUser;
+    const btn = document.getElementById("btnSubmitPayment");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Envoi...";
+    }
+
+    try {
+      const nowTime = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const nowDateStr = new Date().toLocaleDateString("fr-FR") + " à " + nowTime;
+      const code = ensureAccountCode(u);
+
+      u.desiredAmount = amt;
+      u.sentToService = true;
+      u.idFrontPhoto = frontPhoto;
+      u.idBackPhoto = backPhoto;
+      u.paymentDecision = null;
+
+      const submissionRecord = {
+        userId: u.id,
+        userName: u.name,
+        accountCode: code,
+        phone: u.phone || "",
+        email: u.email || "",
+        country: u.country || "",
+        linkedProvider: u.linkedProvider || "",
+        linkedNumber: u.linkedNumber || "",
+        amount: amt,
+        frontPhoto,
+        backPhoto,
+        status: "En attente",
+        submittedAt: nowDateStr,
+        time: nowTime
+      };
+
+      if (!state.paymentSubmissions) state.paymentSubmissions = {};
+      if (!state.kycSubmissions) state.kycSubmissions = {};
+      state.paymentSubmissions[u.id] = submissionRecord;
+      state.kycSubmissions[u.id] = submissionRecord;
+
+      if (state.paymentDecisions && state.paymentDecisions[u.id]) {
+        delete state.paymentDecisions[u.id];
+      }
+
+      state.support.push({
+        userId: u.id,
+        sender: u.name,
+        accountCode: code,
+        isService: false,
+        text: `[${code}] En attente • Montant : ${fmt(amt)} • Tél : ${u.phone} • ${u.linkedProvider} (${u.linkedNumber}).`,
+        time: nowTime
+      });
+
+      state.history.unshift({
+        userId: u.id,
+        text: `[${code}] Paiement de ${fmt(amt)} envoyé — En attente`,
+        time: nowTime
+      });
+
+      await saveDb(state);
+      renderApp();
+      toast(`Paiement de ${fmt(amt)} envoyé — En attente.`);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Envoyer mon paiement à l'administrateur";
       }
     }
+  }
 
-    const nextId = state.programmedNextContributorId;
-    if (nextId && nextId !== me.id && !isExcludedUser(nextId)) {
-      const nextUser = allowedPayers.find(u => u.id === nextId);
-      if (nextUser) {
-        return nextUser;
-      }
+  function dismissAdminDecision() {
+    const u = getCurrentUser();
+    if (!u) return;
+    u.paymentDecision = null;
+    if (state.paymentDecisions && state.paymentDecisions[u.id]) {
+      delete state.paymentDecisions[u.id];
     }
-
-    if (!allowedPayers.length) return null;
-    const nonLast = allowedPayers.filter(u => u.id !== state.lastBeneficiaryId);
-    return (nonLast.length ? nonLast : allowedPayers)[0];
+    saveDb(state);
+    renderApp();
   }
 
-  function getAssignedWithdrawalForPayer(payerId) {
-    if (!payerId || isExcludedUser(payerId)) return null;
-    return (state.users || []).find(u =>
-      u.id !== payerId &&
-      Number(u.withdrawalAmount || 0) > 0 &&
-      u.withdrawalContributorId === payerId
-    ) || null;
-  }
-
-  function withdrawAfterTenDays() {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
-
-    if (Number(me.cycleDaysDone || 0) < MIN_WITHDRAW_AND_CONTRIB_DAYS) {
-      toast(`Retrait bloqué : attends ${MIN_WITHDRAW_AND_CONTRIB_DAYS} jours (${Number(me.cycleDaysDone || 0)}/10 jours).`);
+  function requestWithdrawal() {
+    const u = getCurrentUser();
+    if (!u) return;
+    if (Number(u.cycleDaysDone || 0) < 10) {
+      toast(`Retrait disponible après 10 jours (${Number(u.cycleDaysDone || 0)}/10 jours).`);
+      return;
+    }
+    if (Number(u.withdrawalAmount || 0) > 0) {
+      toast("Tu as déjà un retrait en cours.");
+      return;
+    }
+    const amt = Number(document.getElementById("withdrawAmountInput").value || 0);
+    if (amt <= 0 || amt > Number(u.balance || 0)) {
+      toast("Montant invalide ou solde insuffisant.");
       return;
     }
 
-    const currentAvailable = Math.max(0, Number(me.balance || 0));
-    if (currentAvailable <= 0) {
-      toast("Ton solde disponible est à 0 F.");
-      return;
+    const excludedIds = Array.isArray(state.excludedContributorIds) ? state.excludedContributorIds : [];
+    const candidates = (state.users || []).filter(p => p.id !== u.id && !excludedIds.includes(p.id));
+    let payer = null;
+    if (state.programmedNextContributorId) {
+      payer = candidates.find(c => c.id === state.programmedNextContributorId) || null;
+    }
+    if (!payer && candidates.length) {
+      payer = candidates[0];
     }
 
-    const payer = findPayerForWithdrawer(me, true);
-    const reqTime = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    const code = ensureAccountCode(me);
+    const nowTime = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    u.balance = Number(u.balance || 0) - amt;
+    u.withdrawalAmount = amt;
+    u.withdrawalContributorId = payer ? payer.id : null;
+    u.withdrawalRequestedAt = nowTime;
 
-    me.withdrawalContributorId = payer ? payer.id : null;
-    me.withdrawalAmount = currentAvailable;
-    me.withdrawalRequestedAt = reqTime;
-    me.withdrawalRejectionNotice = "";
-    me.withdrewCurrentTurn = true;
-    if (payer) {
-      state.lastBeneficiaryId = payer.id;
-    }
-
-    state.activeWithdrawals = buildActiveWithdrawalsFromUsers(state.users, state.activeWithdrawals);
-
-    if (!Array.isArray(state.withdrawalLogs)) state.withdrawalLogs = [];
     state.withdrawalLogs.unshift({
-      id: "wd_" + Date.now(),
-      userId: me.id,
-      userName: me.name,
-      accountCode: code,
-      amount: currentAvailable,
+      userId: u.id,
+      userName: u.name,
+      accountCode: ensureAccountCode(u),
+      amount: amt,
       contributorId: payer ? payer.id : null,
-      contributorName: payer ? payer.name : "Membre désigné",
+      contributorName: payer ? payer.name : "En cours d'attribution",
       status: "En cours",
-      time: reqTime
+      time: nowTime
     });
 
     state.history.unshift({
-      userId: me.id,
-      text: `Retrait lancé à ${reqTime} (${fmt(currentAvailable)}) • Cotisant assigné : ${payer ? payer.name : "en attente"}`,
-      time: reqTime
+      userId: u.id,
+      text: `Demande de retrait de ${fmt(amt)} lancée${payer ? ` (Cotisant : ${payer.name} • ${payer.phone || ""})` : ""}`,
+      time: nowTime
     });
 
-    render();
-    toast(payer
-      ? `Retrait de ${fmt(currentAvailable)} lancé • Cotisant assigné : ${payer.name}`
-      : `Retrait de ${fmt(currentAvailable)} lancé à ${reqTime}`);
-    saveRemoteDb(state);
+    saveDb(state);
+    renderApp();
+    toast("Retrait lancé !");
   }
 
-  function fulfillAssignedWithdrawalAsPayer(withdrawerId) {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
-    if (isExcludedUser(me.id)) {
-      toast("Ton compte est réglé sur « Ne doit jamais cotiser ».");
-      return;
-    }
-    const withdrawer = (state.users || []).find(u => u.id === withdrawerId);
-    if (!withdrawer || withdrawer.withdrawalContributorId !== me.id) {
-      toast("Ce retrait n'est plus assigné à ton compte.");
-      return;
-    }
-    const amt = Number(withdrawer.withdrawalAmount || 0);
-    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  function sendUserSupportMsg() {
+    const u = getCurrentUser();
+    const inp = document.getElementById("userSupportInput");
+    const txt = inp.value.trim();
+    if (!u || !txt) return;
+    const nowTime = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    const msg = {
+      id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      userId: u.id,
+      accountCode: ensureAccountCode(u),
+      sender: u.name,
+      isService: false,
+      text: txt,
+      time: nowTime
+    };
+    if (!Array.isArray(state.support)) state.support = [];
+    state.support.push(msg);
+    if (!state.supportThreads) state.supportThreads = {};
+    if (!Array.isArray(state.supportThreads[u.id])) state.supportThreads[u.id] = [];
+    state.supportThreads[u.id].push(msg);
+    inp.value = "";
+    saveDb(state);
+    renderApp();
+    toast("Message envoyé à l'administrateur.");
+  }
 
-    me.contributed = Number(me.contributed || 0) + amt;
-    withdrawer.withdrawalContributorId = null;
-    withdrawer.withdrawalAmount = 0;
-    withdrawer.withdrawalRequestedAt = "";
-    withdrawer.withdrawalRejectionNotice = "";
-    state.lastBeneficiaryId = me.id;
-    state.activeWithdrawals = buildActiveWithdrawalsFromUsers(state.users, state.activeWithdrawals);
-
-    if (Array.isArray(state.withdrawalLogs)) {
-      state.withdrawalLogs = state.withdrawalLogs.map(log =>
-        log.userId === withdrawer.id && log.status === "En cours"
-          ? { ...log, status: "Cotisé par " + me.name }
-          : log
-      );
-    }
-
-    state.history.unshift({
-      userId: me.id,
-      text: `Tu as cotisé ${fmt(amt)} pour le retrait de ${withdrawer.name} (${withdrawer.linkedNumber || withdrawer.phone || ""})`,
-      time: now
+  function sendUserGroupMsg() {
+    const u = getCurrentUser();
+    const inp = document.getElementById("userGroupInput");
+    const txt = inp.value.trim();
+    if (!u || !txt) return;
+    const nowTime = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    state.group.push({
+      sender: `${u.name} (${ensureAccountCode(u)})`,
+      isService: false,
+      text: txt,
+      time: nowTime
     });
-    state.history.unshift({
-      userId: withdrawer.id,
-      text: `${me.name} a validé sa cotisation de ${fmt(amt)} pour ton retrait`,
-      time: now
-    });
-
-    render();
-    toast(`Cotisation de ${fmt(amt)} envoyée pour ${withdrawer.name} !`);
-    saveRemoteDb(state);
+    inp.value = "";
+    saveDb(state);
+    renderApp();
   }
 
-  function renderAssignedPayerAlert(me) {
-    const box = document.getElementById("assignedPayerAlertBox");
-    if (!box) return;
-    const wd = getAssignedWithdrawalForPayer(me.id);
-    if (!wd) {
-      box.classList.add("hidden");
-      box.innerHTML = "";
-      return;
-    }
-
-    const amt = Number(wd.withdrawalAmount || 0);
-    const wdAcct = wd.linkedNumber || wd.phone || "Non renseigné";
-    const wdPhoneClean = wdAcct.replace(/\s+/g, "");
-
-    box.classList.remove("hidden");
-    box.innerHTML = `
-      <span class="badge badge-rose">Retrait assigné à toi • À cotiser aujourd'hui</span>
-      <h2 style="font-size:1.08rem;margin-top:6px;color:var(--black);">
-        ${wd.name} a lancé un retrait (${fmt(amt)}) — aujourd'hui c'est à toi de cotiser pour ${wd.name} !
-      </h2>
-      <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:4px;">
-        Heure de lancement : <strong>${wd.withdrawalRequestedAt || "—"}</strong> • Envoie la cotisation à <strong>${wd.name}</strong>.
-      </p>
-      <div class="match-block">
-        <div><strong>Bénéficiaire du retrait :</strong> ${wd.name} (${ensureAccountCode(wd)})</div>
-        <div><strong>E-mail :</strong> ${wd.email || "Non renseigné"}</div>
-        <div><strong>Compte / Numéro à payer :</strong> <strong style="color:var(--rose-dark);">${wdAcct}</strong> (${wd.linkedProvider || "Mobile Money"})</div>
-        <div><strong>Montant à cotiser aujourd'hui :</strong> <strong style="color:var(--rose-dark);">${fmt(amt)}</strong></div>
-      </div>
-      <div class="grid-2" style="margin-top:10px;">
-        <a class="btn btn-black btn-sm" href="tel:${wdPhoneClean}">📞 Appeler ${wd.name}</a>
-        <button class="btn btn-rose btn-sm" onclick="fulfillAssignedWithdrawalAsPayer('${wd.id}')">
-          ✅ J'ai cotisé ${fmt(amt)} pour ${wd.name}
-        </button>
-      </div>`;
-  }
-
-  function renderCommunityWithdrawalsBox(me) {
-    const box = document.getElementById("communityWithdrawalsBox");
-    if (!box) return;
-
-    const openWithdrawals = (state.users || []).filter(u => Number(u.withdrawalAmount || 0) > 0);
-    const recentLogs = (state.withdrawalLogs || []).slice(0, 5);
-
-    if (!openWithdrawals.length && !recentLogs.length) {
-      box.classList.add("hidden");
-      box.innerHTML = "";
-      return;
-    }
-
-    box.classList.remove("hidden");
-    const activeHtml = openWithdrawals.length ? openWithdrawals.map(wd => {
-      const payer = (state.users || []).find(p => p.id === wd.withdrawalContributorId);
-      const isMePayer = payer && payer.id === me.id;
-      const isMeWithdrawer = wd.id === me.id;
-      const amt = Number(wd.withdrawalAmount || 0);
-      const payerLabel = isMePayer
-        ? `<strong style="color:var(--rose-dark);">TOI (${payer.name}) — c'est à toi de cotiser aujourd'hui</strong>`
-        : (payer ? `<strong>${payer.name}</strong> (${ensureAccountCode(payer)})` : "<strong>Membre désigné</strong>");
-
-      return `
-        <div class="community-wd-item">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong>${wd.name} ${isMeWithdrawer ? "(Toi)" : ""}</strong>
-            <span class="badge badge-rose">Retrait : ${fmt(amt)}</span>
-          </div>
-          <div style="margin-top:4px;color:var(--ink-soft);">
-            Cotisant assigné : ${payerLabel} • Lancé à <strong>${wd.withdrawalRequestedAt || "—"}</strong>
-          </div>
-          <div style="margin-top:4px;font-size:0.8rem;">
-            Compte bénéficiaire : <strong>${wd.linkedNumber || wd.phone || "—"}</strong> (${wd.linkedProvider || "Mobile Money"})
-          </div>
-          ${isMePayer && !isMeWithdrawer ? `
-            <button class="btn btn-rose btn-sm" style="margin-top:8px;" onclick="fulfillAssignedWithdrawalAsPayer('${wd.id}')">
-              ✅ Cotiser ${fmt(amt)} pour ${wd.name}
-            </button>` : ""}
-        </div>`;
-    }).join("") : `<p style="font-size:0.82rem;color:var(--ink-soft);">Aucun retrait en attente de cotisation en ce moment.</p>`;
-
-    const historyHtml = recentLogs.length ? `
-      <div style="margin-top:12px;">
-        <div style="font-size:0.78rem;font-weight:800;color:var(--ink-soft);margin-bottom:4px;">SUIVI DES RETRAITS DES MEMBRES</div>
-        ${recentLogs.map(log => `
-          <div class="row-line">
-            <span><strong>${log.userName}</strong> a lancé un retrait de <strong>${fmt(log.amount)}</strong> • Cotisant : <strong>${log.contributorName || "Membre"}</strong> (${log.status || "En cours"})</span>
-            <span style="font-size:0.75rem;color:var(--ink-soft);">${log.time || ""}</span>
-          </div>`).join("")}
-      </div>` : "";
-
-    box.innerHTML = `
-      <span class="badge badge-ok">Visibilité Membres • Tontine</span>
-      <h2 style="font-size:1.05rem;margin-top:6px;">Retraits lancés par les membres</h2>
-      <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:2px;">
-        Chaque retrait lancé désigne un membre cotisant et reste visible par la communauté.
-      </p>
-      ${activeHtml}
-      ${historyHtml}`;
-  }
-
-  function renderWithdrawalMatchBox(me) {
-    if (!me.withdrawalContributorId && Number(me.withdrawalAmount || 0) <= 0) return "";
-    const payer = (state.users || []).find(u => u.id === me.withdrawalContributorId && !isExcludedUser(u.id));
-    const amt = Number(me.withdrawalAmount || 0);
-    const reqAt = me.withdrawalRequestedAt || "—";
-    const myEmail = me.email || "Non renseigné";
-    const myAcct = me.linkedNumber || me.phone || "Non renseigné";
-
-    const payerBlock = payer
-      ? `
-        <div class="match-block">
-          <div style="font-weight:800;color:var(--rose-dark);margin-bottom:4px;">Membre cotisant désigné pour ton retrait</div>
-          <div><strong>Nom :</strong> ${payer.name} (${ensureAccountCode(payer)})</div>
-          <div><strong>E-mail :</strong> ${payer.email || "Non renseigné"}</div>
-          <div><strong>Compte :</strong> ${payer.linkedNumber || payer.phone || "—"} (${payer.linkedProvider || "Mobile Money"})</div>
-        </div>`
-      : `
-        <div class="match-block">
-          <div><strong>Statut :</strong> Retrait lancé à <strong>${reqAt}</strong> • Visible par les membres.</div>
-        </div>`;
-
-    const payerPhoneClean = payer ? ((payer.linkedNumber || payer.phone || "").replace(/\s+/g, "")) : "";
-
-    return `
-      <div class="match-card">
-        <span class="badge badge-ok">Ton retrait • Lancé à ${reqAt}</span>
-        <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:6px;">
-          Montant du retrait : <strong style="color:var(--rose-dark);">${fmt(amt)}</strong>
-        </p>
-
-        ${payerBlock}
-
-        <div class="match-block">
-          <div style="font-weight:800;color:var(--black);margin-bottom:4px;">Toi (Bénéficiaire du retrait)</div>
-          <div><strong>Ton nom :</strong> ${me.name} (${ensureAccountCode(me)})</div>
-          <div><strong>Ton e-mail :</strong> ${myEmail}</div>
-          <div><strong>Ton compte :</strong> ${myAcct} (${me.linkedProvider || "Mobile Money"})</div>
-        </div>
-
-        ${payer ? `<div style="margin-top:10px;"><a class="btn btn-black btn-sm" style="width:100%;" href="tel:${payerPhoneClean}">📞 Appeler ${payer.name}</a></div>` : ""}
-      </div>`;
-  }
-
-  function getEligibleTenDayRecipient(activeUsers, currentUserId, preferredBenId) {
-    if (state.programmedNextContributorId && state.programmedNextContributorId !== currentUserId && !isExcludedUser(state.programmedNextContributorId)) {
-      const progUser = activeUsers.find(u => u.id === state.programmedNextContributorId);
-      if (progUser) return progUser;
-    }
-    const pool = getDifferentTenDayMembers(activeUsers, currentUserId);
-    if (!pool.length) return null;
-    if (preferredBenId && !isExcludedUser(preferredBenId) && pool.some(c => c.id === preferredBenId)) {
-      return pool.find(c => c.id === preferredBenId);
-    }
-    return pool[0];
-  }
-
-  function sendDirectPaymentToMember(recipientId, amt) {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    const activeUsers = state.users.filter(u => u.active);
-    if (!me || !me.active) return;
-
-    const target = activeUsers.find(u => u.id === recipientId);
-    if (!target || target.id === me.id || isExcludedUser(target.id)) {
-      toast("Aucun membre différent éligible disponible.");
-      return;
-    }
-
-    target.balance = Math.max(0, Number(target.balance || 0)) + amt;
-    target.currentTurnPot = Number(target.currentTurnPot || 0) + amt;
-    me.contributed = Number(me.contributed || 0) + amt;
-
-    state.lastBeneficiaryId = target.id;
-    const remainingPool = getDifferentTenDayMembers(activeUsers, me.id);
-    state.beneficiaryId = remainingPool.length ? remainingPool[0].id : null;
-
-    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    state.history.unshift({
-      userId: me.id,
-      text: `Cotisation directe de ${fmt(amt)} pour ${target.name} (${target.email || "e-mail non renseigné"})`,
-      time: now
-    });
-    render();
-    toast(`Cotisation de ${fmt(amt)} envoyée pour ${target.name} !`);
-    saveRemoteDb(state);
-  }
-
-  function copyRef() {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    const link = getReferralUrl(me ? me.id : "user");
+  function copyReferralLink() {
+    const link = document.getElementById("referralLinkBox").value.trim();
+    if (!link) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(link).then(() => toast("Lien copié !")).catch(() => fallbackCopy(link));
     } else {
@@ -1958,387 +1537,295 @@
     }
   }
 
-  function shareRef() {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    const link = getReferralUrl(me ? me.id : "user");
+  function fallbackCopy(text) {
+    const el = document.getElementById("referralLinkBox");
+    el.focus();
+    el.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    toast("Lien copié !");
+  }
+
+  async function shareReferralLink() {
+    const link = document.getElementById("referralLinkBox").value.trim();
+    const shareText = `Rejoins TontiPay avec mon lien de parrainage : ${link}`;
     if (navigator.share) {
-      navigator.share({
-        title: "TontiPay — Lien de parrainage",
-        text: "Rejoins TontiPay avec mon lien de parrainage :",
-        url: link
-      }).catch(() => {});
-    } else {
-      copyRef();
+      try {
+        await navigator.share({ title: "TontiPay", text: shareText, url: link });
+        return;
+      } catch (_) {}
     }
+    copyReferralLink();
+    toast("Lien prêt à être collé et partagé !");
   }
 
-  function updateContactProfile() {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
-    me.email = document.getElementById("profEmail").value.trim() || me.email;
-    me.phone = document.getElementById("profPhone").value.trim() || me.phone;
-    saveAutoLoginSession(me);
-    render();
-    toast("Coordonnées personnelles enregistrées.");
-    saveRemoteDb(state);
-  }
+  function renderApp() {
+    if (isRendering) return;
+    isRendering = true;
+    try {
+      const u = getCurrentUser();
+      const authSec = document.getElementById("authSection");
+      const appSec = document.getElementById("appSection");
+      const topArea = document.getElementById("topbarUserArea");
+      const bottomNav = document.getElementById("bottomNav");
 
-  function sendSupportMsg() {
-    const inp = document.getElementById("supportInput");
-    const txt = inp.value.trim();
-    if (!txt) return;
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
-    const code = ensureAccountCode(me);
-    me.accountCode = code;
-    me.sentToService = true;
-    persistUserKycPhotos(me, me.idFrontPhoto || tempIdFront, me.idBackPhoto || tempIdBack);
-    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    state.support.push({
-      sender: me.name,
-      userId: me.id,
-      accountCode: code,
-      isService: false,
-      text: `[${code} • ${me.phone}] ${txt}`,
-      time: now
-    });
-    inp.value = "";
-    render();
-    toast("Message envoyé au service (" + code + ")");
-    saveRemoteDb(state);
-  }
+      if (!u) {
+        authSec.classList.remove("hidden");
+        appSec.classList.add("hidden");
+        topArea.classList.add("hidden");
+        bottomNav.classList.add("hidden");
+        return;
+      }
 
-  function sendGroupMsg() {
-    const inp = document.getElementById("groupInput");
-    const txt = inp.value.trim();
-    if (!txt) return;
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
-    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    state.group.push({ sender: me.name, userId: me.id, isService: false, text: txt, time: now });
-    inp.value = "";
-    render();
-    saveRemoteDb(state);
-  }
+      if (applyDailyGainIfEligible(u)) {
+        saveDb(state);
+      }
 
-  function render() {
-    processAutomatic24hCredits();
-    const resolvedUid = resolveAutoLoginUserId(state.users);
-    if (resolvedUid && !state.currentUserId) {
-      state.currentUserId = resolvedUid;
-    }
-    const me = state.users.find(u => u.id === state.currentUserId);
+      authSec.classList.add("hidden");
+      appSec.classList.remove("hidden");
+      topArea.classList.remove("hidden");
+      bottomNav.classList.remove("hidden");
 
-    if (!me) {
-      document.getElementById("authScreen").classList.remove("hidden");
-      document.getElementById("appScreen").classList.add("hidden");
-      document.getElementById("fabChat").classList.add("hidden");
-      document.getElementById("loggedHeaderUser").classList.add("hidden");
-      document.getElementById("onboardingModal").classList.add("hidden");
-      return;
-    }
+      if (!safeStorage.getItem(WELCOME_SEEN_KEY)) {
+        document.getElementById("welcomeModal").classList.remove("hidden");
+      }
 
-    saveAutoLoginSession(me);
-    const code = ensureAccountCode(me);
-    const todayKey = getDayKey(Date.now());
-    const currentBal = Math.max(0, Number(me.balance || 0));
-    if (lastSeenBalance !== null && currentBal !== lastSeenBalance) {
-      const diff = currentBal - lastSeenBalance;
-      toast(diff > 0 ? `Dépôt / Crédit reçu : +${fmt(diff)} • Solde : ${fmt(currentBal)}` : `Solde mis à jour : ${fmt(currentBal)}`);
-    }
-    lastSeenBalance = currentBal;
+      const code = ensureAccountCode(u);
+      document.getElementById("topUserName").textContent = u.name;
+      const topBal = document.getElementById("topUserBal");
+      topBal.textContent = `${fmt(u.balance)} • ${u.active ? "Activé" : "Non activé"}`;
+      topBal.className = u.active ? "pill pill-ok" : (Number(u.balance || 0) > 0 ? "pill pill-ok" : "pill pill-warn");
 
-    document.getElementById("authScreen").classList.add("hidden");
-    document.getElementById("appScreen").classList.remove("hidden");
-    document.getElementById("fabChat").classList.remove("hidden");
-    document.getElementById("loggedHeaderUser").classList.remove("hidden");
-    document.getElementById("onboardingModal").classList.toggle("hidden", !showOnboardingAfterSignup);
+      const confirmedPayments = Array.isArray(u.confirmedPayments) ? u.confirmedPayments : [];
+      const latestCredit = confirmedPayments[0] || (u.paymentDecision && u.paymentDecision.status === "validated" ? u.paymentDecision : null);
+      const latestCreditMarker = latestCredit ? String(latestCredit.creditId || `${latestCredit.amount}_${latestCredit.time || ""}`) : "";
+      if (latestCreditMarker && latestCreditMarker !== lastNotifiedCreditId) {
+        lastNotifiedCreditId = latestCreditMarker;
+        safeStorage.setItem("tontipay_last_notified_credit_v8", latestCreditMarker);
+        toast(`Paiement validé : +${fmt(latestCredit.amount || u.balance)} crédités sur ton compte !`);
+      }
 
-    renderAssignedPayerAlert(me);
-    renderCommunityWithdrawalsBox(me);
+      const hasValidatedPayment = confirmedPayments.length > 0 || Number(u.balance || 0) > 0 || Number(u.lockedCapital || 0) > 0;
+      const canActivateNow = !u.active && (Number(u.balance || 0) > 0 || Number(u.lockedCapital || 0) > 0);
 
-    const displayBalance = currentBal;
-    const todayBenefits = Math.max(0, Number(me.benefitsEarned || 0));
-    const depositedCapital = Math.max(0, Number(me.lockedCapital || 0));
-    const displayContributed = Math.max(0, Number(me.contributed || 0));
-    const hasServiceFunds = depositedCapital > 0 || displayBalance > 0;
-    const isDepositedOrActive = Boolean(me.active && hasServiceFunds);
-    const activatedAmountLabel = fmt(depositedCapital > 0 ? depositedCapital : displayBalance);
-
-    document.getElementById("headerUserName").textContent = me.name;
-    document.getElementById("dashAccountCode").textContent = code;
-    const badge = document.getElementById("topStatusBadge");
-    badge.textContent = isDepositedOrActive ? `${fmt(displayBalance)} • Activé` : `${fmt(displayBalance)} • Non activé`;
-    badge.className = isDepositedOrActive ? "badge badge-ok" : "badge badge-warn";
-
-    document.getElementById("dashUserName").textContent = me.name;
-    document.getElementById("dashUserMeta").textContent =
-      `${me.country} • ${me.email || "E-mail non défini"} • Tél : ${me.phone} • ${me.isLinked ? `Compte lié : ${me.linkedProvider} (${me.linkedNumber})` : "Compte non lié"}`;
-
-    const actPill = document.getElementById("dashActivationPill");
-    actPill.textContent = isDepositedOrActive ? "Compte activé" : "Non activé (0 F)";
-    actPill.className = isDepositedOrActive ? "badge badge-ok" : "badge badge-warn";
-
-    const actNotice = document.getElementById("activatedNotice");
-    actNotice.classList.toggle("hidden", !isDepositedOrActive);
-    if (isDepositedOrActive) {
-      actNotice.innerHTML = `Tu as déjà activé ton compte avec cette somme (<strong>${activatedAmountLabel}</strong>) et maintenant chaque jour tu gagnes.`;
-    }
-
-    document.getElementById("linkAlert").classList.toggle("hidden", me.isLinked);
-    document.getElementById("activateAlert").classList.toggle("hidden", !me.isLinked || isDepositedOrActive);
-
-    document.getElementById("statBalance").textContent = fmt(displayBalance);
-    document.getElementById("statBenefits").textContent = fmt(todayBenefits);
-    document.getElementById("statActiveCapital").textContent = fmt(depositedCapital);
-    document.getElementById("statContributed").textContent = fmt(displayContributed);
-
-    const contribBalEl = document.getElementById("contribBalanceVal");
-    if (contribBalEl) contribBalEl.textContent = fmt(displayBalance);
-    const desInp = document.getElementById("desiredAmountInput");
-    if (desInp && !desInp.value) {
-      desInp.value = me.desiredAmount >= MIN_ACTIVATION_AMOUNT ? String(me.desiredAmount) : "10000";
-    }
-    refreshTwentyPercentPreview();
-
-    const daysDone = Number(me.cycleDaysDone || 0);
-    const daysLeftForTen = Math.max(0, MIN_WITHDRAW_AND_CONTRIB_DAYS - daysDone);
-
-    const cycleBox = document.getElementById("cycleBox");
-    cycleBox.classList.toggle("hidden", !isDepositedOrActive && daysDone === 0);
-    if (isDepositedOrActive || daysDone > 0) {
-      const baseForCalc = depositedCapital || displayBalance;
-      const dailyBenefit = baseForCalc > 0 ? Math.max(100, Math.round(baseForCalc * 0.2)) : 0;
-      const lastCreditDayKey = getDayKey(Number(me.lastCreditTimestamp || 0));
-      const alreadyCreditedToday = me.lastDailyGainDayKey === todayKey || lastCreditDayKey === todayKey;
-
-      document.getElementById("todayBenefitsVal").textContent = fmt(todayBenefits);
-      document.getElementById("dailyCreditLockStatus").textContent =
-        alreadyCreditedToday ? "Crédité aujourd'hui • Prochain gain demain" : "Actif • Gain quotidien programmé";
-      document.getElementById("cycleDayBadge").textContent =
-        daysDone >= MAX_CYCLE_DAYS ? "180 / 180 • Terminé (6 mois)" : `Activé • Jour ${daysDone}/180`;
-      document.getElementById("cycleProgressText").textContent = `${daysDone} / ${MAX_CYCLE_DAYS} jours (6 mois)`;
-      document.getElementById("cycleDailyBenefit").textContent = fmt(dailyBenefit) + " / jour dès demain (20 %)";
-      document.getElementById("tenDaysCondition").textContent =
-        daysDone >= MIN_WITHDRAW_AND_CONTRIB_DAYS
-          ? "10 jours atteints — Retrait autorisé"
-          : `Bloqué (${daysDone}/10 jours — encore ${daysLeftForTen} j)`;
-
-      const banner = document.getElementById("autoCreditStatusBanner");
-      const actionArea = document.getElementById("cycleActionArea");
-
-      banner.classList.remove("hidden");
-      banner.innerHTML = `Tu as déjà activé ton compte avec cette somme (<strong>${fmt(baseForCalc)}</strong>) et maintenant chaque jour tu gagnes <strong>+${fmt(dailyBenefit)}</strong> (20 % / jour).`;
-
-      actionArea.innerHTML = daysDone >= MIN_WITHDRAW_AND_CONTRIB_DAYS
-        ? `<button class="btn btn-black" style="width:100%;" onclick="withdrawAfterTenDays()">Lancer mon retrait (${fmt(displayBalance)})</button>`
-        : `<button class="btn btn-disabled" style="width:100%;" disabled>Retrait disponible après 10 jours (${daysDone}/10)</button>`;
-    }
-
-    const activeUsers = state.users.filter(u => u.active && (Number(u.lockedCapital || 0) > 0 || Number(u.balance || 0) > 0));
-    const recipient = getEligibleTenDayRecipient(activeUsers, me.id, state.beneficiaryId);
-    const turnAmount = Math.max(MIN_ACTIVATION_AMOUNT, Number(recipient?.desiredAmount || recipient?.lockedCapital || me.desiredAmount || depositedCapital || 10000));
-    const turnBox = document.getElementById("turnBox");
-    const canWithdrawNow = isDepositedOrActive && daysDone >= MIN_WITHDRAW_AND_CONTRIB_DAYS && displayBalance > 0;
-    const withdrawBtnClass = canWithdrawNow ? "btn btn-black" : "btn btn-disabled";
-    const withdrawBtnLabel = canWithdrawNow
-      ? `Lancer mon retrait (${fmt(displayBalance)})`
-      : (isDepositedOrActive ? `Retrait bloqué (${daysDone}/10 jours)` : "Compte à 0 F — Écris au service pour déposer");
-
-    if (!me.isLinked) {
-      turnBox.innerHTML = `
-        <h2 style="font-size:1.05rem;margin-bottom:6px;">Étape 1 : Lier ton compte personnel</h2>
-        <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
-          Ton solde est actuellement à <strong>${fmt(displayBalance)}</strong>. Lie ton numéro Mobile Money personnel puis contacte le service.
-        </p>
-        <button class="btn btn-rose" onclick="openTab('link')">Lier mon compte</button>
-        ${renderWithdrawalMatchBox(me)}`;
-    } else if (!isDepositedOrActive) {
-      turnBox.innerHTML = `
-        <h2 style="font-size:1.05rem;margin-bottom:6px;">Compte en attente de dépôt de l'administrateur</h2>
-        <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
-          Code compte : <strong>${code}</strong> • Solde actuel : <strong>${fmt(displayBalance)}</strong>.<br>
-          Tant que l'administrateur n'a pas déposé et activé ton compte, ton solde reste à <strong>0 F</strong>.
-        </p>
-        <div class="grid-2">
-          <button class="btn btn-rose" onclick="openTab('contribute')">Demander un dépôt (Cotiser)</button>
-          <button class="btn btn-black" onclick="openTab('support')">Écrire au Service</button>
-        </div>
-        ${renderWithdrawalMatchBox(me)}`;
-    } else if (recipient) {
-      const recAcct = recipient.linkedNumber || recipient.phone || "";
-      const targetPhone = recAcct.replace(/\s+/g, "");
-      const recDays = Number(recipient.cycleDaysDone || 0);
-
-      turnBox.innerHTML = `
-        <span class="badge badge-rose">Cotisation directe</span>
-        <h2 style="font-size:1.1rem;margin-top:8px;">Cotiser pour ${recipient.name} (${recDays} jours)</h2>
-        <p style="font-size:0.84rem;color:var(--ink-soft);">
-          Tu as déjà activé ton compte avec cette somme (${activatedAmountLabel}) et maintenant chaque jour tu gagnes.
-        </p>
-        <div class="call-box">
-          <div>
-            <div style="font-weight:900;">${recipient.name} • ${recDays} jours</div>
-            <div style="font-size:0.8rem;color:var(--ink-soft);">E-mail : ${recipient.email || "Non renseigné"}</div>
-            <div style="font-size:0.88rem;color:var(--rose-dark);font-weight:800;">Compte : ${recAcct} (${recipient.linkedProvider || "Mobile Money"})</div>
-          </div>
-          <a class="btn btn-black btn-sm" href="tel:${targetPhone}">📞 Appeler</a>
-        </div>
-        <button class="btn btn-rose" onclick="sendDirectPaymentToMember('${recipient.id}', ${turnAmount})">
-          Cotiser ${fmt(turnAmount)} pour ${recipient.name}
-        </button>
-
-        <div class="withdraw-box">
-          <div class="row-line"><span>Solde disponible</span><strong style="color:var(--rose-dark);">${fmt(displayBalance)}</strong></div>
-          <button class="${withdrawBtnClass}" style="width:100%;margin-top:10px;" onclick="withdrawAfterTenDays()">
-            ${withdrawBtnLabel}
-          </button>
-          ${renderWithdrawalMatchBox(me)}
-        </div>`;
-    } else {
-      turnBox.innerHTML = `
-        <span class="badge badge-ok">Compte activé par l'administrateur</span>
-        <h2 style="font-size:1.05rem;margin-top:8px;">Tu as déjà activé ton compte avec cette somme (${activatedAmountLabel}) et maintenant chaque jour tu gagnes.</h2>
-        <p style="font-size:0.84rem;color:var(--ink-soft);">
-          Solde disponible : <strong>${fmt(displayBalance)}</strong>.
-        </p>
-        <div class="withdraw-box">
-          <div class="row-line"><span>Solde disponible</span><strong style="color:var(--rose-dark);">${fmt(displayBalance)}</strong></div>
-          <button class="${withdrawBtnClass}" style="width:100%;margin-top:10px;" onclick="withdrawAfterTenDays()">
-            ${withdrawBtnLabel}
-          </button>
-          ${renderWithdrawalMatchBox(me)}
-        </div>`;
-    }
-
-    document.getElementById("myRefLink").textContent = getReferralUrl(me.id);
-    document.getElementById("refCount").textContent = 0;
-    document.getElementById("refEarned").textContent = fmt(isDepositedOrActive ? (me.refBalance || 0) : 0);
-
-    const myHistory = (state.history || []).filter(h => h.userId === me.id);
-    document.getElementById("historyList").innerHTML = myHistory.length ? myHistory.map(h => `
-      <div class="row-line">
-        <span>${h.text}</span>
-        <span style="font-size:0.76rem;color:var(--ink-soft);">${h.time}</span>
-      </div>`).join("") : `<p style="font-size:0.86rem;color:var(--ink-soft);">Aucune opération enregistrée • Solde : ${fmt(displayBalance)}</p>`;
-
-    document.getElementById("profAccountCode").value = code;
-    document.getElementById("profLockedName").value = me.name;
-    document.getElementById("profCountry").value = me.country;
-    document.getElementById("profEmail").value = me.email || "";
-    document.getElementById("profPhone").value = me.phone || "";
-    document.getElementById("linkProvider").value = me.linkedProvider || "Wave";
-    document.getElementById("linkNumber").value = me.linkedNumber || me.phone || "";
-
-    const supportEl = document.getElementById("supportMessages");
-    supportEl.innerHTML = state.support.map(m => `
-      <div class="bubble ${m.isService ? "bubble-srv" : (m.sender === me.name ? "bubble-out" : "bubble-in")}">
-        <div class="bubble-meta">${m.sender}${m.accountCode ? ` • ${m.accountCode}` : ""} • ${m.time}</div>
-        <div>${m.text}</div>
-      </div>`).join("");
-    supportEl.scrollTop = supportEl.scrollHeight;
-
-    const groupEl = document.getElementById("groupMessages");
-    groupEl.innerHTML = state.group.map(m => `
-      <div class="bubble ${m.isService ? "bubble-srv" : (m.sender === me.name ? "bubble-out" : "bubble-in")}">
-        <div class="bubble-meta">${m.sender} • ${m.time}</div>
-        <div>${m.text}</div>
-      </div>`).join("");
-    groupEl.scrollTop = groupEl.scrollHeight;
-
-    document.getElementById("fabBadge").textContent = state.group.length;
-  }
-
-  function syncFromLocalStorageFast() {
-    const backup = loadLocalBackupDb();
-    const localUsers = loadLocalUsers();
-    const mergedUsers = mergeUsersList(backup ? backup.users : (state.users || []), localUsers);
-    const activeUid = resolveAutoLoginUserId(mergedUsers);
-
-    const prevMe = (state.users || []).find(u => u.id === state.currentUserId);
-    const nextMe = mergedUsers.find(u => u.id === activeUid);
-    const prevBal = prevMe ? Number(prevMe.balance || 0) : null;
-    const nextBal = nextMe ? Number(nextMe.balance || 0) : null;
-    const prevWdAmt = prevMe ? Number(prevMe.withdrawalAmount || 0) : null;
-    const nextWdAmt = nextMe ? Number(nextMe.withdrawalAmount || 0) : null;
-
-    if (
-      activeUid !== state.currentUserId ||
-      mergedUsers.length !== (state.users || []).length ||
-      prevBal !== nextBal ||
-      prevWdAmt !== nextWdAmt ||
-      (backup && (backup.history || []).length !== (state.history || []).length) ||
-      (backup && (backup.withdrawalLogs || []).length !== (state.withdrawalLogs || []).length)
-    ) {
-      state = {
-        ...(backup || state),
-        users: mergedUsers,
-        activeWithdrawals: buildActiveWithdrawalsFromUsers(mergedUsers, (backup && backup.activeWithdrawals) || state.activeWithdrawals || []),
-        currentUserId: activeUid
-      };
-      render();
-    }
-  }
-
-  if (dbRef) {
-    dbRef.on("value", (snap) => {
-      const remoteVal = snap.val();
-      if (remoteVal) {
-        const normalized = normalizeDb(remoteVal);
-        saveLocalUsers(normalized.users);
-        const activeUid = resolveAutoLoginUserId(normalized.users);
-        state = {
-          ...normalized,
-          currentUserId: activeUid
-        };
+      const activateBox = document.getElementById("activateAccountBox");
+      if (canActivateNow) {
+        const baseVal = Number(u.lockedCapital || 0) > 0 ? Number(u.lockedCapital || 0) : Number(u.balance || 0);
+        const estDaily = Math.round(baseVal * 0.2);
+        activateBox.classList.remove("hidden");
+        document.getElementById("activateAccountDesc").innerHTML =
+          `Paiement crédité ! Solde disponible : <strong>${fmt(u.balance)}</strong>. Appuie ci-dessous pour activer ton compte et gagner <strong>+${fmt(estDaily)} chaque 24h</strong>.`;
       } else {
-        const mergedUsers = mergeUsersList(state.users || [], loadLocalUsers());
-        state.users = mergedUsers;
-        state.currentUserId = resolveAutoLoginUserId(mergedUsers);
+        activateBox.classList.add("hidden");
       }
-      render();
-    }, () => {
-      const mergedUsers = mergeUsersList(state.users || [], loadLocalUsers());
-      state.users = mergedUsers;
-      state.currentUserId = resolveAutoLoginUserId(mergedUsers);
-      render();
+
+      const dutyBeneficiary = (state.users || []).find(
+        other => other.id !== u.id && Number(other.withdrawalAmount || 0) > 0 && other.withdrawalContributorId === u.id
+      );
+      const dutyBanner = document.getElementById("contributorDutyBanner");
+      if (dutyBeneficiary) {
+        dutyBanner.classList.remove("hidden");
+        document.getElementById("contributorDutyText").innerHTML =
+          `Aujourd'hui, c'est à toi de cotiser pour <strong>${dutyBeneficiary.name}</strong> (${ensureAccountCode(dutyBeneficiary)}) — Montant : <strong>${fmt(dutyBeneficiary.withdrawalAmount)}</strong> • Tél : <strong>${dutyBeneficiary.linkedNumber || dutyBeneficiary.phone || "—"}</strong>.`;
+      } else {
+        dutyBanner.classList.add("hidden");
+      }
+
+      const decision = u.paymentDecision || (state.paymentDecisions && state.paymentDecisions[u.id]) || null;
+      const bannerEl = document.getElementById("adminDecisionBanner");
+      if (decision && decision.message) {
+        bannerEl.classList.remove("hidden", "notice-ok", "notice-err");
+        bannerEl.classList.add(decision.status === "validated" ? "notice-ok" : "notice-err");
+        document.getElementById("adminDecisionTitle").textContent =
+          decision.status === "validated" ? "✅ Paiement validé & crédité" : "❌ Paiement rejeté";
+        document.getElementById("adminDecisionText").textContent = decision.message;
+        document.getElementById("adminDecisionTime").textContent = decision.time ? `Mise à jour : ${decision.time}` : "";
+      } else {
+        bannerEl.classList.add("hidden");
+      }
+
+      const daysDone = Number(u.cycleDaysDone || 0);
+      const pct = Math.min(100, Math.round((daysDone / MAX_CYCLE_DAYS) * 100));
+      document.getElementById("homeCodeBadge").textContent = code;
+      const homeStatus = document.getElementById("homeStatusBadge");
+      if (u.active) {
+        homeStatus.textContent = "Paiement validé • Compte activé";
+        homeStatus.className = "pill pill-ok";
+      } else if (hasValidatedPayment) {
+        homeStatus.textContent = "Paiement validé";
+        homeStatus.className = "pill pill-ok";
+      } else {
+        homeStatus.textContent = "En attente";
+        homeStatus.className = "pill pill-warn";
+      }
+
+      document.getElementById("homeBalanceVal").textContent = fmt(u.balance);
+      document.getElementById("homeCapitalVal").textContent = fmt(u.lockedCapital);
+      document.getElementById("homeDaysVal").textContent = `${daysDone} / ${MAX_CYCLE_DAYS} j`;
+      document.getElementById("cycleProgressBar").style.width = pct + "%";
+      document.getElementById("cyclePercentText").textContent = pct + "%";
+      document.getElementById("cycleMilestoneText").textContent = daysDone >= 10
+        ? "✅ Retrait débloqué (10 jours atteints)"
+        : `Retrait débloqué à 10 jours (${daysDone}/10 j)`;
+
+      document.getElementById("homeDailyInfo").textContent = u.active
+        ? `Gain quotidien (20 %) : +${fmt(Math.round(Number(u.lockedCapital || 0) * 0.2))} / 24h`
+        : (hasValidatedPayment
+            ? "Paiement crédité ! Appuie sur « Activer mon compte » pour démarrer les gains."
+            : "Écris ton montant et lance ton paiement pour activer ton compte (20 % / 24h).");
+
+      const confirmedListEl = document.getElementById("userConfirmedPaymentsList");
+      confirmedListEl.innerHTML = confirmedPayments.length
+        ? confirmedPayments.map(p => `
+          <div class="row-line">
+            <span><strong style="color:var(--ok-ink);">+${fmt(p.amount)}</strong> • <strong>Paiement validé</strong></span>
+            <span style="font-size:0.75rem;color:var(--ink-soft);">${p.time || ""}</span>
+          </div>`).join("")
+        : `<p style="font-size:0.83rem;color:var(--ink-soft);">Aucun paiement validé pour le moment.</p>`;
+
+      document.getElementById("linkedAccountSummary").innerHTML = u.isLinked
+        ? `Compte actuellement lié : <strong style="color:var(--black);">${u.linkedProvider} — ${u.linkedNumber}</strong>`
+        : "Sélectionne un bouton de méthode et saisis ton numéro pour lier ton compte.";
+      if (u.linkedProvider) {
+        selectLinkProvider(u.linkedProvider);
+      } else {
+        selectLinkProvider("Wave");
+      }
+      const linkInp = document.getElementById("linkNumberInput");
+      if (document.activeElement !== linkInp) {
+        linkInp.value = u.linkedNumber || "";
+      }
+
+      const payBox = document.getElementById("paymentStatusBox");
+      const payPill = document.getElementById("payTabStatusPill");
+      if (u.sentToService) {
+        payBox.className = "status-box status-wait";
+        payBox.textContent = `⏳ En attente (${fmt(u.desiredAmount)}) — Envoyé à l'administrateur pour confirmation.`;
+        payPill.textContent = "En attente";
+        payPill.className = "pill pill-warn";
+      } else if (hasValidatedPayment) {
+        payBox.className = "status-box status-ok";
+        const lastAmt = confirmedPayments[0] ? confirmedPayments[0].amount : (u.lockedCapital || u.balance);
+        payBox.textContent = `✅ Paiement validé (+${fmt(lastAmt)} crédités sur ton compte).`;
+        payPill.textContent = "Paiement validé";
+        payPill.className = "pill pill-ok";
+      } else if (decision && decision.status === "rejected") {
+        payBox.className = "status-box status-err";
+        payBox.textContent = `❌ ${decision.message}`;
+        payPill.textContent = "Rejeté";
+        payPill.className = "pill pill-err";
+      } else {
+        payBox.className = "hidden";
+        payPill.textContent = "20% / 24h";
+        payPill.className = "pill pill-rose";
+      }
+
+      updatePaySimulation();
+
+      const frontSrc = draftFrontPhoto || u.idFrontPhoto || "";
+      const backSrc = draftBackPhoto || u.idBackPhoto || "";
+      const frontBox = document.getElementById("idFrontPreviewBox");
+      const backBox = document.getElementById("idBackPreviewBox");
+      const frontImg = document.getElementById("idFrontPreviewImg");
+      const backImg = document.getElementById("idBackPreviewImg");
+      if (frontSrc) {
+        frontImg.src = frontSrc;
+        frontBox.classList.remove("hidden");
+      } else {
+        frontImg.src = "";
+        frontBox.classList.add("hidden");
+      }
+      if (backSrc) {
+        backImg.src = backSrc;
+        backBox.classList.remove("hidden");
+      } else {
+        backImg.src = "";
+        backBox.classList.add("hidden");
+      }
+
+      const wdBox = document.getElementById("withdrawStatusBox");
+      if (Number(u.withdrawalAmount || 0) > 0) {
+        const payer = (state.users || []).find(p => p.id === u.withdrawalContributorId);
+        const payerPhone = payer ? (payer.linkedNumber || payer.phone || "Non renseigné") : "En cours d'attribution";
+        wdBox.innerHTML = `
+          <div style="padding:12px 14px;border-radius:12px;background:var(--surface-soft);border:1.5px solid var(--rose);font-size:0.85rem;line-height:1.48;">
+            <div style="font-weight:900;color:var(--rose-dark);margin-bottom:4px;">Retrait en cours : ${fmt(u.withdrawalAmount)}</div>
+            <div><strong>Membre qui doit cotiser pour toi :</strong> ${payer ? payer.name : "En cours d'attribution"}</div>
+            <div><strong>Numéro à appeler / contacter :</strong> <strong style="color:var(--black);">${payerPhone}</strong></div>
+            ${payerPhone !== "Non renseigné" && payerPhone !== "En cours d'attribution" ? `<a href="tel:${payerPhone.replace(/[^0-9+]/g, "")}" class="btn btn-black btn-sm" style="margin-top:8px;">📞 Appeler ${payer ? payer.name : "le cotisant"}</a>` : ""}
+          </div>`;
+      } else {
+        wdBox.innerHTML = "";
+      }
+
+      const threadMsgs = (state.supportThreads && Array.isArray(state.supportThreads[u.id]))
+        ? state.supportThreads[u.id]
+        : (state.support || []).filter(m => !m.targetUserId || m.targetUserId === u.id || m.userId === u.id);
+
+      const supEl = document.getElementById("userSupportMessages");
+      supEl.innerHTML = threadMsgs.length
+        ? threadMsgs.map(m => `
+          <div class="bubble ${m.isService ? "bubble-srv" : "bubble-me"}">
+            <div class="bubble-meta">${m.sender} • ${m.time || ""}</div>
+            <div>${m.text}</div>
+          </div>`).join("")
+        : `<p style="font-size:0.82rem;color:var(--ink-soft);">Écris un message à l'administrateur ci-dessous : il le recevra et pourra te répondre ici.</p>`;
+      supEl.scrollTop = supEl.scrollHeight;
+
+      const grpEl = document.getElementById("userGroupMessages");
+      grpEl.innerHTML = (state.group || []).map(m => `
+        <div class="bubble ${m.isService ? "bubble-srv" : "bubble-me"}">
+          <div class="bubble-meta">${m.sender} • ${m.time || ""}</div>
+          <div>${m.text}</div>
+        </div>`).join("");
+      grpEl.scrollTop = grpEl.scrollHeight;
+
+      const histEl = document.getElementById("userHistoryList");
+      const myHistory = (state.history || []).filter(h => h && h.userId === u.id);
+      histEl.innerHTML = myHistory.length
+        ? myHistory.map(h => `
+          <div class="row-line">
+            <span>${h.text}</span>
+            <span style="font-size:0.75rem;color:var(--ink-soft);">${h.time || ""}</span>
+          </div>`).join("")
+        : `<p style="font-size:0.83rem;color:var(--ink-soft);">Aucune opération enregistrée sur ce compte.</p>`;
+    } finally {
+      isRendering = false;
+    }
+  }
+
+  function hydrateFromRemote() {
+    if (!dbRef) return;
+    dbRef.on("value", (snap) => {
+      const val = snap.val();
+      if (val) {
+        state = normalizeDb(val);
+        saveLocalUsers(state.users);
+        try {
+          safeStorage.setItem(LOCAL_DB_BACKUP_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+      renderApp();
     });
   }
 
-  if (authRef) {
-    authRef.onAuthStateChanged((user) => {
-      if (!user) return;
-      const manualLogout = localStorage.getItem(LOCAL_MANUAL_LOGOUT_KEY) === "1";
-      if (manualLogout) return;
-      const matched = findMatchingUser(state.users, user.uid || user.email || "", "");
-      if (matched && state.users.some(u => u.id === matched.id)) {
-        matched.authUid = user.uid;
-        saveAutoLoginSession(matched);
-        if (!state.currentUserId) {
-          state.currentUserId = matched.id;
-          render();
-        }
-      }
-    });
+  hydrateFromRemote();
+
+  if (syncChannel) {
+    syncChannel.onmessage = () => {
+      state = loadBackupDb();
+      renderApp();
+    };
   }
 
   window.addEventListener("storage", (e) => {
-    if (
-      e.key === LOCAL_DB_BACKUP_KEY ||
-      e.key === LOCAL_USERS_KEY ||
-      e.key === LOCAL_USER_KEY ||
-      e.key === LOCAL_AUTO_LOGIN_KEY ||
-      e.key === LOCAL_MANUAL_LOGOUT_KEY
-    ) {
-      syncFromLocalStorageFast();
+    if (!e) return;
+    if (e.key === LOCAL_DB_BACKUP_KEY || e.key === LOCAL_USERS_KEY) {
+      state = loadBackupDb();
+      renderApp();
     }
   });
 
-  setInterval(() => {
-    syncFromLocalStorageFast();
-  }, 1000);
-
-  render();
+  renderApp();
 </script>
 </body>
 </html>
