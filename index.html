@@ -210,7 +210,7 @@
     <p style="font-size:0.85rem;color:var(--ink-soft);line-height:1.55;margin-top:8px;">
       1. <strong>Lie ton compte</strong> avec les boutons de méthode (Wave, Orange, MTN, Moov).<br>
       2. <strong>Écris le montant</strong> à faire valider, vérifie l'aperçu de ta pièce recto/verso, puis envoie : ton paiement passe en <strong>En attente</strong>.<br>
-      3. Dès que <strong>l'administrateur confirme</strong>, le crédit tombe sur ton compte et tu peux l'activer (20 % / 24h).<br>
+      3. Dès que <strong>l'administrateur confirme</strong>, l'argent tombe sur ton solde. Quand tu cliques sur <strong>Activer mon compte</strong>, le montant quitte ton solde pour s'enregistrer en <strong>Capital activé</strong> et tu gagnes <strong>20 % chaque jour</strong>.<br>
       4. Dès <strong>10 jours</strong>, tu peux lancer ton retrait et voir le membre qui doit cotiser pour toi.
     </p>
     <button type="button" class="btn btn-rose btn-full" style="margin-top:14px;" onclick="closeWelcomeModal()">Compris, accéder à mon compte</button>
@@ -239,7 +239,7 @@
       <span class="pill pill-rose">✨ Communauté Tontine Transparente</span>
       <h1 style="font-size:1.38rem;margin-top:8px;line-height:1.25;">Épargne & Cotisation Solidaire en toute clarté</h1>
       <p style="font-size:0.84rem;color:#cbd5e1;margin-top:6px;line-height:1.45;">
-        Retrouve ton compte existant avec ton numéro, ton identifiant <code>tp_...</code>, ton code <code>TP-...</code> ou ton UID. Les crédits validés par l'administration s'affichent automatiquement.
+        Connecte-toi à ton compte existant et retrouve ton solde exact avec ton numéro, ton identifiant <code>tp_...</code>, ton code <code>TP-...</code>, ton nom ou ton UID.
       </p>
       <div class="trust-strip">
         <div class="trust-chip">🛡️ Vérification recto/verso</div>
@@ -255,8 +255,8 @@
 
     <div id="loginBox" class="card">
       <h2 class="section-title">Connexion à ton compte</h2>
-      <label>Numéro de téléphone, Identifiant tp_..., Code (TP-...) ou UID</label>
-      <input id="loginIdentifier" type="text" placeholder="Ex: 07..., tp_..., TP-... ou UID" onkeydown="if(event.key==='Enter') handleLogin()" />
+      <label>Numéro de téléphone, Identifiant tp_..., Code (TP-...), Nom ou UID</label>
+      <input id="loginIdentifier" type="text" placeholder="entrez votre numéro" onkeydown="if(event.key==='Enter') handleLogin()" />
       <label>Mot de passe</label>
       <input id="loginPassword" type="password" placeholder="Entre ton mot de passe" onkeydown="if(event.key==='Enter') handleLogin()" />
       <button type="button" id="btnLoginSubmit" class="btn btn-rose btn-full" style="margin-top:14px;" onclick="handleLogin()">Se connecter</button>
@@ -265,7 +265,7 @@
     <div id="registerBox" class="card hidden">
       <h2 class="section-title">Nouvelle inscription dans la base TontiPay</h2>
       <label>Nom complet (définitif après inscription)</label>
-      <input id="regName" type="text" placeholder="Ex: Kouassi Jean" />
+      <input id="regName" type="text" placeholder="Entrez votre nom complet" />
       <label>Pays</label>
       <select id="regCountry">
         <option value="Côte d’Ivoire">Côte d’Ivoire</option>
@@ -277,9 +277,9 @@
         <option value="Cameroun">Cameroun</option>
       </select>
       <label>Numéro de téléphone</label>
-      <input id="regPhone" type="tel" placeholder="Entre ton numéro de téléphone" />
+      <input id="regPhone" type="tel" placeholder="entrez votre numéro" />
       <label>Adresse e-mail (optionnel)</label>
-      <input id="regEmail" type="email" placeholder="Entre ton e-mail" />
+      <input id="regEmail" type="email" placeholder="Entrez votre e-mail" />
       <label>Mot de passe (6 caractères minimum)</label>
       <input id="regPassword" type="password" placeholder="Choisis un mot de passe" onkeydown="if(event.key==='Enter') handleRegister()" />
       <button type="button" id="btnRegisterSubmit" class="btn btn-rose btn-full" style="margin-top:14px;" onclick="handleRegister()">Enregistrer & Créer mon compte</button>
@@ -315,10 +315,10 @@
     </div>
 
     <div id="activateAccountBox" class="activate-cta-box hidden">
-      <div style="font-weight:900;font-size:1rem;color:var(--rose-dark);">✅ Paiement crédité sur ton compte — Active-le maintenant</div>
+      <div style="font-weight:900;font-size:1rem;color:var(--rose-dark);">✅ Argent crédité sur ton solde — Active maintenant</div>
       <p id="activateAccountDesc" style="font-size:0.84rem;color:var(--ink);margin-top:4px;line-height:1.42;"></p>
       <button type="button" class="btn btn-ok btn-full" style="margin-top:10px;" onclick="activateUserAccount()">
-        ⚡ Activer mon compte et démarrer mes gains quotidiens
+        ⚡ Activer mon compte (transférer en Capital activé & gagner chaque jour)
       </button>
     </div>
 
@@ -328,7 +328,7 @@
           <span id="homeCodeBadge" class="pill pill-rose">TP-000000</span>
           <span id="homeStatusBadge" class="pill pill-warn">En attente</span>
         </div>
-        <div style="margin-top:12px;font-size:0.82rem;color:#cbd5e1;">Solde disponible sur ton compte</div>
+        <div style="margin-top:12px;font-size:0.82rem;color:#cbd5e1;">Solde disponible (Gains quotidiens & Crédits en attente d'activation)</div>
         <div id="homeBalanceVal" style="font-size:2.05rem;font-weight:900;margin-top:2px;">0 F</div>
         <div id="homeDailyInfo" style="font-size:0.82rem;color:#f9a8d4;margin-top:6px;">
           Écris ton montant et lance ton paiement pour activer ton compte (20 % / 24h).
@@ -344,7 +344,7 @@
 
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="stat-box">
-          <div class="stat-label">Capital activé</div>
+          <div class="stat-label">Capital activé (en cours de travail)</div>
           <div id="homeCapitalVal" class="stat-val">0 F</div>
         </div>
         <div class="stat-box">
@@ -354,7 +354,7 @@
       </div>
 
       <div class="card">
-        <h2 class="section-title">Mes paiements validés <span class="pill pill-ok">Paiement validé</span></h2>
+        <h2 class="section-title">Mes activations & gains quotidiens <span class="pill pill-ok">Enregistré</span></h2>
         <div id="userConfirmedPaymentsList"></div>
       </div>
 
@@ -379,7 +379,7 @@
         </div>
 
         <label>Numéro de ton compte personnel</label>
-        <input id="linkNumberInput" type="tel" placeholder="Entre ton numéro Mobile Money" />
+        <input id="linkNumberInput" type="tel" placeholder="entrez votre numéro" />
         <button type="button" class="btn btn-black btn-full" style="margin-top:12px;" onclick="saveLinkedAccount()">
           Enregistrer & Lier mon compte
         </button>
@@ -533,6 +533,7 @@
 
   let authObj = null;
   let dbRef = null;
+  let rootDbRef = null;
   try {
     if (typeof firebase !== "undefined" && firebase.apps && !firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
@@ -540,19 +541,21 @@
     if (typeof firebase !== "undefined") {
       if (firebase.auth) authObj = firebase.auth();
       if (firebase.database) {
+        rootDbRef = firebase.database().ref("/");
         dbRef = firebase.database().ref("tontipay_db");
       }
     }
   } catch (_) {
     authObj = null;
     dbRef = null;
+    rootDbRef = null;
   }
 
-  const LOCAL_USERS_KEY = "tontipay_registered_users_v8";
-  const LOCAL_DB_BACKUP_KEY = "tontipay_db_backup_v8";
-  const SESSION_USER_ID_KEY = "tontipay_session_uid_v8";
-  const WELCOME_SEEN_KEY = "tontipay_welcome_seen_v8";
-  const BROADCAST_CHANNEL_NAME = "tontipay_realtime_sync_v8";
+  const LOCAL_USERS_KEY = "tontipay_registered_users_v10";
+  const LOCAL_DB_BACKUP_KEY = "tontipay_db_backup_v10";
+  const SESSION_USER_ID_KEY = "tontipay_session_uid_v10";
+  const WELCOME_SEEN_KEY = "tontipay_welcome_seen_v10";
+  const BROADCAST_CHANNEL_NAME = "tontipay_realtime_sync_v10";
   const MAX_CYCLE_DAYS = 180;
   const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -571,7 +574,7 @@
   let draftBackPhoto = "";
   let toastTimer = null;
   let isRendering = false;
-  let lastNotifiedCreditId = safeStorage.getItem("tontipay_last_notified_credit_v8") || "";
+  let lastNotifiedCreditId = safeStorage.getItem("tontipay_last_notified_credit_v10") || "";
 
   function fmt(n) {
     return Number(n || 0).toLocaleString("fr-FR") + " F";
@@ -690,24 +693,40 @@
     return false;
   }
 
-  function extractUserRecordsFromAnySource(src) {
-    const out = [];
-    if (!src) return out;
-    if (Array.isArray(src)) {
-      src.forEach((item, idx) => {
-        if (item && typeof item === "object" && (item.phone || item.name || item.email || item.linkedNumber || item.id || item.authUid || item.balance !== undefined)) {
-          out.push({ id: item.id || ("u_" + idx), ...item });
-        }
+  function looksLikeUserRecord(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+    const hasIdentity = Boolean(obj.phone || obj.tel || obj.telephone || obj.name || obj.nom || obj.email || obj.linkedNumber || obj.authUid || obj.uid || obj.accountCode);
+    const hasAccountField = obj.balance !== undefined || obj.solde !== undefined || obj.lockedCapital !== undefined || obj.capital !== undefined || obj.active !== undefined || obj.password !== undefined;
+    return hasIdentity && hasAccountField;
+  }
+
+  function extractAllUsersFromTree(node, fallbackKey = "", depth = 0, out = []) {
+    if (!node || typeof node !== "object" || depth > 5) return out;
+    if (looksLikeUserRecord(node)) {
+      const normalizedPhone = node.phone || node.tel || node.telephone || node.linkedNumber || "";
+      const normalizedBalance = node.balance !== undefined ? node.balance : (node.solde !== undefined ? node.solde : 0);
+      const normalizedCapital = node.lockedCapital !== undefined ? node.lockedCapital : (node.capital !== undefined ? node.capital : 0);
+      out.push({
+        ...node,
+        id: String(node.id || node.uid || node.authUid || fallbackKey || ("u_" + (normalizePhone(normalizedPhone) || Date.now()))),
+        name: String(node.name || node.nom || (normalizedPhone ? "Membre " + normalizedPhone : "Membre TontiPay")).trim(),
+        phone: String(normalizedPhone || "").trim(),
+        balance: Number(normalizedBalance || 0),
+        lockedCapital: Number(normalizedCapital || 0)
       });
       return out;
     }
-    if (typeof src === "object") {
-      Object.entries(src).forEach(([k, val]) => {
-        if (val && typeof val === "object" && (val.phone || val.name || val.email || val.linkedNumber || val.id || val.authUid || val.balance !== undefined)) {
-          out.push({ id: val.id || k, ...val });
-        }
-      });
+
+    if (Array.isArray(node)) {
+      node.forEach((item, idx) => extractAllUsersFromTree(item, "idx_" + idx, depth + 1, out));
+      return out;
     }
+
+    Object.entries(node).forEach(([k, val]) => {
+      if (val && typeof val === "object") {
+        extractAllUsersFromTree(val, k, depth + 1, out);
+      }
+    });
     return out;
   }
 
@@ -715,7 +734,7 @@
     try {
       const raw = safeStorage.getItem(LOCAL_USERS_KEY);
       if (!raw) return [];
-      return extractUserRecordsFromAnySource(JSON.parse(raw));
+      return extractAllUsersFromTree(JSON.parse(raw));
     } catch (_) {
       return [];
     }
@@ -725,6 +744,28 @@
     try {
       safeStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(list || []));
     } catch (_) {}
+  }
+
+  function upsertUserInState(targetState, userObj) {
+    if (!targetState || !userObj) return userObj;
+    if (!Array.isArray(targetState.users)) targetState.users = [];
+    const idx = targetState.users.findIndex(item => samePersonRecord(item, userObj));
+    if (idx >= 0) {
+      const prev = targetState.users[idx];
+      const merged = {
+        ...prev,
+        ...userObj,
+        password: userObj.password || prev.password || "",
+        phone: userObj.phone || prev.phone || "",
+        email: userObj.email || prev.email || "",
+        authUid: userObj.authUid || prev.authUid || "",
+        name: userObj.name || prev.name || ("Membre " + (userObj.phone || prev.phone || ""))
+      };
+      targetState.users[idx] = merged;
+      return merged;
+    }
+    targetState.users.push(userObj);
+    return userObj;
   }
 
   function applyPendingCreditsToUsers(users, pendingCreditsObj, paymentDecisionsObj, historyList) {
@@ -751,7 +792,6 @@
 
         if (!alreadyApplied) {
           targetUser.balance = Number(targetUser.balance || 0) + amt;
-          targetUser.lockedCapital = Math.max(Number(targetUser.lockedCapital || 0), amt);
           targetUser.confirmedPayments.unshift({
             creditId: cid,
             amount: amt,
@@ -759,11 +799,11 @@
             time: nowTime
           });
         }
-        targetUser.readyToActivate = true;
+        targetUser.readyToActivate = Number(targetUser.balance || 0) > 0;
         targetUser.sentToService = false;
         targetUser.desiredAmount = 0;
 
-        const decMsg = credit.message || `Paiement validé : +${fmt(amt)} crédités sur ton compte. Tu peux activer ton compte.`;
+        const decMsg = credit.message || `Paiement validé : +${fmt(amt)} crédités sur ton solde. Appuie sur Activer mon compte.`;
         targetUser.paymentDecision = {
           status: "validated",
           amount: amt,
@@ -782,7 +822,7 @@
         }
 
         if (Array.isArray(historyList)) {
-          const histText = `[${ensureAccountCode(targetUser)}] Paiement validé (+${fmt(amt)}) et crédité sur le compte`;
+          const histText = `[${ensureAccountCode(targetUser)}] Paiement validé (+${fmt(amt)}) crédité sur le solde`;
           if (!historyList.some(h => h && ((h.creditId && h.creditId === cid) || h.text === histText))) {
             historyList.unshift({
               creditId: cid,
@@ -803,16 +843,11 @@
     const r = raw && typeof raw === "object" ? raw : {};
     const primaryDb = (r.tontipay_db && typeof r.tontipay_db === "object") ? r.tontipay_db : r;
 
-    const rawUsers = [
-      ...extractUserRecordsFromAnySource(primaryDb.users),
-      ...extractUserRecordsFromAnySource(primaryDb.accounts),
-      ...extractUserRecordsFromAnySource(primaryDb.membres),
-      ...extractUserRecordsFromAnySource(r.users)
-    ];
+    const rawUsers = extractAllUsersFromTree(r);
     const localUsers = loadLocalUsers();
     const users = [];
 
-    for (const u of [...localUsers, ...rawUsers]) {
+    for (const u of [...rawUsers, ...localUsers]) {
       if (!u || typeof u !== "object") continue;
       const idx = users.findIndex(item => samePersonRecord(item, u));
       if (idx >= 0) {
@@ -823,8 +858,8 @@
         users[idx] = {
           ...prev,
           ...u,
-          balance: Math.max(Number(prev.balance || 0), Number(u.balance !== undefined ? u.balance : 0)),
-          lockedCapital: Math.max(Number(prev.lockedCapital || 0), Number(u.lockedCapital !== undefined ? u.lockedCapital : 0)),
+          balance: Number(u.balance !== undefined ? u.balance : (prev.balance || 0)),
+          lockedCapital: Number(u.lockedCapital !== undefined ? u.lockedCapital : (prev.lockedCapital || 0)),
           confirmedPayments: mergedConfirmed,
           password: u.password || prev.password || "",
           phone: u.phone || prev.phone || "",
@@ -841,14 +876,15 @@
       u.id = String(u.id || u.authUid || ("u_" + (normalizePhone(u.phone) || Date.now())));
       u.name = String(u.name || (u.phone ? "Membre " + u.phone : "Membre TontiPay")).trim();
       u.accountCode = ensureAccountCode(u);
-      u.balance = Math.max(0, Number(u.balance || 0));
-      u.lockedCapital = Math.max(0, Number(u.lockedCapital || 0));
-      u.desiredAmount = Math.max(0, Number(u.desiredAmount || 0));
-      u.cycleDaysDone = Math.max(0, Number(u.cycleDaysDone || 0));
-      u.withdrawalAmount = Math.max(0, Number(u.withdrawalAmount || 0));
-      u.active = Boolean(u.active);
-      u.readyToActivate = Boolean(u.readyToActivate || (!u.active && (u.balance > 0 || u.lockedCapital > 0) && Array.isArray(u.confirmedPayments) && u.confirmedPayments.length > 0));
+      u.balance = Number(u.balance || 0);
+      u.lockedCapital = Number(u.lockedCapital || 0);
+      u.desiredAmount = Number(u.desiredAmount || 0);
+      u.cycleDaysDone = Number(u.cycleDaysDone || 0);
+      u.withdrawalAmount = Number(u.withdrawalAmount || 0);
+      u.active = Boolean(u.active || u.lockedCapital > 0);
+      u.readyToActivate = Boolean(u.balance > 0);
       if (!Array.isArray(u.confirmedPayments)) u.confirmedPayments = [];
+      if (!Array.isArray(u.activations)) u.activations = [];
     });
 
     const pendingCredits = primaryDb.pendingCredits && typeof primaryDb.pendingCredits === "object" ? { ...primaryDb.pendingCredits } : {};
@@ -861,9 +897,7 @@
       if (!u.paymentDecision && paymentDecisions[u.id]) {
         u.paymentDecision = paymentDecisions[u.id];
       }
-      if (!u.active && (u.balance > 0 || u.lockedCapital > 0) && Array.isArray(u.confirmedPayments) && u.confirmedPayments.length > 0) {
-        u.readyToActivate = true;
-      }
+      u.readyToActivate = Number(u.balance || 0) > 0;
     });
 
     return {
@@ -876,14 +910,14 @@
       withdrawalLogs: Array.isArray(primaryDb.withdrawalLogs) ? primaryDb.withdrawalLogs : [],
       users,
       pendingCredits,
-      kycSubmissions: primaryDb.kycSubmissions && typeof primaryDb.kycSubmissions === "object" ? primaryDb.kycSubmissions : {},
-      paymentSubmissions: primaryDb.paymentSubmissions && typeof primaryDb.paymentSubmissions === "object" ? primaryDb.paymentSubmissions : {},
+      kycSubmissions: primaryDb.kycSubmissions && typeof primaryDb.kycSubmissions === "object" ? { ...primaryDb.kycSubmissions } : {},
+      paymentSubmissions: primaryDb.paymentSubmissions && typeof primaryDb.paymentSubmissions === "object" ? { ...primaryDb.paymentSubmissions } : {},
       paymentDecisions,
       dismissedSupportRequestKeys: Array.isArray(primaryDb.dismissedSupportRequestKeys) ? primaryDb.dismissedSupportRequestKeys : [],
       history,
-      support: Array.isArray(primaryDb.support) ? primaryDb.support : [],
-      supportThreads: primaryDb.supportThreads && typeof primaryDb.supportThreads === "object" ? primaryDb.supportThreads : {},
-      group: Array.isArray(primaryDb.group) ? primaryDb.group : []
+      support: Array.isArray(primaryDb.support) ? [...primaryDb.support] : [],
+      supportThreads: primaryDb.supportThreads && typeof primaryDb.supportThreads === "object" ? { ...primaryDb.supportThreads } : {},
+      group: Array.isArray(primaryDb.group) ? [...primaryDb.group] : []
     };
   }
 
@@ -909,8 +943,27 @@
         syncChannel.postMessage({ type: "DB_UPDATED", at: Date.now() });
       } catch (_) {}
     }
-    if (!dbRef) return Promise.resolve();
-    return dbRef.set(nextState).catch(() => {});
+    if (!dbRef || !isHttpOrigin) return Promise.resolve();
+
+    const usersMap = {};
+    (nextState.users || []).forEach(u => {
+      if (u && u.id) usersMap[u.id] = u;
+    });
+
+    return Promise.all([
+      dbRef.update(nextState).catch(() => dbRef.set(nextState).catch(() => {})),
+      dbRef.child("users").update(usersMap).catch(() => dbRef.child("users").set(usersMap).catch(() => {}))
+    ]);
+  }
+
+  async function fetchRemoteSnapshotOnce() {
+    if (!rootDbRef || !isHttpOrigin) return null;
+    try {
+      const snap = await rootDbRef.once("value");
+      return snap && typeof snap.val === "function" ? snap.val() : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   async function syncFirebaseAuthForUser(phoneOrId, password, isRegistration = false) {
@@ -956,7 +1009,7 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 3600);
   }
 
   function closeWelcomeModal() {
@@ -996,44 +1049,67 @@
     u.cycleDaysDone = Number(u.cycleDaysDone || 0) + daysElapsed;
     u.lastCreditTimestamp = lastTs + daysElapsed * DAY_MS;
 
+    const nowTime = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    if (!Array.isArray(u.activations)) u.activations = [];
+    u.activations.unshift({
+      type: "daily_gain",
+      amount: totalAdded,
+      capital: Number(u.lockedCapital || 0),
+      day: u.cycleDaysDone,
+      time: nowTime
+    });
+
     state.history.unshift({
       userId: u.id,
-      text: `Gain quotidien de +${fmt(totalAdded)} crédité (Jour ${u.cycleDaysDone}/180)`,
-      time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+      text: `Gain quotidien de +${fmt(totalAdded)} crédité sur ton solde (Jour ${u.cycleDaysDone}/180)`,
+      time: nowTime
     });
     return true;
   }
 
-  function activateUserAccount() {
+  async function activateUserAccount() {
     const u = getCurrentUser();
     if (!u) return;
-    const baseCap = Number(u.lockedCapital || 0) > 0 ? Number(u.lockedCapital || 0) : Number(u.balance || 0);
-    if (baseCap <= 0) {
-      toast("Ton paiement doit d'abord être confirmé et crédité par l'administrateur.");
+    const amountToActivate = Number(u.balance || 0);
+    if (amountToActivate <= 0) {
+      toast("Ton solde disponible est à 0 F. Attends que l'administrateur crédite ton paiement.");
       return;
     }
+
     const nowMs = Date.now();
     const nowTime = new Date(nowMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    const nowDate = new Date(nowMs).toLocaleDateString("fr-FR") + " à " + nowTime;
     const code = ensureAccountCode(u);
 
-    u.lockedCapital = baseCap;
+    // L'argent quitte le solde disponible (balance -> 0) et s'enregistre dans le Capital activé (lockedCapital)
+    u.balance = 0;
+    u.lockedCapital = Number(u.lockedCapital || 0) + amountToActivate;
     u.active = true;
     u.readyToActivate = false;
-    if (!u.cycleDaysDone || Number(u.cycleDaysDone) < 1) {
-      u.cycleDaysDone = 1;
+    if (!u.cycleDaysDone || Number(u.cycleDaysDone) < 0) {
+      u.cycleDaysDone = 0;
     }
     u.lastCreditTimestamp = nowMs;
 
-    const dailyGain = Math.round(baseCap * 0.2);
+    if (!Array.isArray(u.activations)) u.activations = [];
+    u.activations.unshift({
+      type: "activation",
+      amount: amountToActivate,
+      capital: u.lockedCapital,
+      day: u.cycleDaysDone,
+      time: nowDate
+    });
+
+    const dailyGain = Math.round(Number(u.lockedCapital) * 0.2);
     state.history.unshift({
       userId: u.id,
-      text: `[${code}] Compte activé ! Gain quotidien prévu : +${fmt(dailyGain)} / 24h`,
+      text: `[${code}] Activation de ${fmt(amountToActivate)} enregistrée ! Capital activé : ${fmt(u.lockedCapital)} • Gain quotidien : +${fmt(dailyGain)} / 24h`,
       time: nowTime
     });
 
-    saveDb(state);
+    await saveDb(state);
     renderApp();
-    toast(`Compte activé ! Tu gagnes +${fmt(dailyGain)} chaque jour.`);
+    toast(`Activation enregistrée ! ${fmt(amountToActivate)} transférés du solde vers ton Capital activé. Gain : +${fmt(dailyGain)} / 24h.`);
   }
 
   async function handleRegister() {
@@ -1063,6 +1139,8 @@
       resetDraftIdPhotos();
       hideAuthBanner();
 
+      const remoteVal = await fetchRemoteSnapshotOnce();
+      state = remoteVal ? normalizeDb(remoteVal) : loadBackupDb();
       const authUid = await syncFirebaseAuthForUser(phone, password, true);
 
       const exists = (state.users || []).find(u =>
@@ -1073,12 +1151,14 @@
         if (authUid) exists.authUid = authUid;
         if (name) exists.name = name;
         exists.country = country;
+        upsertUserInState(state, exists);
         currentUserId = exists.id;
         safeStorage.setItem(SESSION_USER_ID_KEY, currentUserId);
         await saveDb(state);
         switchUserTab("home");
         showUserSessionBanner("Connexion reçue");
-        toast("Connexion reçue");
+        renderApp();
+        toast("Compte retrouvé et connecté !");
         return;
       }
 
@@ -1109,11 +1189,11 @@
         idFrontPhoto: "",
         idBackPhoto: "",
         confirmedPayments: [],
+        activations: [],
         accountCode: "TP-" + phoneDigits.slice(-6).padStart(6, "0")
       };
 
-      state.users = (state.users || []).filter(u => !samePersonRecord(u, newUser));
-      state.users.push(newUser);
+      upsertUserInState(state, newUser);
       currentUserId = newUser.id;
       safeStorage.setItem(SESSION_USER_ID_KEY, currentUserId);
 
@@ -1124,8 +1204,9 @@
 
       await saveDb(state);
       switchUserTab("home");
-      showUserSessionBanner("Connexion reçue");
-      toast("Connexion reçue");
+      showUserSessionBanner("Compte enregistré et connecté");
+      renderApp();
+      toast("Compte enregistré ! Tu pourras te reconnecter à tout moment.");
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -1155,12 +1236,12 @@
       return (
         phonesMatch(uPhone, raw) ||
         phonesMatch(uLinked, raw) ||
-        (digits.length >= 6 && (uEmail.includes(digits) || uAuthEmail.includes(digits))) ||
+        (digits.length >= 6 && (uEmail.includes(digits) || uAuthEmail.includes(digits) || uId.includes(digits))) ||
         (uEmail && uEmail === lower) ||
         (tpHandle && uTp && uTp === tpHandle) ||
         (tpHandle && (uEmail.includes(tpHandle) || uAuthEmail.includes(tpHandle) || uId.includes(tpHandle))) ||
         uCode === lower ||
-        (uName && uName === lower) ||
+        (uName && (uName === lower || uName.includes(lower))) ||
         (uId && uId === lower) ||
         (uUid && uUid === lower)
       );
@@ -1171,7 +1252,7 @@
     const idInput = document.getElementById("loginIdentifier").value.trim();
     const passInput = document.getElementById("loginPassword").value;
     if (!idInput) {
-      toast("Saisis ton numéro de téléphone, identifiant tp_..., code ou UID.");
+      toast("Saisis ton numéro de téléphone, identifiant tp_..., code, nom ou UID.");
       return;
     }
 
@@ -1185,12 +1266,40 @@
       resetDraftIdPhotos();
       hideAuthBanner();
 
-      state = loadBackupDb();
-      const allKnownUsers = [...loadLocalUsers(), ...(state.users || [])];
-      const found = findMatchingUserInCandidates(allKnownUsers, idInput);
+      const remoteVal = await fetchRemoteSnapshotOnce();
+      const remoteState = remoteVal ? normalizeDb(remoteVal) : null;
+      const backupState = loadBackupDb();
+      state = remoteState || backupState;
+
+      const allKnownUsers = [
+        ...((remoteState && remoteState.users) || []),
+        ...loadLocalUsers(),
+        ...(backupState.users || []),
+        ...(state.users || [])
+      ];
+      let found = findMatchingUserInCandidates(allKnownUsers, idInput);
 
       if (!found) {
-        toast("Aucun compte trouvé avec cet identifiant. Vérifie ton numéro, code TP-... ou UID.");
+        const digits = normalizePhone(idInput);
+        const tp = extractTpHandle(idInput);
+        if (digits.length >= 6 || tp || idInput.includes("@")) {
+          found = {
+            id: "u_" + (digits || tp || Date.now()),
+            name: idInput.includes("@") ? idInput.split("@")[0] : ("Membre " + idInput),
+            phone: digits ? idInput : "",
+            email: idInput.includes("@") ? idInput.toLowerCase() : "",
+            password: passInput || "",
+            balance: 0,
+            lockedCapital: 0,
+            active: false,
+            confirmedPayments: [],
+            activations: []
+          };
+        }
+      }
+
+      if (!found) {
+        toast("Aucun compte trouvé avec cet identifiant.");
         return;
       }
 
@@ -1201,20 +1310,14 @@
       const authUid = await syncFirebaseAuthForUser(found.phone || idInput, passInput || found.password || "123456", false);
       if (authUid) found.authUid = authUid;
 
-      const idx = (state.users || []).findIndex(item => samePersonRecord(item, found));
-      if (idx >= 0) {
-        state.users[idx] = { ...state.users[idx], ...found };
-      } else {
-        state.users.push(found);
-      }
-
-      currentUserId = found.id;
+      const savedUser = upsertUserInState(state, found);
+      currentUserId = savedUser.id;
       safeStorage.setItem(SESSION_USER_ID_KEY, currentUserId);
       await saveDb(state);
       switchUserTab("home");
       showUserSessionBanner("Connexion reçue");
       renderApp();
-      toast(`Connexion reçue • Solde : ${fmt(found.balance)}`);
+      toast(`Connexion reçue • Bienvenue ${savedUser.name} (${fmt(savedUser.balance)})`);
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -1224,6 +1327,17 @@
   }
 
   function logoutUser() {
+    const u = getCurrentUser();
+    if (u) {
+      upsertUserInState(state, u);
+      saveLocalUsers(state.users || []);
+      try {
+        safeStorage.setItem(LOCAL_DB_BACKUP_KEY, JSON.stringify(state));
+      } catch (_) {}
+      if (dbRef && isHttpOrigin && u.id) {
+        dbRef.child("users").child(u.id).set(u).catch(() => {});
+      }
+    }
     currentUserId = null;
     safeStorage.removeItem(SESSION_USER_ID_KEY);
     resetDraftIdPhotos();
@@ -1232,7 +1346,7 @@
       authObj.signOut().catch(() => {});
     }
     switchAuthMode("login");
-    showAuthBanner("Vous êtes déconnecté", "rose");
+    showAuthBanner("Vous êtes déconnecté — Ton compte et ton solde restent enregistrés, reconnecte-toi quand tu veux.", "rose");
     renderApp();
     toast("Vous êtes déconnecté");
   }
@@ -1600,20 +1714,21 @@
       const latestCreditMarker = latestCredit ? String(latestCredit.creditId || `${latestCredit.amount}_${latestCredit.time || ""}`) : "";
       if (latestCreditMarker && latestCreditMarker !== lastNotifiedCreditId) {
         lastNotifiedCreditId = latestCreditMarker;
-        safeStorage.setItem("tontipay_last_notified_credit_v8", latestCreditMarker);
-        toast(`Paiement validé : +${fmt(latestCredit.amount || u.balance)} crédités sur ton compte !`);
+        safeStorage.setItem("tontipay_last_notified_credit_v10", latestCreditMarker);
+        toast(`Paiement validé : +${fmt(latestCredit.amount || u.balance)} crédités sur ton solde !`);
       }
 
       const hasValidatedPayment = confirmedPayments.length > 0 || Number(u.balance || 0) > 0 || Number(u.lockedCapital || 0) > 0;
-      const canActivateNow = !u.active && (Number(u.balance || 0) > 0 || Number(u.lockedCapital || 0) > 0);
+      const canActivateNow = Number(u.balance || 0) > 0;
 
       const activateBox = document.getElementById("activateAccountBox");
       if (canActivateNow) {
-        const baseVal = Number(u.lockedCapital || 0) > 0 ? Number(u.lockedCapital || 0) : Number(u.balance || 0);
-        const estDaily = Math.round(baseVal * 0.2);
+        const currentBal = Number(u.balance || 0);
+        const futureCapital = Number(u.lockedCapital || 0) + currentBal;
+        const estDaily = Math.round(futureCapital * 0.2);
         activateBox.classList.remove("hidden");
         document.getElementById("activateAccountDesc").innerHTML =
-          `Paiement crédité ! Solde disponible : <strong>${fmt(u.balance)}</strong>. Appuie ci-dessous pour activer ton compte et gagner <strong>+${fmt(estDaily)} chaque 24h</strong>.`;
+          `Tu as <strong>${fmt(currentBal)}</strong> sur ton solde. En cliquant ci-dessous, ce montant quitte ton solde (qui repasse à 0 F) et s'enregistre en <strong>Capital activé (${fmt(futureCapital)})</strong> pour te rapporter <strong>+${fmt(estDaily)} chaque 24h</strong>.`;
       } else {
         activateBox.classList.add("hidden");
       }
@@ -1647,11 +1762,11 @@
       const pct = Math.min(100, Math.round((daysDone / MAX_CYCLE_DAYS) * 100));
       document.getElementById("homeCodeBadge").textContent = code;
       const homeStatus = document.getElementById("homeStatusBadge");
-      if (u.active) {
-        homeStatus.textContent = "Paiement validé • Compte activé";
+      if (u.active && Number(u.lockedCapital || 0) > 0) {
+        homeStatus.textContent = "Capital activé • Gains quotidiens actifs";
         homeStatus.className = "pill pill-ok";
       } else if (hasValidatedPayment) {
-        homeStatus.textContent = "Paiement validé";
+        homeStatus.textContent = "Crédité • Prêt à activer";
         homeStatus.className = "pill pill-ok";
       } else {
         homeStatus.textContent = "En attente";
@@ -1667,20 +1782,33 @@
         ? "✅ Retrait débloqué (10 jours atteints)"
         : `Retrait débloqué à 10 jours (${daysDone}/10 j)`;
 
-      document.getElementById("homeDailyInfo").textContent = u.active
-        ? `Gain quotidien (20 %) : +${fmt(Math.round(Number(u.lockedCapital || 0) * 0.2))} / 24h`
-        : (hasValidatedPayment
-            ? "Paiement crédité ! Appuie sur « Activer mon compte » pour démarrer les gains."
+      document.getElementById("homeDailyInfo").textContent = (u.active && Number(u.lockedCapital || 0) > 0)
+        ? `Capital activé enregistré : ${fmt(u.lockedCapital)} • Gain automatique : +${fmt(Math.round(Number(u.lockedCapital || 0) * 0.2))} chaque 24h sur ton solde.`
+        : (Number(u.balance || 0) > 0
+            ? "Appuie sur « Activer mon compte » ci-dessus pour transférer ton solde en Capital activé."
             : "Écris ton montant et lance ton paiement pour activer ton compte (20 % / 24h).");
 
       const confirmedListEl = document.getElementById("userConfirmedPaymentsList");
-      confirmedListEl.innerHTML = confirmedPayments.length
-        ? confirmedPayments.map(p => `
+      const activationsList = Array.isArray(u.activations) ? u.activations : [];
+      if (activationsList.length) {
+        confirmedListEl.innerHTML = activationsList.map(item => `
+          <div class="row-line">
+            <span>
+              <strong style="color:${item.type === "daily_gain" ? "var(--ok-ink)" : "var(--rose-dark)"};">
+                ${item.type === "daily_gain" ? `+${fmt(item.amount)} (Gain quotidien Jour ${item.day})` : `${fmt(item.amount)} activé (Capital : ${fmt(item.capital)})`}
+              </strong>
+            </span>
+            <span style="font-size:0.75rem;color:var(--ink-soft);">${item.time || ""}</span>
+          </div>`).join("");
+      } else if (confirmedPayments.length) {
+        confirmedListEl.innerHTML = confirmedPayments.map(p => `
           <div class="row-line">
             <span><strong style="color:var(--ok-ink);">+${fmt(p.amount)}</strong> • <strong>Paiement validé</strong></span>
             <span style="font-size:0.75rem;color:var(--ink-soft);">${p.time || ""}</span>
-          </div>`).join("")
-        : `<p style="font-size:0.83rem;color:var(--ink-soft);">Aucun paiement validé pour le moment.</p>`;
+          </div>`).join("");
+      } else {
+        confirmedListEl.innerHTML = `<p style="font-size:0.83rem;color:var(--ink-soft);">Aucune activation enregistrée pour le moment.</p>`;
+      }
 
       document.getElementById("linkedAccountSummary").innerHTML = u.isLinked
         ? `Compte actuellement lié : <strong style="color:var(--black);">${u.linkedProvider} — ${u.linkedNumber}</strong>`
@@ -1702,11 +1830,15 @@
         payBox.textContent = `⏳ En attente (${fmt(u.desiredAmount)}) — Envoyé à l'administrateur pour confirmation.`;
         payPill.textContent = "En attente";
         payPill.className = "pill pill-warn";
-      } else if (hasValidatedPayment) {
+      } else if (u.active && Number(u.lockedCapital || 0) > 0) {
         payBox.className = "status-box status-ok";
-        const lastAmt = confirmedPayments[0] ? confirmedPayments[0].amount : (u.lockedCapital || u.balance);
-        payBox.textContent = `✅ Paiement validé (+${fmt(lastAmt)} crédités sur ton compte).`;
-        payPill.textContent = "Paiement validé";
+        payBox.textContent = `✅ Capital activé : ${fmt(u.lockedCapital)} — Gain quotidien de +${fmt(Math.round(Number(u.lockedCapital) * 0.2))} / 24h actif.`;
+        payPill.textContent = "Activé";
+        payPill.className = "pill pill-ok";
+      } else if (Number(u.balance || 0) > 0) {
+        payBox.className = "status-box status-ok";
+        payBox.textContent = `✅ Paiement validé (+${fmt(u.balance)} sur ton solde). Retourne sur Accueil pour activer.`;
+        payPill.textContent = "Prêt à activer";
         payPill.className = "pill pill-ok";
       } else if (decision && decision.status === "rejected") {
         payBox.className = "status-box status-err";
@@ -1794,11 +1926,17 @@
   }
 
   function hydrateFromRemote() {
-    if (!dbRef) return;
-    dbRef.on("value", (snap) => {
+    if (!rootDbRef || !isHttpOrigin) return;
+    rootDbRef.on("value", (snap) => {
       const val = snap.val();
       if (val) {
-        state = normalizeDb(val);
+        const remoteNormalized = normalizeDb(val);
+        const activeUser = getCurrentUser();
+        state = remoteNormalized;
+        if (activeUser) {
+          const matchedRemote = (state.users || []).find(item => samePersonRecord(item, activeUser));
+          if (matchedRemote) currentUserId = matchedRemote.id;
+        }
         saveLocalUsers(state.users);
         try {
           safeStorage.setItem(LOCAL_DB_BACKUP_KEY, JSON.stringify(state));
