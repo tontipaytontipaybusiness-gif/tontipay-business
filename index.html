@@ -37,7 +37,7 @@
     .user-chip {
       background: #1f2937; color: #ffffff; border: 1px solid #374151;
       border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700;
-      max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
 
     .badge {
@@ -154,6 +154,10 @@
       background: #fdf2f8; border: 2px solid var(--rose);
       border-radius: 14px; padding: 14px; margin-bottom: 14px;
     }
+    .community-wd-item {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 0.84rem;
+    }
 
     .kyc-box {
       background: var(--surface-soft); border: 2px solid var(--rose);
@@ -195,7 +199,7 @@
     }
     .row-line {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; gap: 8px;
     }
     .row-line:last-child { border-bottom: none; }
 
@@ -276,33 +280,33 @@
       <div>
         <span class="badge badge-rose">Guide de démarrage • TontiPay</span>
         <h2 id="onboardingTitle" style="font-size:1.2rem;margin-top:6px;color:var(--black);">
-          Bienvenue sur ton compte — Comment fonctionne le site
+          Bienvenue sur ton compte personnel
         </h2>
         <p style="font-size:0.8rem;color:var(--ink-soft);margin-top:3px;">
-          Lis ces étapes puis appuie sur la croix <strong>✕</strong> pour accéder à ta page d'accueil.
+          Ton compte et ton numéro sont strictement personnels. Lis ces étapes puis appuie sur <strong>✕</strong>.
         </p>
       </div>
       <button type="button" class="close-x-btn" title="Fermer et aller à l'accueil" aria-label="Fermer" onclick="closeOnboardingAndGoHome()">✕</button>
     </div>
 
     <div class="guide-step">
-      <div class="guide-step-title">1. Ton compte démarre strictement à 0 F</div>
+      <div class="guide-step-title">1. Ton compte personnel démarre à 0 F</div>
       <div class="guide-step-text">
-        À l'inscription, ton solde est à <strong>0 F</strong> avec ton code unique (<strong>TP-...</strong>). Tant que l'administrateur n'a pas déposé et activé ton compte, ton solde reste à <strong>0 F</strong>.
+        Chaque membre possède son propre compte et son propre numéro. Ton solde démarre à <strong>0 F</strong> avec ton code unique (<strong>TP-...</strong>) jusqu'à activation par l'administrateur.
       </div>
     </div>
 
     <div class="guide-step">
-      <div class="guide-step-title">2. Lier ton compte & Écrire au service (dès 10 000 F)</div>
+      <div class="guide-step-title">2. Lier ton compte & Cotiser (dès 10 000 F)</div>
       <div class="guide-step-text">
-        Lie ton numéro Mobile Money dans <strong>Lier Compte</strong>, puis choisis ton montant (à partir de <strong>10 000 F</strong>) dans <strong>Cotiser</strong> et envoie tes photos recto/verso de pièce d'identité au service.
+        Lie ton numéro Mobile Money dans <strong>Lier Compte</strong>, puis choisis ton montant (à partir de <strong>10 000 F</strong>) dans <strong>Cotiser</strong> et envoie ta pièce d'identité au service.
       </div>
     </div>
 
     <div class="guide-step">
-      <div class="guide-step-title">3. Activation par l'administrateur & Gains quotidiens</div>
+      <div class="guide-step-title">3. Retrait assigné à un membre & Visible par les membres</div>
       <div class="guide-step-text">
-        Une fois que l'administrateur dépose l'argent et active ton compte, c'est déjà fait : tu ne peux ni modifier ni rejeter, et tu commences à gagner chaque jour.
+        Quand tu lances ton retrait, un membre est désigné pour cotiser pour toi et tous les membres voient l'annonce de retrait en cours.
       </div>
     </div>
 
@@ -330,10 +334,10 @@
 
 <div id="authScreen" class="wrap">
   <div class="card-dark" style="margin-top:8px;">
-    <span class="badge badge-rose">Espace Membre</span>
+    <span class="badge badge-rose">Espace Membre Personnel</span>
     <h1 id="authCardTitle" style="font-size:1.35rem;margin-top:8px;">Connecte-toi à ton compte</h1>
     <p id="authCardSub" style="font-size:0.86rem;color:#cbd5e1;margin-top:6px;">
-      Entrez votre numéro et votre mot de passe, ou créez un nouveau compte à <strong>0 F</strong>.
+      Entrez votre numéro et votre mot de passe, ou créez un nouveau compte personnel à <strong>0 F</strong>.
     </p>
   </div>
 
@@ -361,7 +365,7 @@
     <label>Adresse e-mail</label>
     <input id="regEmail" type="email" placeholder="Entrez votre adresse e-mail" />
 
-    <label>Numéro de téléphone</label>
+    <label>Numéro de téléphone personnel</label>
     <input id="regPhone" type="tel" placeholder="Entrez votre numéro" />
 
     <label>Pays</label>
@@ -382,7 +386,7 @@
     <input id="regPassword" type="password" placeholder="Entrez votre mot de passe" onkeydown="if(event.key==='Enter') createAccount()" />
 
     <button class="btn btn-rose" style="margin-top:16px;" onclick="createAccount()">
-      Créer mon compte
+      Créer mon compte personnel
     </button>
   </div>
 </div>
@@ -406,7 +410,7 @@
       <div class="card-dark">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div>
-            <div style="font-size:0.75rem;color:#f472b6;font-weight:700;">TITULAIRE DU COMPTE</div>
+            <div style="font-size:0.75rem;color:#f472b6;font-weight:700;">COMPTE PERSONNEL • TITULAIRE</div>
             <h1 id="dashUserName" style="font-size:1.3rem;margin-top:2px;">—</h1>
             <div id="dashUserMeta" style="font-size:0.82rem;color:#cbd5e1;margin-top:2px;">—</div>
           </div>
@@ -427,7 +431,7 @@
         <div id="activatedNotice" class="activated-banner hidden"></div>
 
         <div id="linkAlert" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(236,72,153,0.16);border:1px solid #ec4899;font-size:0.82rem;">
-          Étape 1 : Lie d'abord ton numéro Mobile Money.
+          Étape 1 : Lie ton numéro Mobile Money personnel.
           <button class="btn btn-rose btn-sm" style="margin-left:8px;" onclick="openTab('link')">Lier mon compte</button>
         </div>
 
@@ -481,10 +485,12 @@
       </div>
 
       <div class="card" id="turnBox"></div>
+
+      <div class="card" id="communityWithdrawalsBox"></div>
     </section>
 
     <section id="sec-link" class="hidden">
-      <h1 class="section-title">Lier mon compte de paiement</h1>
+      <h1 class="section-title">Lier mon compte de paiement personnel</h1>
       <div class="card">
         <label>Opérateur Mobile Money</label>
         <select id="linkProvider">
@@ -494,7 +500,7 @@
           <option value="Moov Money">Moov Money</option>
         </select>
 
-        <label>Numéro lié</label>
+        <label>Ton numéro personnel à lier</label>
         <input id="linkNumber" type="tel" placeholder="Entrez votre numéro" />
 
         <button class="btn btn-rose" style="margin-top:14px;" onclick="saveLinkedAccount()">
@@ -567,7 +573,7 @@
     <section id="sec-referral" class="hidden">
       <h1 class="section-title">Parrainage</h1>
       <div class="card">
-        <label>Votre lien de parrainage</label>
+        <label>Votre lien de parrainage personnel</label>
         <div class="ref-box">
           <span id="myRefLink">https://tontipaytontipaybusiness-gif.github.io/tontipay-business/?ref=user</span>
           <button class="btn btn-black btn-sm" onclick="copyRef()">Copier</button>
@@ -587,12 +593,12 @@
     </section>
 
     <section id="sec-history" class="hidden">
-      <h1 class="section-title">Historique</h1>
+      <h1 class="section-title">Historique Personnel</h1>
       <div class="card" id="historyList"></div>
     </section>
 
     <section id="sec-profile" class="hidden">
-      <h1 class="section-title">Mon Profil</h1>
+      <h1 class="section-title">Mon Profil Personnel</h1>
       <div class="card">
         <label>Code unique du compte</label>
         <input id="profAccountCode" type="text" readonly />
@@ -606,7 +612,7 @@
         <label>Adresse e-mail</label>
         <input id="profEmail" type="email" />
 
-        <label>Numéro de téléphone</label>
+        <label>Numéro de téléphone personnel</label>
         <input id="profPhone" type="tel" />
 
         <button class="btn btn-black" style="margin-top:14px;" onclick="updateContactProfile()">
@@ -622,7 +628,7 @@
       </div>
       <div class="card">
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
-          Écris au service pour demander le dépôt sur ton compte : ton message part avec ton <strong>code compte</strong> vers l'administrateur.
+          Écris au service pour demander le dépôt sur ton compte : ton message part avec ton <strong>code compte</strong> et ton numéro vers l'administrateur.
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <button class="btn btn-rose btn-sm" onclick="openKycFromService()">
@@ -696,38 +702,19 @@
   const MIN_ACTIVATION_AMOUNT = 10000;
   const REFERRAL_BASE_URL = "https://tontipaytontipaybusiness-gif.github.io/tontipay-business/";
 
-  const KNOWN_AUTH_UIDS = [
-    "Sk0Zn9pZJeR44fG83g9HwqrbFsr1",
-    "9HieI4oQAXPJE1RbnQYW5qHZFON2",
-    "MYU9EC2AjNddjVPP64SjmnV09Um1",
-    "YGHwMnuQD1YEfxrD93Gs3xxmM5L2",
-    "74s52fXgVlbQd7fUgvtgKsXOe9k2",
-    "3f8ZiXVPUMebahrJIDqzt2kb62J2",
-    "hOgXtTWf5dV9Wf8BrPowB2LiDOI2",
-    "Aer0gQGuaGZa1dmyzpbdLIdGHWi2",
-    "rTj7896OmqSIjKgULoGuaeaEFxr1",
-    "lekluoEhy0RrQj4B465LVvkkj5H3",
-    "zBX6pGqVPpR9qCww5IBZrYfqthg1",
-    "0Us3mXcE5mhHloAly9JI9JtcVrm2",
-    "nHEcEoJhQKS8USTwtPhmGiroKk43",
-    "31CVSaEgrhabbE8XbQqtftd7UQs1",
-    "lkIVazCfh8QBsldi8DZtRvKbpHB2",
-    "qNHfZhG6SdX2o7jVZiKRQGeN1tm2",
-    "ny9G9OYnyGfQyRI8RReXlJ0wusY2"
-  ];
-
   const INITIAL_DB = {
     beneficiaryId: null,
     lastBeneficiaryId: null,
     programmedNextContributorId: null,
     programmedContributors: {},
     excludedContributorIds: [],
+    activeWithdrawals: [],
     withdrawalLogs: [],
     users: [],
     kycSubmissions: {},
     history: [],
     support: [
-      { sender: "Service TontiPay", isService: true, text: "Bienvenue sur TontiPay. Lie ton compte, saisis ton montant (à partir de 10 000 F) et envoie ta demande au service pour que l'administrateur dépose et active ton compte.", time: "09:00" }
+      { sender: "Service TontiPay", isService: true, text: "Bienvenue sur TontiPay. Lie ton compte personnel, saisis ton montant (à partir de 10 000 F) et envoie ta demande au service pour que l'administrateur dépose et active ton compte.", time: "09:00" }
     ],
     group: []
   };
@@ -835,32 +822,37 @@
     };
   }
 
+  function samePersonRecord(a, b) {
+    if (!a || !b) return false;
+    const idA = String(a.id || "").trim();
+    const idB = String(b.id || "").trim();
+    if (idA && idB && idA === idB) return true;
+
+    const authA = String(a.authUid || "").trim();
+    const authB = String(b.authUid || "").trim();
+    if (authA && authB && authA === authB) return true;
+
+    const codeA = String(a.accountCode || "").trim().toUpperCase();
+    const codeB = String(b.accountCode || "").trim().toUpperCase();
+    if (codeA && codeB && codeA === codeB) return true;
+
+    const phoneA = normalizePhone(a.phone || a.linkedNumber || "");
+    const phoneB = normalizePhone(b.phone || b.linkedNumber || "");
+    if (phoneA.length >= 6 && phoneB.length >= 6 && phoneA === phoneB) return true;
+
+    const emailA = String(a.email || "").trim().toLowerCase();
+    const emailB = String(b.email || "").trim().toLowerCase();
+    if (emailA && emailB && emailA === emailB) return true;
+
+    return false;
+  }
+
   function mergeUsersList(primaryUsers, secondaryUsers) {
     const list = [];
 
-    function findMatchIndex(candidate) {
-      const cId = String(candidate.id || "").trim();
-      const cAuthUid = String(candidate.authUid || "").trim();
-      const cPhoneDigits = normalizePhone(candidate.phone || candidate.linkedNumber || "");
-      const cEmail = String(candidate.email || "").trim().toLowerCase();
-      const cCode = String(candidate.accountCode || "").trim().toUpperCase();
-
-      return list.findIndex(item => {
-        if (cId && String(item.id || "").trim() === cId) return true;
-        if (cAuthUid && String(item.authUid || item.id || "").trim() === cAuthUid) return true;
-        const iPhoneDigits = normalizePhone(item.phone || item.linkedNumber || "");
-        if (cPhoneDigits.length >= 6 && iPhoneDigits.length >= 6 && cPhoneDigits === iPhoneDigits) return true;
-        const iEmail = String(item.email || "").trim().toLowerCase();
-        if (cEmail && iEmail && cEmail === iEmail) return true;
-        const iCode = String(item.accountCode || "").trim().toUpperCase();
-        if (cCode && iCode && cCode === iCode) return true;
-        return false;
-      });
-    }
-
     for (const u of (secondaryUsers || [])) {
       if (!u || typeof u !== "object") continue;
-      const idx = findMatchIndex(u);
+      const idx = list.findIndex(item => samePersonRecord(item, u));
       if (idx >= 0) {
         list[idx] = preserveUserRecord(list[idx], u);
       } else {
@@ -870,7 +862,7 @@
 
     for (const u of (primaryUsers || [])) {
       if (!u || typeof u !== "object") continue;
-      const idx = findMatchIndex(u);
+      const idx = list.findIndex(item => samePersonRecord(item, u));
       if (idx >= 0) {
         list[idx] = preserveUserRecord(list[idx], u);
       } else {
@@ -907,7 +899,8 @@
         id: user.id,
         authUid: user.authUid || "",
         accountCode: ensureAccountCode(user),
-        phone: user.phone || user.linkedNumber || "",
+        phone: user.phone || "",
+        linkedNumber: user.linkedNumber || "",
         email: user.email || "",
         password: user.password || ""
       }));
@@ -935,10 +928,6 @@
     const foundById = users.find(u => {
       const uidMatch = Boolean(u.id) && String(u.id).trim() === trimmed;
       const authUidMatch = Boolean(u.authUid) && String(u.authUid).trim() === trimmed;
-      const knownUidMatch = KNOWN_AUTH_UIDS.includes(trimmed) && (
-        String(u.id || "").trim() === trimmed ||
-        String(u.authUid || "").trim() === trimmed
-      );
       const emailMatch = Boolean(u.email) && String(u.email).trim().toLowerCase() === lower;
       const phoneMatch = digits.length >= 6 && (
         normalizePhone(u.phone) === digits ||
@@ -946,8 +935,7 @@
       );
       const exactPhoneMatch = Boolean(u.phone) && String(u.phone).trim().toLowerCase() === lower;
       const codeMatch = ensureAccountCode(u).toLowerCase() === lower;
-      const nameMatch = Boolean(u.name) && String(u.name).trim().toLowerCase() === lower;
-      return uidMatch || authUidMatch || knownUidMatch || emailMatch || phoneMatch || exactPhoneMatch || codeMatch || nameMatch;
+      return uidMatch || authUidMatch || emailMatch || phoneMatch || exactPhoneMatch || codeMatch;
     });
 
     if (foundById) {
@@ -989,13 +977,48 @@
     return null;
   }
 
+  function buildActiveWithdrawalsFromUsers(usersList, existingActiveList = []) {
+    const map = new Map();
+    for (const item of (existingActiveList || [])) {
+      if (!item || !item.withdrawerId) continue;
+      map.set(item.withdrawerId, { ...item });
+    }
+    for (const u of (usersList || [])) {
+      const amt = Number(u.withdrawalAmount || 0);
+      if (amt > 0) {
+        const payer = (usersList || []).find(p => p.id === u.withdrawalContributorId);
+        const prev = map.get(u.id);
+        map.set(u.id, {
+          id: (prev && prev.id) || ("wd_active_" + u.id),
+          withdrawerId: u.id,
+          withdrawerName: u.name,
+          withdrawerCode: ensureAccountCode(u),
+          withdrawerPhone: u.phone || "",
+          withdrawerAccount: u.linkedNumber || u.phone || "Non renseigné",
+          withdrawerProvider: u.linkedProvider || "Mobile Money",
+          withdrawerEmail: u.email || "",
+          amount: amt,
+          contributorId: payer ? payer.id : (u.withdrawalContributorId || null),
+          contributorName: payer ? payer.name : "Membre désigné",
+          contributorCode: payer ? ensureAccountCode(payer) : "",
+          contributorPhone: payer ? (payer.phone || payer.linkedNumber || "") : "",
+          status: "En cours • À cotiser aujourd'hui",
+          time: u.withdrawalRequestedAt || (prev && prev.time) || new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+        });
+      } else if (map.has(u.id)) {
+        map.delete(u.id);
+      }
+    }
+    return Array.from(map.values());
+  }
+
   function normalizeDb(raw) {
     const rawUsersSource = (raw && raw.users) ? raw.users : (raw || {});
     const rawUsersArr = Array.isArray(rawUsersSource)
       ? rawUsersSource.map((item, index) => item && typeof item === "object" ? { ...item, id: item.id || ("u_idx_" + index) } : item)
       : (rawUsersSource && typeof rawUsersSource === "object"
           ? Object.entries(rawUsersSource)
-              .filter(([k]) => !["beneficiaryId", "lastBeneficiaryId", "programmedNextContributorId", "programmedContributors", "excludedContributorIds", "withdrawalLogs", "kycSubmissions", "history", "support", "group"].includes(k))
+              .filter(([k]) => !["beneficiaryId", "lastBeneficiaryId", "programmedNextContributorId", "programmedContributors", "excludedContributorIds", "activeWithdrawals", "withdrawalLogs", "kycSubmissions", "history", "support", "group"].includes(k))
               .map(([key, item]) => item && typeof item === "object" ? { ...item, id: item.id || key } : item)
           : []);
     const localUsers = loadLocalUsers();
@@ -1004,12 +1027,16 @@
     const progMap = (raw && raw.programmedContributors && typeof raw.programmedContributors === "object") ? raw.programmedContributors : {};
     const excludedList = Array.isArray(raw && raw.excludedContributorIds) ? raw.excludedContributorIds : [];
     const withdrawalLogs = Array.isArray(raw && raw.withdrawalLogs) ? raw.withdrawalLogs : (raw && raw.withdrawalLogs ? Object.values(raw.withdrawalLogs) : []);
+    const rawActiveWithdrawals = Array.isArray(raw && raw.activeWithdrawals) ? raw.activeWithdrawals : (raw && raw.activeWithdrawals ? Object.values(raw.activeWithdrawals) : []);
+    const activeWithdrawals = buildActiveWithdrawalsFromUsers(usersList, rawActiveWithdrawals);
+
     return {
       beneficiaryId: raw && raw.beneficiaryId ? raw.beneficiaryId : null,
       lastBeneficiaryId: raw && raw.lastBeneficiaryId ? raw.lastBeneficiaryId : null,
       programmedNextContributorId: raw && raw.programmedNextContributorId ? raw.programmedNextContributorId : null,
       programmedContributors: progMap,
       excludedContributorIds: excludedList,
+      activeWithdrawals,
       withdrawalLogs,
       users: usersList.map(u => {
         const sub = kycSubs[u.id] || {};
@@ -1043,6 +1070,7 @@
     programmedNextContributorId: bootBackup.programmedNextContributorId,
     programmedContributors: bootBackup.programmedContributors,
     excludedContributorIds: bootBackup.excludedContributorIds,
+    activeWithdrawals: bootBackup.activeWithdrawals,
     withdrawalLogs: bootBackup.withdrawalLogs,
     users: bootBackup.users,
     kycSubmissions: bootBackup.kycSubmissions,
@@ -1060,6 +1088,7 @@
   function saveRemoteDb(nextState) {
     const mergedUsers = mergeUsersList(nextState.users || [], loadLocalUsers());
     nextState.users = mergedUsers;
+    nextState.activeWithdrawals = buildActiveWithdrawalsFromUsers(mergedUsers, nextState.activeWithdrawals || []);
     saveLocalUsers(mergedUsers);
     const payload = {
       beneficiaryId: nextState.beneficiaryId || null,
@@ -1067,6 +1096,7 @@
       programmedNextContributorId: nextState.programmedNextContributorId || null,
       programmedContributors: nextState.programmedContributors || {},
       excludedContributorIds: nextState.excludedContributorIds || [],
+      activeWithdrawals: nextState.activeWithdrawals || [],
       withdrawalLogs: (nextState.withdrawalLogs || []).slice(0, 150),
       users: mergedUsers,
       kycSubmissions: nextState.kycSubmissions || {},
@@ -1211,11 +1241,11 @@
     if (isLogin) {
       document.getElementById("authCardTitle").textContent = "Connecte-toi à ton compte";
       document.getElementById("authCardSub").innerHTML =
-        "Entrez votre numéro et votre mot de passe, ou créez un nouveau compte à <strong>0 F</strong>.";
+        "Entrez votre numéro et votre mot de passe, ou créez un nouveau compte personnel à <strong>0 F</strong>.";
     } else {
-      document.getElementById("authCardTitle").textContent = "Créer un compte TontiPay";
+      document.getElementById("authCardTitle").textContent = "Créer un compte personnel TontiPay";
       document.getElementById("authCardSub").innerHTML =
-        "Entrez votre numéro et votre mot de passe pour créer votre compte à <strong>0 F</strong> tant que l'administrateur n'a pas déposé et activé votre compte.";
+        "Votre compte et votre numéro restent strictement personnels. Votre solde démarre à <strong>0 F</strong> jusqu'à activation par l'administrateur.";
     }
   }
 
@@ -1267,7 +1297,7 @@
     document.getElementById("tab-dashboard").classList.add("active");
 
     render();
-    toast(fromSignup ? `Compte créé et connecté automatiquement • Code : ${ensureAccountCode(storedUser)}` : (`Connexion réussie • Solde : ${fmt(storedUser.balance || 0)}`));
+    toast(fromSignup ? `Compte personnel créé • Code : ${ensureAccountCode(storedUser)}` : (`Connexion réussie • Solde : ${fmt(storedUser.balance || 0)}`));
     saveRemoteDb(state);
   }
 
@@ -1308,16 +1338,16 @@
 
     const phoneDigits = normalizePhone(phone);
     const existingByPhoneOrEmail = (state.users || []).find(u =>
-      (phoneDigits && normalizePhone(u.phone || u.linkedNumber) === phoneDigits) ||
+      (phoneDigits && normalizePhone(u.phone) === phoneDigits) ||
       (u.email || "").trim().toLowerCase() === email.toLowerCase()
     );
     if (existingByPhoneOrEmail) {
       activateSessionForUser(existingByPhoneOrEmail, false);
-      toast("Connexion automatique effectuée sur ton compte existant.");
+      toast("Connexion effectuée sur votre compte personnel existant.");
       return;
     }
 
-    const newId = "u_" + Date.now();
+    const newId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
     const accountCode = generateAccountCode(newId);
     const newUser = {
       id: newId,
@@ -1381,7 +1411,7 @@
     const provider = document.getElementById("linkProvider").value;
     const number = document.getElementById("linkNumber").value.trim();
     if (!number) {
-      toast("Entrez votre numéro à lier.");
+      toast("Entrez votre numéro personnel à lier.");
       return;
     }
     const me = state.users.find(u => u.id === state.currentUserId);
@@ -1389,8 +1419,9 @@
     me.linkedProvider = provider;
     me.linkedNumber = number;
     me.isLinked = true;
+    saveAutoLoginSession(me);
     openTab("contribute");
-    toast("Compte lié !");
+    toast("Compte personnel lié !");
     saveRemoteDb(state);
   }
 
@@ -1427,7 +1458,7 @@
     const me = state.users.find(u => u.id === state.currentUserId);
     if (!me) return;
     if (!me.isLinked) {
-      toast("Lie d’abord ton compte de paiement.");
+      toast("Lie d’abord ton compte de paiement personnel.");
       openTab("link");
       return;
     }
@@ -1572,10 +1603,9 @@
   }
 
   function getAllowedPayersForWithdrawer(withdrawerId) {
-    return (state.users || []).filter(u =>
-      u.id !== withdrawerId &&
-      !isExcludedUser(u.id)
-    );
+    const others = (state.users || []).filter(u => u.id !== withdrawerId && !isExcludedUser(u.id));
+    const activeOthers = others.filter(u => u.active);
+    return activeOthers.length ? activeOthers : others;
   }
 
   function getDifferentTenDayMembers(activeUsers, currentUserId) {
@@ -1622,7 +1652,7 @@
   }
 
   function getAssignedWithdrawalForPayer(payerId) {
-    if (isExcludedUser(payerId)) return null;
+    if (!payerId || isExcludedUser(payerId)) return null;
     return (state.users || []).find(u =>
       u.id !== payerId &&
       Number(u.withdrawalAmount || 0) > 0 &&
@@ -1658,6 +1688,8 @@
       state.lastBeneficiaryId = payer.id;
     }
 
+    state.activeWithdrawals = buildActiveWithdrawalsFromUsers(state.users, state.activeWithdrawals);
+
     if (!Array.isArray(state.withdrawalLogs)) state.withdrawalLogs = [];
     state.withdrawalLogs.unshift({
       id: "wd_" + Date.now(),
@@ -1666,20 +1698,20 @@
       accountCode: code,
       amount: currentAvailable,
       contributorId: payer ? payer.id : null,
-      contributorName: payer ? payer.name : "Non assigné",
+      contributorName: payer ? payer.name : "Membre désigné",
       status: "En cours",
       time: reqTime
     });
 
     state.history.unshift({
       userId: me.id,
-      text: `Retrait lancé à ${reqTime} (${fmt(currentAvailable)}) • Cotisant : ${payer ? payer.name : "en attente"}`,
+      text: `Retrait lancé à ${reqTime} (${fmt(currentAvailable)}) • Cotisant assigné : ${payer ? payer.name : "en attente"}`,
       time: reqTime
     });
 
     render();
     toast(payer
-      ? `Retrait de ${fmt(currentAvailable)} lancé à ${reqTime} • Cotisant : ${payer.name}`
+      ? `Retrait de ${fmt(currentAvailable)} lancé • Cotisant assigné : ${payer.name}`
       : `Retrait de ${fmt(currentAvailable)} lancé à ${reqTime}`);
     saveRemoteDb(state);
   }
@@ -1705,10 +1737,19 @@
     withdrawer.withdrawalRequestedAt = "";
     withdrawer.withdrawalRejectionNotice = "";
     state.lastBeneficiaryId = me.id;
+    state.activeWithdrawals = buildActiveWithdrawalsFromUsers(state.users, state.activeWithdrawals);
+
+    if (Array.isArray(state.withdrawalLogs)) {
+      state.withdrawalLogs = state.withdrawalLogs.map(log =>
+        log.userId === withdrawer.id && log.status === "En cours"
+          ? { ...log, status: "Cotisé par " + me.name }
+          : log
+      );
+    }
 
     state.history.unshift({
       userId: me.id,
-      text: `Tu as envoyé / validé la cotisation de ${fmt(amt)} pour le retrait de ${withdrawer.name} (${withdrawer.linkedNumber || withdrawer.phone || ""})`,
+      text: `Tu as cotisé ${fmt(amt)} pour le retrait de ${withdrawer.name} (${withdrawer.linkedNumber || withdrawer.phone || ""})`,
       time: now
     });
     state.history.unshift({
@@ -1738,15 +1779,15 @@
 
     box.classList.remove("hidden");
     box.innerHTML = `
-      <span class="badge badge-rose">Retrait assigné à toi uniquement • À cotiser aujourd'hui</span>
+      <span class="badge badge-rose">Retrait assigné à toi • À cotiser aujourd'hui</span>
       <h2 style="font-size:1.08rem;margin-top:6px;color:var(--black);">
-        ${wd.name} vient de lancer un retrait (${fmt(amt)}) — c'est à toi seul de cotiser aujourd'hui !
+        ${wd.name} a lancé un retrait (${fmt(amt)}) — aujourd'hui c'est à toi de cotiser pour ${wd.name} !
       </h2>
       <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:4px;">
         Heure de lancement : <strong>${wd.withdrawalRequestedAt || "—"}</strong> • Envoie la cotisation à <strong>${wd.name}</strong>.
       </p>
       <div class="match-block">
-        <div><strong>Bénéficiaire du retrait :</strong> ${wd.name}</div>
+        <div><strong>Bénéficiaire du retrait :</strong> ${wd.name} (${ensureAccountCode(wd)})</div>
         <div><strong>E-mail :</strong> ${wd.email || "Non renseigné"}</div>
         <div><strong>Compte / Numéro à payer :</strong> <strong style="color:var(--rose-dark);">${wdAcct}</strong> (${wd.linkedProvider || "Mobile Money"})</div>
         <div><strong>Montant à cotiser aujourd'hui :</strong> <strong style="color:var(--rose-dark);">${fmt(amt)}</strong></div>
@@ -1754,9 +1795,71 @@
       <div class="grid-2" style="margin-top:10px;">
         <a class="btn btn-black btn-sm" href="tel:${wdPhoneClean}">📞 Appeler ${wd.name}</a>
         <button class="btn btn-rose btn-sm" onclick="fulfillAssignedWithdrawalAsPayer('${wd.id}')">
-          ✅ J'ai cotisé ${fmt(amt)}
+          ✅ J'ai cotisé ${fmt(amt)} pour ${wd.name}
         </button>
       </div>`;
+  }
+
+  function renderCommunityWithdrawalsBox(me) {
+    const box = document.getElementById("communityWithdrawalsBox");
+    if (!box) return;
+
+    const openWithdrawals = (state.users || []).filter(u => Number(u.withdrawalAmount || 0) > 0);
+    const recentLogs = (state.withdrawalLogs || []).slice(0, 5);
+
+    if (!openWithdrawals.length && !recentLogs.length) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+
+    box.classList.remove("hidden");
+    const activeHtml = openWithdrawals.length ? openWithdrawals.map(wd => {
+      const payer = (state.users || []).find(p => p.id === wd.withdrawalContributorId);
+      const isMePayer = payer && payer.id === me.id;
+      const isMeWithdrawer = wd.id === me.id;
+      const amt = Number(wd.withdrawalAmount || 0);
+      const payerLabel = isMePayer
+        ? `<strong style="color:var(--rose-dark);">TOI (${payer.name}) — c'est à toi de cotiser aujourd'hui</strong>`
+        : (payer ? `<strong>${payer.name}</strong> (${ensureAccountCode(payer)})` : "<strong>Membre désigné</strong>");
+
+      return `
+        <div class="community-wd-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>${wd.name} ${isMeWithdrawer ? "(Toi)" : ""}</strong>
+            <span class="badge badge-rose">Retrait : ${fmt(amt)}</span>
+          </div>
+          <div style="margin-top:4px;color:var(--ink-soft);">
+            Cotisant assigné : ${payerLabel} • Lancé à <strong>${wd.withdrawalRequestedAt || "—"}</strong>
+          </div>
+          <div style="margin-top:4px;font-size:0.8rem;">
+            Compte bénéficiaire : <strong>${wd.linkedNumber || wd.phone || "—"}</strong> (${wd.linkedProvider || "Mobile Money"})
+          </div>
+          ${isMePayer && !isMeWithdrawer ? `
+            <button class="btn btn-rose btn-sm" style="margin-top:8px;" onclick="fulfillAssignedWithdrawalAsPayer('${wd.id}')">
+              ✅ Cotiser ${fmt(amt)} pour ${wd.name}
+            </button>` : ""}
+        </div>`;
+    }).join("") : `<p style="font-size:0.82rem;color:var(--ink-soft);">Aucun retrait en attente de cotisation en ce moment.</p>`;
+
+    const historyHtml = recentLogs.length ? `
+      <div style="margin-top:12px;">
+        <div style="font-size:0.78rem;font-weight:800;color:var(--ink-soft);margin-bottom:4px;">SUIVI DES RETRAITS DES MEMBRES</div>
+        ${recentLogs.map(log => `
+          <div class="row-line">
+            <span><strong>${log.userName}</strong> a lancé un retrait de <strong>${fmt(log.amount)}</strong> • Cotisant : <strong>${log.contributorName || "Membre"}</strong> (${log.status || "En cours"})</span>
+            <span style="font-size:0.75rem;color:var(--ink-soft);">${log.time || ""}</span>
+          </div>`).join("")}
+      </div>` : "";
+
+    box.innerHTML = `
+      <span class="badge badge-ok">Visibilité Membres • Tontine</span>
+      <h2 style="font-size:1.05rem;margin-top:6px;">Retraits lancés par les membres</h2>
+      <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:2px;">
+        Chaque retrait lancé désigne un membre cotisant et reste visible par la communauté.
+      </p>
+      ${activeHtml}
+      ${historyHtml}`;
   }
 
   function renderWithdrawalMatchBox(me) {
@@ -1770,14 +1873,14 @@
     const payerBlock = payer
       ? `
         <div class="match-block">
-          <div style="font-weight:800;color:var(--rose-dark);margin-bottom:4px;">Membre cotisant désigné</div>
-          <div><strong>Nom :</strong> ${payer.name}</div>
+          <div style="font-weight:800;color:var(--rose-dark);margin-bottom:4px;">Membre cotisant désigné pour ton retrait</div>
+          <div><strong>Nom :</strong> ${payer.name} (${ensureAccountCode(payer)})</div>
           <div><strong>E-mail :</strong> ${payer.email || "Non renseigné"}</div>
           <div><strong>Compte :</strong> ${payer.linkedNumber || payer.phone || "—"} (${payer.linkedProvider || "Mobile Money"})</div>
         </div>`
       : `
         <div class="match-block">
-          <div><strong>Statut :</strong> Retrait lancé à <strong>${reqAt}</strong> • En attente de traitement.</div>
+          <div><strong>Statut :</strong> Retrait lancé à <strong>${reqAt}</strong> • Visible par les membres.</div>
         </div>`;
 
     const payerPhoneClean = payer ? ((payer.linkedNumber || payer.phone || "").replace(/\s+/g, "")) : "";
@@ -1793,7 +1896,7 @@
 
         <div class="match-block">
           <div style="font-weight:800;color:var(--black);margin-bottom:4px;">Toi (Bénéficiaire du retrait)</div>
-          <div><strong>Ton nom :</strong> ${me.name}</div>
+          <div><strong>Ton nom :</strong> ${me.name} (${ensureAccountCode(me)})</div>
           <div><strong>Ton e-mail :</strong> ${myEmail}</div>
           <div><strong>Ton compte :</strong> ${myAcct} (${me.linkedProvider || "Mobile Money"})</div>
         </div>
@@ -1874,8 +1977,9 @@
     if (!me) return;
     me.email = document.getElementById("profEmail").value.trim() || me.email;
     me.phone = document.getElementById("profPhone").value.trim() || me.phone;
+    saveAutoLoginSession(me);
     render();
-    toast("Coordonnées enregistrées.");
+    toast("Coordonnées personnelles enregistrées.");
     saveRemoteDb(state);
   }
 
@@ -1951,6 +2055,7 @@
     document.getElementById("onboardingModal").classList.toggle("hidden", !showOnboardingAfterSignup);
 
     renderAssignedPayerAlert(me);
+    renderCommunityWithdrawalsBox(me);
 
     const displayBalance = currentBal;
     const todayBenefits = Math.max(0, Number(me.benefitsEarned || 0));
@@ -2042,9 +2147,9 @@
 
     if (!me.isLinked) {
       turnBox.innerHTML = `
-        <h2 style="font-size:1.05rem;margin-bottom:6px;">Étape 1 : Lier ton compte</h2>
+        <h2 style="font-size:1.05rem;margin-bottom:6px;">Étape 1 : Lier ton compte personnel</h2>
         <p style="font-size:0.84rem;color:var(--ink-soft);margin-bottom:10px;">
-          Ton solde est actuellement à <strong>${fmt(displayBalance)}</strong>. Lie ton numéro Mobile Money puis contacte le service.
+          Ton solde est actuellement à <strong>${fmt(displayBalance)}</strong>. Lie ton numéro Mobile Money personnel puis contacte le service.
         </p>
         <button class="btn btn-rose" onclick="openTab('link')">Lier mon compte</button>
         ${renderWithdrawalMatchBox(me)}`;
@@ -2154,16 +2259,21 @@
     const nextMe = mergedUsers.find(u => u.id === activeUid);
     const prevBal = prevMe ? Number(prevMe.balance || 0) : null;
     const nextBal = nextMe ? Number(nextMe.balance || 0) : null;
+    const prevWdAmt = prevMe ? Number(prevMe.withdrawalAmount || 0) : null;
+    const nextWdAmt = nextMe ? Number(nextMe.withdrawalAmount || 0) : null;
 
     if (
       activeUid !== state.currentUserId ||
       mergedUsers.length !== (state.users || []).length ||
       prevBal !== nextBal ||
-      (backup && (backup.history || []).length !== (state.history || []).length)
+      prevWdAmt !== nextWdAmt ||
+      (backup && (backup.history || []).length !== (state.history || []).length) ||
+      (backup && (backup.withdrawalLogs || []).length !== (state.withdrawalLogs || []).length)
     ) {
       state = {
         ...(backup || state),
         users: mergedUsers,
+        activeWithdrawals: buildActiveWithdrawalsFromUsers(mergedUsers, (backup && backup.activeWithdrawals) || state.activeWithdrawals || []),
         currentUserId: activeUid
       };
       render();
